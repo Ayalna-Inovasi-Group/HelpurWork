@@ -1,0 +1,32 @@
+# dependensi
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# build & runtime
+frontend/dist/
+*.log
+.DS_Store
+
+# data lokal — JANGAN pernah unggah data live / riwayat pribadi
+# (`backend/data/*` + negasi agar hanya berkas demo yang boleh ikut)
+backend/data/*
+!backend/data/demo.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+
+# konfigurasi lokal (jangan pernah unggah API key / JWT secret)
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/.env.local
+backend/.env.*.local
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# Obsidian — konfigurasi lokal (dokumentasi .md tetap diunggah)
+docs/.obsidian/
+

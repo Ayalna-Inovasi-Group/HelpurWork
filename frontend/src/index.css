@@ -1,0 +1,641 @@
+@import "tailwindcss";
+
+/* Dark mode berbasis class di <html> (disimpan di localStorage oleh ThemeProvider) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Lexend", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Shippori Antique B1", "Lexend", Georgia, serif;
+
+  /* Palet Midcentury Touch */
+  --color-blush: #E8C9CF;
+  --color-teal: #063737;
+  --color-rust: #A25524;
+  --color-olive: #808000;
+  --color-paper: #F7F5F2;
+
+  --radius-card: 1.15rem;
+  --radius-pill: 999px;
+}
+
+/* Token semantik Light Mode (default) */
+:root {
+  color-scheme: light;
+  --bg: #F7F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #FBF9F6;
+  --line: #E8C9CF;
+  --line-strong: #DDB9C1;
+  --fg: #063737;
+  --muted: #4A5D5D;
+  --primary: #063737;
+  --primary-fg: #FFFFFF;
+  --accent: #A25524;
+  --ok: #808000;
+  --danger: #DC2626;
+  --ph-fg: #DC2626;
+  --ph-bg: #FEE2E2;
+  --canvas: #EFE5E2;
+  --canvas-dot: rgba(6, 55, 55, 0.14);
+  --grain-opacity: 0.05;
+  --shadow-card: 0 1px 2px rgba(6, 55, 55, 0.05), 0 22px 45px -32px rgba(6, 55, 55, 0.35);
+  --shadow-page: 0 2px 6px rgba(6, 55, 55, 0.08), 0 40px 70px -40px rgba(6, 55, 55, 0.45);
+}
+
+/* Token semantik Dark Mode */
+.dark {
+  color-scheme: dark;
+  --bg: #063737;
+  --surface: #094A4A;
+  --surface-2: #0B5454;
+  --line: #1A6161;
+  --line-strong: #2B7777;
+  --fg: #F7F5F2;
+  --muted: #E8C9CF;
+  --primary: #E8C9CF;
+  --primary-fg: #063737;
+  --accent: #A25524;
+  --ok: #A3A31C;
+  --danger: #F87171;
+  --ph-fg: #F87171;
+  --ph-bg: #450A0A;
+  --canvas: #042A2A;
+  --canvas-dot: rgba(232, 201, 207, 0.14);
+  --grain-opacity: 0.08;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 24px 48px -30px rgba(0, 0, 0, 0.65);
+  --shadow-page: 0 2px 6px rgba(0, 0, 0, 0.3), 0 46px 80px -44px rgba(0, 0, 0, 0.8);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-line: var(--line);
+  --color-linestrong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primaryfg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --color-phfg: var(--ph-fg);
+  --color-phbg: var(--ph-bg);
+  --color-canvas: var(--canvas);
+  --shadow-card: var(--shadow-card);
+  --shadow-page: var(--shadow-page);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01" on;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #F7F5F2;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Komponen global
+ * ------------------------------------------------------------------ */
+
+/* Butir kertas (midcentury grain) */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Placeholder merah [ISI_MANUAL: ...] */
+.ph {
+  color: var(--ph-fg);
+  background-color: var(--ph-bg);
+  border-radius: 0.35rem;
+  padding: 0.08em 0.4em;
+  font-weight: 600;
+  font-size: 0.92em;
+  line-height: 1.35;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  white-space: normal;
+}
+
+/* Kertas pratinjau selalu terang agar menyerupai hasil cetak, di kedua tema */
+.paper {
+  background: #FFFFFF;
+  color: #063737;
+  font-family: var(--font-sans);
+  box-shadow: var(--shadow-page);
+  --ph-fg: #DC2626;
+  --ph-bg: #FEE2E2;
+}
+
+.paper .ph {
+  color: #DC2626;
+  background-color: #FEE2E2;
+}
+
+/* Latar kanvas pratinjau dengan butir halus */
+.canvas-dots {
+  background-color: var(--canvas);
+  background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Titik status hidup */
+.live-dot {
+  position: relative;
+  display: inline-flex;
+  height: 0.5rem;
+  width: 0.5rem;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.5;
+  animation: live-ring 2.4s ease-out infinite;
+}
+
+@keyframes live-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  70% { transform: scale(2.6); opacity: 0; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+@keyframes blink-caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.caret::after {
+  content: "▍";
+  margin-left: 2px;
+  animation: blink-caret 1s step-end infinite;
+  color: var(--accent);
+}
+
+/* Baris tabel dokumen di kertas */
+.doc-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.82rem;
+}
+.doc-table th,
+.doc-table td {
+  border: 1px solid #E8C9CF;
+  padding: 0.45rem 0.6rem;
+  vertical-align: top;
+}
+.doc-table th {
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.doc-table tbody tr:nth-child(even) {
+  background: #FBF9F6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Live editor (DOCX / PPTX / XLSX) — mirip Microsoft Office
+ * ------------------------------------------------------------------ */
+
+.manual-placeholder {
+  color: #DC2626;
+  background: #FEE2E2;
+  border-radius: 0.3rem;
+  padding: 0.02em 0.32em;
+  font-weight: 600;
+  font-size: 0.94em;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.manual-placeholder-focus {
+  outline: 2px solid #DC2626;
+  outline-offset: 2px;
+}
+
+/* DOCX — kertas A4 */
+.docx-paper {
+  background: #FFFFFF;
+  color: #063737;
+}
+
+.docx-editable {
+  min-height: 920px;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.docx-editable h1 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.15;
+  margin: 0 0 1rem;
+  color: #063737;
+  padding: 0.9rem 1.1rem 0.95rem 1.4rem;
+  background: #F7F5F2;
+  border-left: 6px solid #A25524;
+  border-radius: 0 0.6rem 0.6rem 0;
+}
+
+.docx-editable h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  margin: 1.4rem 0 0.6rem;
+  color: #063737;
+}
+
+.docx-editable h3 {
+  font-size: 1.1rem;
+  margin: 1.1rem 0 0.4rem;
+  color: #063737;
+}
+
+.docx-editable p { margin: 0 0 0.65rem; }
+.docx-editable ul { list-style: disc; padding-left: 1.4rem; margin: 0.4rem 0 0.8rem; }
+.docx-editable ol { list-style: decimal; padding-left: 1.5rem; margin: 0.4rem 0 0.8rem; }
+.docx-editable li { margin: 0.2rem 0; }
+
+.docx-editable table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.6rem 0;
+  font-size: 0.86rem;
+}
+
+.docx-editable th,
+.docx-editable td {
+  border: 1px solid #E8C9CF;
+  padding: 0.4rem 0.55rem;
+  vertical-align: top;
+}
+
+.docx-editable th {
+  background: #063737;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.docx-editable blockquote {
+  margin: 0.9rem 0 1.1rem;
+  padding: 0.85rem 1.1rem;
+  background: #F7F5F2;
+  border-left: 4px solid #A25524;
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: #063737;
+}
+
+.docx-editable blockquote p:last-child { margin-bottom: 0; }
+
+.docx-editable hr {
+  display: block;
+  height: 0;
+  margin: 1.2rem 0;
+  border: 0;
+  border-top: 1px solid #E8C9CF;
+}
+
+.docx-editable .badge {
+  display: inline-block;
+  padding: 0.05em 0.55em;
+  border-radius: 999px;
+  background: #E8C9CF;
+  color: #063737;
+  font-weight: 700;
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.docx-editable tbody tr:nth-child(even) { background: #FBF9F6; }
+.docx-editable tfoot td { background: #F7F5F2; font-weight: 700; }
+
+.docx-editable:empty::before {
+  content: 'Klik di sini untuk mulai menulis…';
+  color: #8a9a9a;
+}
+
+/* Kop surat, garis ganda, dan blok tanda tangan resmi Indonesia */
+.docx-editable hr.kop-rule {
+  height: 5px;
+  margin: 0.35rem 0 0.9rem;
+  border: 0;
+  border-top: 3px solid #063737;
+  border-bottom: 1px solid #063737;
+}
+
+.docx-editable table.kop,
+.docx-editable table.signature,
+.docx-editable table.no-border {
+  border-collapse: collapse;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.docx-editable table.kop th,
+.docx-editable table.kop td,
+.docx-editable table.signature th,
+.docx-editable table.signature td,
+.docx-editable table.no-border th,
+.docx-editable table.no-border td {
+  border: 0;
+  padding: 0.12rem 0.35rem;
+  background: transparent;
+  color: #063737;
+  vertical-align: top;
+}
+
+.docx-editable table.kop th,
+.docx-editable table.kop td {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.docx-editable table.signature th,
+.docx-editable table.signature td {
+  text-align: center;
+}
+
+.docx-editable table.kop tbody tr:nth-child(even),
+.docx-editable table.signature tbody tr:nth-child(even),
+.docx-editable table.no-border tbody tr:nth-child(even) {
+  background: transparent;
+}
+
+.docx-editable table.signature p,
+.docx-editable table.kop p {
+  margin: 0 0 0.2rem;
+  line-height: 1.45;
+}
+
+/* Baris kosong (&nbsp;) menjaga ruang tanda tangan basah + stempel */
+.docx-editable table.signature p:empty::after {
+  content: '\00a0';
+}
+
+/* Kotak penanda ruang tanda tangan & stempel (bisa diedit/dihapus user) */
+.docx-editable p.stamp-box,
+.docx-editable table.signature p.stamp-box,
+.docx-editable table.kop p.stamp-box {
+  margin: 0.45rem 0.25rem 0.6rem;
+  padding: 0.6rem 0.5rem;
+  border: 1px dashed #b9c2c2;
+  border-radius: 0.45rem;
+  background: #fbfbfa;
+  color: #8a9494;
+  font-size: 0.78em;
+  font-style: italic;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* PPTX — kanvas slide */
+.pptx-title,
+.pptx-content {
+  outline: none;
+}
+
+.pptx-title:empty::before,
+.pptx-content:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(6, 55, 55, 0.35);
+}
+
+.pptx-content p { margin: 0 0 0.5rem; }
+.pptx-content ul { list-style: disc; padding-left: 1.4rem; margin: 0.2rem 0; }
+.pptx-content ol { list-style: decimal; padding-left: 1.5rem; margin: 0.2rem 0; }
+.pptx-content li { margin: 0.25rem 0; }
+.pptx-content table { border-collapse: collapse; width: 100%; font-size: 0.85em; }
+.pptx-content th,
+.pptx-content td { border: 1px solid #E8C9CF; padding: 0.3rem 0.45rem; }
+
+/* XLSX — grid spreadsheet */
+.xlsx-table {
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  background: #FFFFFF;
+  color: #063737;
+}
+
+.xlsx-colhead,
+.xlsx-rowhead,
+.xlsx-corner {
+  background: #F7F5F2;
+  color: #4A5D5D;
+  font-weight: 600;
+  font-size: 0.68rem;
+  border: 1px solid #E8C9CF;
+  padding: 0.35rem 0.5rem;
+  text-align: center;
+  user-select: none;
+  position: sticky;
+}
+
+.xlsx-colhead { top: 0; z-index: 2; min-width: 5.5rem; }
+.xlsx-rowhead { left: 0; z-index: 1; width: 2.5rem; text-align: right; }
+.xlsx-corner { top: 0; left: 0; z-index: 3; }
+
+.xlsx-colhead.is-active,
+.xlsx-rowhead.is-active {
+  background: #E8C9CF;
+  color: #063737;
+}
+
+.xlsx-cell {
+  border: 1px solid #E8C9CF;
+  padding: 0.3rem 0.45rem;
+  min-width: 5.5rem;
+  max-width: 16rem;
+  height: 1.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: cell;
+  vertical-align: middle;
+}
+
+.xlsx-cell.is-selected {
+  outline: 2px solid #A25524;
+  outline-offset: -2px;
+}
+
+/* Header kolom solid + zebra striping + badge status (mirror export .xlsx) */
+.xlsx-cell.is-header {
+  background: #063737;
+  color: #FFFFFF;
+  font-weight: 600;
+  text-align: center;
+}
+
+.xlsx-cell.is-zebra {
+  background: #FBF9F6;
+}
+
+.xlsx-cell.is-done,
+.xlsx-cell.is-progress,
+.xlsx-cell.is-blocked {
+  font-weight: 700;
+  text-align: center;
+}
+
+.xlsx-cell.is-done {
+  background: #EDF0D6;
+  color: #5C5C00;
+}
+
+.xlsx-cell.is-progress {
+  background: #F8E7DA;
+  color: #8A4318;
+}
+
+.xlsx-cell.is-blocked {
+  background: #FCE4E4;
+  color: #991B1B;
+}
+
+.xlsx-cell-input {
+  width: 100%;
+  height: 100%;
+  min-height: 1.5rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+
+.xlsx-cell-text {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.xlsx-cell .manual-placeholder { white-space: nowrap; }
+
+/* ------------------------------------------------------------------ *
+ * Generating preview — shimmer dokumen & garis scan
+ * ------------------------------------------------------------------ */
+
+@keyframes gen-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes gen-scanline {
+  0% { transform: translateY(-120%); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateY(300%); opacity: 0; }
+}
+
+@keyframes gen-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* Blok skeleton dengan efek shimmer bergeser */
+.gen-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.gen-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  animation: gen-shimmer 1.5s ease-in-out infinite;
+}
+
+.dark .gen-skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(232, 201, 207, 0.2), transparent);
+}
+
+/* Garis scan halus yang menyapu kartu dokumen */
+.gen-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 32%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent, rgba(162, 85, 36, 0.14), transparent);
+  animation: gen-scanline 2.6s ease-in-out infinite;
+}
+
+.dark .gen-scanline {
+  background: linear-gradient(180deg, transparent, rgba(232, 201, 207, 0.16), transparent);
+}
+
+.gen-float {
+  animation: gen-float 3.2s ease-in-out infinite;
+}
+

@@ -1,0 +1,19 @@
+export default function Footer() {
+  return (
+    <footer className="border-t border-line px-4 py-8 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+        <div className="space-y-1">
+          <p className="font-display text-base">HelpurWork</p>
+          <p className="max-w-md text-sm text-muted">
+            AI Document Agent yang merancang dokumen Word (DOCX), presentasi PowerPoint (PPTX), dan
+            spreadsheet Excel (XLSX) langsung dari nol — dengan guardrail ketat agar tetap fokus pada dokumen.
+          </p>
+        </div>
+        <p className="text-[0.76rem] leading-relaxed text-muted sm:shrink-0 sm:text-right">
+          © 2026 Ayalna Inovasi Group. All rights reserved.
+        </p>
+      </div>
+    </footer>
+  );
+}
+
