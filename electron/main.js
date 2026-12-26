@@ -9,6 +9,16 @@
  *     BrowserWindow that loads the SPA served by that same Express process —
  *     so `/api/*` routes and client-side routing work with zero CORS issues.
  *  3. Gracefully shut the backend down when the app quits (no orphan Node).
+ *
+ * IMPORTANT: the backend is started with Electron's OWN bundled Node.js runtime
+ * (`process.execPath` + `ELECTRON_RUN_AS_NODE=1`). macOS GUI apps receive a
+ * minimal PATH, so `spawn('node', …)` fails with `ENOENT` on machines where
+ * Node.js is not installed (or not on the GUI PATH) — that is a hard crash we
+ * must never hit. The bundled `better-sqlite3` N-API build is compatible with
+ * Electron's bundled Node (>= 22), so no external Node.js is required.
+ *
+ * Failures are written to `<userData>/helpurwork.log` and reported through a
+ * native dialog — never as an uncaught exception.
  */
 const { app, BrowserWindow, dialog, shell } = require('electron');
 const { spawn } = require('node:child_process');
@@ -27,6 +37,34 @@ app.setName(APP_NAME);
 /** Root of the packaged/bundled application files. */
 function appRoot() {
   return app.isPackaged ? path.join(process.resourcesPath, 'app') : path.join(__dirname, '..');
+}
+
+/** `app.getPath('userData')` without throwing before the app is ready. */
+function userDataDirSafe() {
+  try {
+    return app.getPath('userData');
+  } catch {
+    return null;
+  }
+}
+
+/** Absolute path of the diagnostic log file (`<userData>/helpurwork.log`). */
+function logFilePath(userDataDir = userDataDirSafe()) {
+  return userDataDir ? path.join(userDataDir, 'helpurwork.log') : '';
+}
+
+/**
+ * Append one line to `<userData>/helpurwork.log`.
+ * Logging is strictly best-effort: it must never break the app.
+ */
+function appendLog(line, userDataDir = userDataDirSafe()) {
+  if (!userDataDir) return;
+  try {
+    fs.mkdirSync(userDataDir, { recursive: true });
+    fs.appendFileSync(logFilePath(userDataDir), `[${new Date().toISOString()}] ${line}\n`);
+  } catch {
+    /* ignore logging failures */
+  }
 }
 
 let backendProcess = null;
@@ -118,16 +156,47 @@ function prepareDemoDatabase(userDataDir) {
   return target;
 }
 
+/**
+ * Resolve the runtime used to start the bundled Express backend.
+ *
+ * The packaged app must NEVER depend on `node` being installed: macOS GUI apps
+ * get a minimal PATH, so `spawn('node')` throws `ENOENT` (the original bug).
+ * Electron ships its own Node.js runtime, so we re-use `process.execPath` with
+ * `ELECTRON_RUN_AS_NODE=1` — this also matches the bundled `better-sqlite3`
+ * N-API build (Electron >= 38 bundles Node >= 22 / N-API 10).
+ *
+ * `HELPURWORK_NODE` is still honoured as an explicit, advanced override.
+ */
+function resolveBackendRuntime() {
+  const override = process.env.HELPURWORK_NODE;
+  if (override) {
+    try {
+      if (fs.existsSync(override)) return { command: override, env: {}, label: `external Node (${override})` };
+    } catch {
+      /* fall through to the bundled runtime */
+    }
+  }
+  return {
+    command: process.execPath,
+    env: { ELECTRON_RUN_AS_NODE: '1' },
+    label: 'bundled Electron Node runtime',
+  };
+}
+
 async function startBackend() {
   const userDataDir = app.getPath('userData');
   const dbPath = prepareDemoDatabase(userDataDir);
   const port = await findFreePort(FALLBACK_PORT);
   const serverEntry = path.join(appRoot(), 'backend', 'src', 'server.js');
+  const { command, env: runtimeEnv, label } = resolveBackendRuntime();
 
-  const nodeBin = resolveNodeRuntime();
+  if (!fs.existsSync(serverEntry)) {
+    throw new Error(`The bundled HelpurWork service is missing: ${serverEntry}`);
+  }
+
   const env = {
     ...process.env,
-    ...(nodeBin ? {} : { ELECTRON_RUN_AS_NODE: '1' }),
+    ...runtimeEnv,
     NODE_ENV: 'production',
     HOST: '127.0.0.1',
     PORT: String(port),
@@ -139,44 +208,65 @@ async function startBackend() {
     CORS_ORIGIN: '*',
   };
 
-  backendProcess = spawn(nodeBin || process.execPath, [serverEntry], {
-    cwd: path.join(appRoot(), 'backend'),
-    env,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
+  appendLog(`Starting backend on port ${port} using ${label}`, userDataDir);
+  appendLog(`Command: ${command} ${serverEntry}`, userDataDir);
+  appendLog(`SQLite demo database: ${dbPath}`, userDataDir);
 
-  backendProcess.stdout.on('data', (chunk) => process.stdout.write(`[api] ${chunk}`));
-  backendProcess.stderr.on('data', (chunk) => process.stderr.write(`[api:err] ${chunk}`));
-  backendProcess.on('exit', (code, signal) => {
-    backendProcess = null;
-    if (!quitting && code && code !== 0) {
-      console.error(`[api] exited with code ${code} (signal ${signal || 'none'})`);
-    }
-  });
-
-  await waitForHealth(port);
-  backendPort = port;
-  return port;
-}
-
-/** Locate a Node.js runtime able to load the bundled backend native modules. */
-function resolveNodeRuntime() {
-  const candidates = [
-    process.env.HELPURWORK_NODE,
-    'node',
-    '/opt/homebrew/bin/node',
-    '/usr/local/bin/node',
-    '/usr/bin/node',
-  ].filter(Boolean);
-  for (const candidate of candidates) {
-    try {
-      if (candidate === 'node') return 'node';
-      if (fs.existsSync(candidate)) return candidate;
-    } catch {
-      /* keep looking */
-    }
+  let child;
+  try {
+    child = spawn(command, [serverEntry], {
+      cwd: path.join(appRoot(), 'backend'),
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (err) {
+    appendLog(`Failed to spawn backend: ${err.code || ''} ${err.message}`.trim(), userDataDir);
+    throw new Error(`Failed to start the local HelpurWork service (${err.code || err.message}).`);
   }
-  return null;
+  backendProcess = child;
+
+  child.stdout.on('data', (chunk) => {
+    process.stdout.write(`[api] ${chunk}`);
+    appendLog(`[api] ${String(chunk).trimEnd()}`, userDataDir);
+  });
+  child.stderr.on('data', (chunk) => {
+    process.stderr.write(`[api:err] ${chunk}`);
+    appendLog(`[api:err] ${String(chunk).trimEnd()}`, userDataDir);
+  });
+
+  // Reject as soon as the child fails (ENOENT, bad runtime, crash on boot)
+  // instead of letting an unhandled 'error' event crash the whole app.
+  let settled = false;
+  const failure = new Promise((_, reject) => {
+    const fail = (reason) => {
+      if (settled) return;
+      settled = true;
+      reject(new Error(reason));
+    };
+    child.on('error', (err) => {
+      appendLog(`Backend spawn error: ${err.code || ''} ${err.message}`.trim(), userDataDir);
+      fail(`Failed to start the local HelpurWork service (${err.code || err.message}).`);
+    });
+    child.on('exit', (code, signal) => {
+      backendProcess = null;
+      appendLog(`Backend exited with code ${code} (signal ${signal || 'none'}).`, userDataDir);
+      if (!quitting) {
+        fail(`The local HelpurWork service stopped unexpectedly (exit code ${code ?? 'unknown'}).`);
+      }
+    });
+  });
+
+  try {
+    await Promise.race([waitForHealth(port), failure]);
+  } catch (err) {
+    settled = true;
+    stopBackend();
+    throw err;
+  }
+  settled = true;
+  backendPort = port;
+  appendLog(`Backend is ready on http://127.0.0.1:${port}`, userDataDir);
+  return port;
 }
 
 function stopBackend() {
@@ -229,6 +319,23 @@ function createWindow(port) {
   mainWindow.loadURL(url);
 }
 
+// Never surface an "Uncaught Exception" dialog to end users: log it and show a
+// clean, actionable message with the diagnostic log path instead.
+process.on('uncaughtException', (err) => {
+  const userDataDir = userDataDirSafe();
+  appendLog(`Uncaught exception: ${err.stack || err.message}`, userDataDir);
+  if (!quitting) {
+    dialog.showErrorBox(
+      'HelpurWork error',
+      `${err.message}\n\nDiagnostic log:\n${logFilePath(userDataDir) || '(unavailable)'}`,
+    );
+  }
+});
+
+process.on('unhandledRejection', (reason) => {
+  appendLog(`Unhandled rejection: ${reason && reason.stack ? reason.stack : String(reason)}`);
+});
+
 app.whenReady().then(async () => {
   try {
     const port = await startBackend();
@@ -237,9 +344,17 @@ app.whenReady().then(async () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow(backendPort || port);
     });
   } catch (err) {
+    const userDataDir = userDataDirSafe();
+    appendLog(`Startup failed: ${err.stack || err.message}`, userDataDir);
     dialog.showErrorBox(
       'HelpurWork could not start',
-      `${err.message}\n\nPlease restart the app. If the problem persists, reinstall the latest .dmg.`,
+      [
+        err.message,
+        '',
+        `Diagnostic log: ${logFilePath(userDataDir) || '(unavailable)'}`,
+        '',
+        'Please restart the app. If the problem persists, reinstall the latest .dmg.',
+      ].join('\n'),
     );
     quitting = true;
     stopBackend();

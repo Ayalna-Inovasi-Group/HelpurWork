@@ -4,7 +4,7 @@
 
 [![Public Demo](https://img.shields.io/badge/status-public%20demo-063737)](https://github.com/Ayalna-Inovasi-Group/HelpurWork)
 ![React](https://img.shields.io/badge/React-19-063737?logo=react&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520.19-0F766E?logo=node.js&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522-0F766E?logo=node.js&logoColor=white)
 ![Output](https://img.shields.io/badge/output-DOCX%20%C2%B7%20PPTX%20%C2%B7%20XLSX-A25524)
 ![UI](https://img.shields.io/badge/design-Midcentury%20Touch-808000)
 ![License](https://img.shields.io/badge/license-portfolio%20demo%20%C2%B7%20all%20rights%20reserved-4A5D5D)
@@ -90,8 +90,8 @@ The whole product is bilingual and **Bahasa Indonesia (`id`) is the default lang
 | Part | Stack |
 | :--- | :--- |
 | **Frontend** | React 19 · Vite 7 · Tailwind CSS 4 · Framer Motion 15 · React Router 7 |
-| **Backend** | Node.js ≥ 20.19 · Express 5 (ESM) · `docx` 9 · `pptxgenjs` 4 · `exceljs` 4 · `bcryptjs` · `jsonwebtoken` |
-| **Desktop** | Electron 33 + `electron-builder` (macOS `.dmg`, Apple Silicon) |
+| **Backend** | Node.js ≥ 22 (`better-sqlite3` 13 ships an N-API 10 prebuild) · Express 5 (ESM) · `docx` 9 · `pptxgenjs` 4 · `exceljs` 4 · `bcryptjs` · `jsonwebtoken` |
+| **Desktop** | Electron 38 (bundled Node.js runtime — no external Node required) + `electron-builder` (macOS `.dmg`, Apple Silicon) |
 | **Database** | **SQLite demo** (`better-sqlite3`, file `backend/data/demo.sqlite`) · optional **MySQL 8+/9** (`mysql2`) for live environments |
 | **AI** | Any OpenAI Chat Completions-compatible endpoint · a **local document simulator** activates automatically when `AI_API_KEY` is empty |
 
@@ -99,7 +99,8 @@ The whole product is bilingual and **Bahasa Indonesia (`id`) is the default lang
 
 ## Quick Start (runs immediately, no MySQL)
 
-Requires **Node.js ≥ 20.19**.
+Requires **Node.js ≥ 22** (needed by the `better-sqlite3` 13 N-API 10 prebuild). The packaged macOS app
+bundles its own runtime, so **end users do not need Node.js at all**.
 
 ```bash
 # 1) Clone & install dependencies
@@ -159,10 +160,17 @@ so you can double-click an app icon instead of running a terminal.
    **SQLite demo mode**, using a **writable copy** of `demo.sqlite` inside
    `~/Library/Application Support/HelpurWork/` (copied from the bundle on first launch) — the `.app`
    bundle itself is read-only on macOS.
-2. It waits for `http://127.0.0.1:<port>/api/health` to respond, then opens a `1400×900`
+2. The backend runs on **Electron's own bundled Node.js runtime** (`process.execPath` with
+   `ELECTRON_RUN_AS_NODE=1`), so **end users do not need Node.js installed**. Electron 38 bundles
+   Node ≥ 22 (N-API 10), which matches the bundled `better-sqlite3` N-API build. Spawning a bare `node`
+   command is avoided on purpose — macOS GUI apps get a minimal `PATH`, which causes `spawn node ENOENT`.
+3. It waits for `http://127.0.0.1:<port>/api/health` to respond, then opens a `1400×900`
    (`min 1024×680`) window with native macOS chrome that loads the SPA served by that same Express
    process, so `/api/*` routes and client-side routing work with zero CORS or path issues.
-3. On quit (`before-quit` / `window-all-closed`) the backend child process is shut down gracefully so no
+4. Startup failures are written to `~/Library/Application Support/HelpurWork/helpurwork.log` and shown in a
+   native dialog (never as an uncaught exception). Set `HELPURWORK_NODE=/path/to/node` only if you
+   deliberately want to run the backend on an external Node.js runtime.
+5. On quit (`before-quit` / `window-all-closed`) the backend child process is shut down gracefully so no
    orphan Node process is left running.
 
 ### Run in development mode
@@ -186,6 +194,13 @@ The installer is written to `release/`, for example:
 - `mac.identity: null` — the build is ad-hoc/unsigned, so it builds on any Mac without a paid Apple
   Developer certificate. On first open macOS may ask you to confirm the app; use
   **Right-click → Open** (or *System Settings → Privacy & Security → Open Anyway*).
+- If macOS still refuses to launch the app (quarantine flag from downloading an unsigned build), remove it
+  with one command and reopen the app:
+
+  ```bash
+  xattr -cr /Applications/HelpurWork.app
+  ```
+
 - `release/` is listed in `.gitignore`: large `.dmg` binaries are **not** committed to Git. Attach them to a
   GitHub Release instead (see the release command below).
 
@@ -194,9 +209,9 @@ The installer is written to `release/`, for example:
 gh release create v1.1.0 release/HelpurWork-1.1.0-arm64.dmg --title "HelpurWork v1.1.0 (macOS)"
 ```
 
-> The packaged app spawns the backend with your local Node.js runtime (`node`, Node ≥ 20.19) because the
-> bundled SQLite driver is a native module. In development the normal web workflow
-> (`npm run dev` / `npm run build`) is completely unaffected by the Electron wrapper.
+> The packaged app needs **no external Node.js**: the backend runs on Electron's bundled runtime
+> (`ELECTRON_RUN_AS_NODE=1`), which matches the bundled `better-sqlite3` N-API build. In development the
+> normal web workflow (`npm run dev` / `npm run build`) is completely unaffected by the Electron wrapper.
 
 ---
 
