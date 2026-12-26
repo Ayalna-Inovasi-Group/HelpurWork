@@ -80,7 +80,7 @@ adminRouter.post('/users', async (req, res) => {
     log('info', `Admin ${req.user.email} membuat user baru: ${email} (${role}).`);
     return res.status(201).json({ user: await getUserAdminRow(created.id) });
   } catch (err) {
-    log('error', `POST /api/admin/users gagal: ${err.message}`);
+    log('error', `POST /api/admin/users failed: ${err.message}`);
     return res.status(500).json({ error: 'Gagal membuat user.', detail: err.message });
   }
 });
@@ -88,7 +88,7 @@ adminRouter.post('/users', async (req, res) => {
 adminRouter.patch('/users/:id', async (req, res) => {
   try {
     const target = await findUserById(req.params.id);
-    if (!target) return res.status(404).json({ error: 'User tidak ditemukan.' });
+    if (!target) return res.status(404).json({ error: 'User not found.' });
 
     const body = req.body || {};
     const patch = {};
@@ -117,10 +117,10 @@ adminRouter.patch('/users/:id', async (req, res) => {
     if (body.role !== undefined) {
       const role = body.role === 'admin' ? 'admin' : 'user';
       if (target.id === req.user.id && role !== 'admin') {
-        return res.status(400).json({ error: 'Anda tidak bisa menurunkan role akun sendiri.' });
+        return res.status(400).json({ error: 'You cannot downgrade your own account role.' });
       }
       if (target.role === 'admin' && role === 'user' && (await countAdminsExcept(target.id)) === 0) {
-        return res.status(400).json({ error: 'Admin terakhir tidak bisa diturunkan menjadi user.' });
+        return res.status(400).json({ error: 'The last admin cannot be downgraded to user.' });
       }
       patch.role = role;
     }
@@ -135,26 +135,26 @@ adminRouter.patch('/users/:id', async (req, res) => {
     }
 
     if (!Object.keys(patch).length) {
-      return res.status(400).json({ error: 'Tidak ada perubahan yang dikirim.' });
+      return res.status(400).json({ error: 'No changes were submitted.' });
     }
 
     await updateUserRow(target.id, patch);
     log('info', `Admin ${req.user.email} memperbarui user ${target.email}.`);
     return res.json({ user: await getUserAdminRow(target.id) });
   } catch (err) {
-    log('error', `PATCH /api/admin/users/${req.params.id} gagal: ${err.message}`);
+    log('error', `PATCH /api/admin/users/${req.params.id} failed: ${err.message}`);
     return res.status(500).json({ error: 'Gagal memperbarui user.', detail: err.message });
   }
 });
 
 adminRouter.delete('/users/:id', async (req, res) => {
   const target = await findUserById(req.params.id);
-  if (!target) return res.status(404).json({ error: 'User tidak ditemukan.' });
+  if (!target) return res.status(404).json({ error: 'User not found.' });
   if (target.id === req.user.id) {
-    return res.status(400).json({ error: 'Anda tidak bisa menghapus akun sendiri.' });
+    return res.status(400).json({ error: 'You cannot delete your own account.' });
   }
   if (target.role === 'admin' && (await countAdminsExcept(target.id)) === 0) {
-    return res.status(400).json({ error: 'Admin terakhir tidak bisa dihapus.' });
+    return res.status(400).json({ error: 'The last admin cannot be deleted.' });
   }
 
   await deleteUser(target.id);
@@ -168,19 +168,19 @@ adminRouter.delete('/users/:id', async (req, res) => {
 
 adminRouter.post('/users/:id/ban', async (req, res) => {
   const target = await findUserById(req.params.id);
-  if (!target) return res.status(404).json({ error: 'User tidak ditemukan.' });
+  if (!target) return res.status(404).json({ error: 'User not found.' });
   if (target.id === req.user.id) {
-    return res.status(400).json({ error: 'Anda tidak bisa mem-ban akun sendiri.' });
+    return res.status(400).json({ error: 'You cannot ban your own account.' });
   }
   if (target.role === 'admin' && (await countAdminsExcept(target.id)) === 0) {
-    return res.status(400).json({ error: 'Admin terakhir tidak bisa di-ban.' });
+    return res.status(400).json({ error: 'The last admin cannot be banned.' });
   }
 
   const reason = clampText(String(req.body?.reason || '').trim(), 500);
   if (!reason) {
     return res.status(400).json({
-      error: 'Alasan ban wajib diisi.',
-      fields: { reason: 'Alasan ban wajib diisi.' },
+      error: 'A ban reason is required.',
+      fields: { reason: 'A ban reason is required.' },
     });
   }
 
@@ -191,7 +191,7 @@ adminRouter.post('/users/:id/ban', async (req, res) => {
 
 adminRouter.post('/users/:id/unban', async (req, res) => {
   const target = await findUserById(req.params.id);
-  if (!target) return res.status(404).json({ error: 'User tidak ditemukan.' });
+  if (!target) return res.status(404).json({ error: 'User not found.' });
 
   await clearUserBan(target.id);
   log('info', `Admin ${req.user.email} membuka blokir ${target.email}.`);
@@ -204,13 +204,13 @@ adminRouter.post('/users/:id/unban', async (req, res) => {
 
 adminRouter.post('/users/:id/warn', async (req, res) => {
   const target = await findUserById(req.params.id);
-  if (!target) return res.status(404).json({ error: 'User tidak ditemukan.' });
+  if (!target) return res.status(404).json({ error: 'User not found.' });
 
   const message = clampText(String(req.body?.message || '').trim(), 1000);
   if (!message) {
     return res.status(400).json({
-      error: 'Pesan peringatan wajib diisi.',
-      fields: { message: 'Pesan peringatan wajib diisi.' },
+      error: 'A warning message is required.',
+      fields: { message: 'A warning message is required.' },
     });
   }
 
@@ -224,7 +224,7 @@ adminRouter.post('/users/:id/warn', async (req, res) => {
 
 adminRouter.get('/users/:id/warnings', async (req, res) => {
   const target = await findUserById(req.params.id);
-  if (!target) return res.status(404).json({ error: 'User tidak ditemukan.' });
+  if (!target) return res.status(404).json({ error: 'User not found.' });
   return res.json({
     user: { id: target.id, name: target.name, email: target.email },
     warnings: await listWarnings(target.id),
@@ -282,7 +282,7 @@ adminRouter.get('/guardrail-logs', async (req, res) => {
       filters: { search, violation_type: violationType },
     });
   } catch (err) {
-    log('error', `GET /api/admin/guardrail-logs gagal: ${err.message}`);
+    log('error', `GET /api/admin/guardrail-logs failed: ${err.message}`);
     return res.status(500).json({ error: 'Gagal memuat log guardrail.', detail: err.message });
   }
 });

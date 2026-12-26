@@ -134,7 +134,7 @@ export function nextSessionTitle({ skill, topic, currentTitle, previousTitle }) 
   if (!candidate) return currentTitle;
   const isAuto = !currentTitle
     || currentTitle === skill.name
-    || currentTitle === 'Dokumen Baru'
+    || currentTitle === 'New Document'
     || (previousTitle && currentTitle === previousTitle);
   return isAuto ? candidate : currentTitle;
 }

@@ -47,7 +47,7 @@ statsRouter.get('/', requireAuth, requireAdmin, async (req, res) => {
     : 'degraded';
   const aiDetail = provider.mode === 'live'
     ? `${provider.model} @ ${hostOf(provider.baseUrl)}${provider.fallbacks?.length ? ` (+${provider.fallbacks.length} model cadangan)` : ''}`
-    : 'Mode simulasi lokal — isi AI_API_KEY di backend/.env untuk mode live';
+    : 'Local simulation mode — set AI_API_KEY in backend/.env for live mode';
 
   const services = [
     {

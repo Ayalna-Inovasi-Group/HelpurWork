@@ -2,7 +2,7 @@ export const PLACEHOLDER_PATTERN = /\[ISI_MANUAL:[^\]]*\]/g;
 
 export function formatNumber(value, digits = 0) {
   if (value == null || Number.isNaN(Number(value))) return '—';
-  return new Intl.NumberFormat('id-ID', { maximumFractionDigits: digits }).format(Number(value));
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(Number(value));
 }
 
 export function formatBytes(bytes) {
@@ -22,10 +22,10 @@ export function formatUptime(seconds) {
   const hours = Math.floor((total % 86400) / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const secs = total % 60;
-  if (days) return `${days} hari ${hours} jam`;
-  if (hours) return `${hours} jam ${minutes} mnt`;
-  if (minutes) return `${minutes} mnt ${secs} dtk`;
-  return `${secs} dtk`;
+  if (days) return `${days}d ${hours}h`;
+  if (hours) return `${hours}h ${minutes}m`;
+  if (minutes) return `${minutes}m ${secs}s`;
+  return `${secs}s`;
 }
 
 export function timeAgo(isoOrMs) {
@@ -33,19 +33,19 @@ export function timeAgo(isoOrMs) {
   const then = typeof isoOrMs === 'number' ? isoOrMs : new Date(isoOrMs).getTime();
   const diff = Math.max(0, Date.now() - then);
   const secs = Math.round(diff / 1000);
-  if (secs < 5) return 'baru saja';
-  if (secs < 60) return `${secs} dtk lalu`;
+  if (secs < 5) return 'just now';
+  if (secs < 60) return `${secs}s ago`;
   const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins} mnt lalu`;
+  if (mins < 60) return `${mins}m ago`;
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} jam lalu`;
-  return `${Math.round(hours / 24)} hari lalu`;
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.round(hours / 24)}d ago`;
 }
 
 export function clockTime(iso) {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   } catch {
     return '—';
   }
@@ -102,9 +102,9 @@ export function groupSessionsByDay(sessions = []) {
   const today = startOfLocalDay(new Date());
   const yesterday = today - 86400000;
   const groups = [
-    { key: 'today', label: 'Hari Ini', items: [] },
-    { key: 'yesterday', label: 'Kemarin', items: [] },
-    { key: 'older', label: 'Lebih Lama', items: [] },
+    { key: 'today', label: 'Today', items: [] },
+    { key: 'yesterday', label: 'Yesterday', items: [] },
+    { key: 'older', label: 'Older', items: [] },
   ];
 
   for (const item of sessions) {

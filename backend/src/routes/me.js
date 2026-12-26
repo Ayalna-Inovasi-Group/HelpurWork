@@ -15,7 +15,7 @@ meRouter.get('/warnings', requireAuth, async (req, res) => {
 meRouter.patch('/warnings/:id/read', requireAuth, async (req, res) => {
   const updated = await markWarningRead(req.params.id, req.user.id);
   if (!updated) {
-    return res.status(404).json({ error: 'Peringatan tidak ditemukan untuk akun ini.' });
+    return res.status(404).json({ error: 'Warning not found for this account.' });
   }
   return res.json({ warning: await getWarningForUser(req.params.id, req.user.id) });
 });

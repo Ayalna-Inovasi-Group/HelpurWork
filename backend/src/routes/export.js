@@ -42,10 +42,10 @@ async function handleExport(req, res, format) {
     const body = req.body || {};
     const document = await resolveDocument(req, body);
     if (!document) {
-      return res.status(400).json({ error: 'Dokumen tidak ditemukan. Kirim { document } atau { sessionId } milik akun Anda.' });
+      return res.status(400).json({ error: 'Document not found. Send a { document } or a { sessionId } that belongs to your account.' });
     }
 
-    const base = slugify(body.filename || document.title || 'dokumen', 'dokumen');
+    const base = slugify(body.filename || document.title || 'document', 'document');
     const filename = `${base}.${format}`;
     let buffer;
     if (format === 'docx') buffer = await buildDocx(document);
@@ -53,7 +53,7 @@ async function handleExport(req, res, format) {
     else buffer = await buildXlsx(document);
 
     recordExport({ format, ok: true, bytes: buffer.length });
-    log('info', `Export ${format.toUpperCase()} berhasil (${(buffer.length / 1024).toFixed(1)} KB) dalam ${Date.now() - started} ms.`);
+    log('info', `${format.toUpperCase()} export succeeded (${(buffer.length / 1024).toFixed(1)} KB) in ${Date.now() - started} ms.`);
 
     res.setHeader('Content-Type', MIME[format]);
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`);
@@ -62,8 +62,8 @@ async function handleExport(req, res, format) {
     return res.end(buffer);
   } catch (err) {
     recordExport({ format, ok: false });
-    log('error', `Export ${format.toUpperCase()} gagal: ${err.message}`);
-    return res.status(500).json({ error: `Gagal membuat file ${format.toUpperCase()}.`, detail: err.message });
+    log('error', `${format.toUpperCase()} export failed: ${err.message}`);
+    return res.status(500).json({ error: `Failed to build the ${format.toUpperCase()} file.`, detail: err.message });
   }
 }
 

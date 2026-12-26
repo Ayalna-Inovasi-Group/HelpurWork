@@ -21,17 +21,17 @@ export const documentAgentProfile = {
   paper: 'A4',
   accent: '#063737',
   description:
-    'Agen AI yang merancang dokumen Word (DOCX), presentasi PowerPoint (PPTX), dan spreadsheet Excel (XLSX) langsung dari nol sesuai permintaan.',
+    'An AI agent that designs Word documents (DOCX), PowerPoint presentations (PPTX), and Excel spreadsheets (XLSX) from scratch based on your request.',
   keywords: [],
   starterPrompt: '',
   slots: [],
   guardrails: [
-    'Hanya melayani pembuatan dokumen DOCX, PPTX, dan XLSX.',
-    'Menolak coding, perintah terminal, hacking, dan obrolan di luar topik.',
-    'Permintaan valid wajib melewati alur 3 tahap: pilih format (Word/PowerPoint/Excel) → jawab 6 pertanyaan dinamis → dokumen final dibuat.',
-    'Dokumen final selalu 100% lengkap — tanpa placeholder merah atau bagian kosong.',
+    'Only creates DOCX, PPTX, and XLSX documents.',
+    'Declines coding, terminal commands, hacking, and off-topic chat.',
+    'Valid requests go through a 3-stage flow: choose a format (Word/PowerPoint/Excel) → answer 6 dynamic questions → the final document is generated.',
+    'Final documents are always 100% complete — no red placeholders or empty sections.',
   ],
-  blueprint: { title: 'Dokumen', subtitleLabel: null, sections: [] },
+  blueprint: { title: 'Document', subtitleLabel: null, sections: [] },
   raw: '',
   file: null,
 };
@@ -44,7 +44,7 @@ export function getAgentProfile() {
 export function emptyAgentDocument({ title = null, topic = null } = {}) {
   return discoveryDocument({
     skill: documentAgentProfile,
-    title: title || 'Dokumen Baru',
+    title: title || 'New Document',
     topic: topic || null,
   });
 }
@@ -69,7 +69,7 @@ export function needsWizard(document) {
   return !isFinalDocument(document);
 }
 
-function cleanLabel(value, fallback = 'Bagian') {
+function cleanLabel(value, fallback = 'Section') {
   const text = clampText(String(value || '').replace(/\s+/g, ' ').trim(), 90);
   const stripped = text.replace(/^\d{1,2}\s*[·.\-:)]\s*/, '').trim();
   return stripped || text || fallback;
@@ -98,7 +98,7 @@ export function buildAgentChecklist(document) {
     while ((match = headingRe.exec(html)) !== null) {
       const raw = match[2] ?? match[3] ?? '';
       headings.push({
-        label: cleanLabel(htmlToText(raw), `Bagian ${headings.length + 1}`),
+        label: cleanLabel(htmlToText(raw), `Section ${headings.length + 1}`),
         start: match.index,
         end: match.index + match[0].length,
       });
@@ -106,7 +106,7 @@ export function buildAgentChecklist(document) {
     if (!headings.length) {
       items.push({
         id: 'doc',
-        label: cleanLabel(htmlToText(document.title), 'Dokumen'),
+        label: cleanLabel(htmlToText(document.title), 'Document'),
         status: HAS_PLACEHOLDER_RE.test(html) ? 'pending' : 'done',
       });
     } else {
@@ -156,7 +156,7 @@ export function agentProgress(document) {
 }
 
 /** Label ringkas dokumen untuk judul sesi. */
-export function agentDocumentTitle(document, fallback = 'Dokumen Baru') {
+export function agentDocumentTitle(document, fallback = 'New Document') {
   const title = typeof document?.title === 'string' ? document.title.trim() : '';
   return title ? clampText(title, 120) : fallback;
 }

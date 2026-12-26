@@ -30,7 +30,7 @@ export default function Modal({ open = true, title, subtitle, onClose, children,
     >
       <button
         type="button"
-        aria-label="Tutup dialog"
+        aria-label="Close dialog"
         onClick={onClose}
         className="absolute inset-0 h-full w-full cursor-default bg-teal/50 backdrop-blur-sm"
       />
@@ -47,7 +47,7 @@ export default function Modal({ open = true, title, subtitle, onClose, children,
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup"
+            aria-label="Close"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line text-muted transition hover:border-accent hover:text-accent"
           >
             <CloseIcon />

@@ -21,18 +21,18 @@ authRouter.post('/register', async (req, res) => {
     const existingUser = await findUserByEmail(email);
     if (existingUser) {
       return res.status(409).json({
-        error: 'Email ini sudah terdaftar. Coba masuk dengan email tersebut.',
-        fields: { email: 'Email sudah terdaftar.' },
+        error: 'This email is already registered. Try signing in with that email.',
+        fields: { email: 'Email is already registered.' },
       });
     }
 
     const user = await createUser({ name, email, passwordHash: await hashPassword(password), role: 'user' });
-    log('info', `Pengguna baru terdaftar: ${email}.`);
+    log('info', `New user registered: ${email}.`);
 
     return res.status(201).json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
     log('error', `POST /api/auth/register gagal: ${err.message}`);
-    return res.status(500).json({ error: 'Gagal membuat akun.', detail: err.message });
+    return res.status(500).json({ error: 'Failed to create the account.', detail: err.message });
   }
 });
 
@@ -43,8 +43,8 @@ authRouter.post('/login', async (req, res) => {
     const password = String(body.password || '');
 
     const fields = {};
-    if (!email) fields.email = 'Email wajib diisi.';
-    if (!password) fields.password = 'Password wajib diisi.';
+    if (!email) fields.email = 'Email is required.';
+    if (!password) fields.password = 'Password is required.';
     if (fields.email || fields.password) {
       return res.status(400).json({ error: fields.email || fields.password, fields });
     }
@@ -53,21 +53,21 @@ authRouter.post('/login', async (req, res) => {
     const valid = user ? await verifyPassword(password, user.password_hash) : false;
     if (!user || !valid) {
       return res.status(401).json({
-        error: 'Email atau password salah.',
-        fields: { password: 'Email atau password salah.' },
+        error: 'Incorrect email or password.',
+        fields: { password: 'Incorrect email or password.' },
       });
     }
 
     // Akun yang diblokir tetap ditolak meski password benar — sertakan alasannya.
     if (user.status === 'banned') {
-      log('warn', `Login ditolak untuk akun yang diblokir: ${email}.`);
+      log('warn', `Sign-in rejected for a banned account: ${email}.`);
       return res.status(403).json(banPayload(user));
     }
 
     return res.json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
     log('error', `POST /api/auth/login gagal: ${err.message}`);
-    return res.status(500).json({ error: 'Gagal masuk.', detail: err.message });
+    return res.status(500).json({ error: 'Failed to sign in.', detail: err.message });
   }
 });
 

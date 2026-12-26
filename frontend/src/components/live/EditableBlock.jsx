@@ -80,7 +80,7 @@ export default function EditableBlock({
       suppressContentEditableWarning
       spellCheck
       role="textbox"
-      aria-label={ariaLabel || placeholder || 'Teks'}
+      aria-label={ariaLabel || placeholder || 'Text'}
       data-placeholder={placeholder}
       onFocus={() => onActivate?.(fieldKey, ref.current)}
       onInput={(event) => {

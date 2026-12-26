@@ -48,7 +48,7 @@ export function clearPendingPrompt() {
 /** Judul sesi sementara dari potongan awal prompt (maks. 80 karakter). */
 export function sessionTitleFromPrompt(text, max = 80) {
   const value = String(text || '').replace(/\s+/g, ' ').trim();
-  if (!value) return 'Dokumen Baru';
+  if (!value) return 'New Document';
   if (value.length <= max) return value;
   return `${value.slice(0, max - 1).trimEnd()}…`;
 }

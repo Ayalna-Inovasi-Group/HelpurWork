@@ -5,8 +5,8 @@ export default function Footer() {
         <div className="space-y-1">
           <p className="font-display text-base">HelpurWork</p>
           <p className="max-w-md text-sm text-muted">
-            AI Document Agent yang merancang dokumen Word (DOCX), presentasi PowerPoint (PPTX), dan
-            spreadsheet Excel (XLSX) langsung dari nol — dengan guardrail ketat agar tetap fokus pada dokumen.
+            An AI Document Agent that designs Word documents (DOCX), PowerPoint presentations (PPTX), and
+            Excel spreadsheets (XLSX) from scratch — with strict guardrails that keep it focused on documents.
           </p>
         </div>
         <p className="text-[0.76rem] leading-relaxed text-muted sm:shrink-0 sm:text-right">

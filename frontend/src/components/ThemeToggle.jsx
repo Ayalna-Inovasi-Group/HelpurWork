@@ -9,8 +9,8 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
-      title={isDark ? 'Mode terang' : 'Mode gelap'}
+      aria-label={isDark ? 'Enable light mode' : 'Enable dark mode'}
+      title={isDark ? 'Light mode' : 'Dark mode'}
       className="ml-0.5 inline-flex h-9 w-9 items-center justify-center rounded-pill border border-line bg-surface text-fg transition hover:border-accent hover:text-accent sm:ml-1 sm:h-10 sm:w-10"
     >
       <motion.span

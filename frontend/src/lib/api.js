@@ -69,13 +69,13 @@ async function readError(response) {
   try {
     const data = await response.json();
     return {
-      message: data?.error || data?.detail || `Permintaan gagal (${response.status})`,
+      message: data?.error || data?.detail || `Request failed (${response.status})`,
       fields: data?.fields || null,
       code: data?.code || null,
       banReason: data?.ban_reason || null,
     };
   } catch {
-    return { message: `Permintaan gagal (${response.status})`, fields: null, code: null, banReason: null };
+    return { message: `Request failed (${response.status})`, fields: null, code: null, banReason: null };
   }
 }
 
@@ -132,7 +132,7 @@ async function exportDocument(format, payload) {
   const blob = await response.blob();
   const disposition = response.headers.get('content-disposition') || '';
   const match = disposition.match(/filename="([^"]+)"/) || disposition.match(/filename\*=UTF-8''([^;]+)/);
-  const filename = match ? decodeURIComponent(match[1]) : `dokumen.${format}`;
+  const filename = match ? decodeURIComponent(match[1]) : `document.${format}`;
 
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

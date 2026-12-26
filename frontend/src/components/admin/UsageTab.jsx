@@ -5,7 +5,7 @@ import { formatNumber } from '../../lib/format.js';
 function dayLabel(dateStr, long = false) {
   const [year, month, day] = String(dateStr || '').split('-').map(Number);
   if (!year || !month || !day) return dateStr;
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('id-ID', {
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', {
     day: 'numeric',
     month: 'short',
     ...(long ? { year: 'numeric' } : {}),
@@ -54,7 +54,7 @@ export default function UsageTab() {
       <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-danger/40 bg-surface px-4 py-3 text-[0.78rem] text-danger">
         <span>{error}</span>
         <button type="button" onClick={load} className="rounded-pill border border-line px-2.5 py-1 text-[0.66rem] text-muted transition hover:border-accent hover:text-accent">
-          Coba lagi
+          Try again
         </button>
       </div>
     );
@@ -84,35 +84,35 @@ export default function UsageTab() {
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          label="Total Request AI"
+          label="Total AI Requests"
           value={formatNumber(summary.totalRequests)}
-          hint={`${days} hari terakhir · ${formatNumber(summary.uniqueUsers)} user aktif`}
+          hint={`last ${days} days · ${formatNumber(summary.uniqueUsers)} active users`}
         />
         <KpiCard
-          label="Total Token Terpakai"
+          label="Total Tokens Used"
           value={formatNumber(summary.totalTokens)}
           hint={`prompt ${formatNumber(summary.promptTokens)} · completion ${formatNumber(summary.completionTokens)}`}
         />
         <KpiCard
-          label="Rata-rata Respons"
+          label="Average Response"
           value={formatNumber(summary.avgResponseMs)}
           unit="ms"
-          hint="latensi rata-rata balasan AI"
+          hint="average AI reply latency"
         />
         <KpiCard
-          label="Total Dokumen Dihasilkan"
+          label="Total Documents Generated"
           value={formatNumber(summary.totalDocuments)}
-          hint="seluruh sesi dokumen yang tersimpan"
+          hint="all stored document sessions"
         />
       </div>
 
       <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Kesehatan provider AI (runtime)</p>
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">AI provider health (runtime)</p>
             <p className="mt-1 text-[0.76rem] text-muted">
-              Sukses {formatNumber(runtime?.success || 0)} · Gagal {formatNumber(runtime?.failures || 0)} · Retry{' '}
-              {formatNumber(runtime?.retries || 0)} · Tingkat sukses {successRate}%
+              Success {formatNumber(runtime?.success || 0)} · Failed {formatNumber(runtime?.failures || 0)} · Retries{' '}
+              {formatNumber(runtime?.retries || 0)} · Success rate {successRate}%
             </p>
           </div>
           <span
@@ -122,7 +122,7 @@ export default function UsageTab() {
                 : 'border-olive/60 bg-olive/10 text-olive'
             }`}
           >
-            {(runtime?.failures || 0) > 0 ? 'Ada kegagalan AI' : 'Semua panggilan AI sukses'}
+            {(runtime?.failures || 0) > 0 ? 'AI failures detected' : 'All AI calls succeeded'}
           </span>
         </div>
 
@@ -132,7 +132,7 @@ export default function UsageTab() {
               <span
                 key={code}
                 className="rounded-pill border border-line bg-surface2 px-2.5 py-1 text-[0.64rem] text-muted"
-                title={`Kegagalan AI dengan kode ${code}`}
+                title={`AI failures with code ${code}`}
               >
                 {code} · {formatNumber(count)}
               </span>
@@ -145,10 +145,10 @@ export default function UsageTab() {
             <table className="w-full text-left text-[0.72rem]">
               <thead>
                 <tr className="text-[0.56rem] uppercase tracking-[0.14em] text-muted">
-                  <th className="pb-2 pr-3 font-semibold">Waktu</th>
+                  <th className="pb-2 pr-3 font-semibold">Time</th>
                   <th className="pb-2 pr-3 font-semibold">Phase</th>
                   <th className="pb-2 pr-3 font-semibold">Format</th>
-                  <th className="pb-2 pr-3 font-semibold">Kode</th>
+                  <th className="pb-2 pr-3 font-semibold">Code</th>
                   <th className="pb-2 font-semibold">Detail</th>
                 </tr>
               </thead>
@@ -156,7 +156,7 @@ export default function UsageTab() {
                 {recentFailures.slice(0, 6).map((item, index) => (
                   <tr key={`${item.time}-${index}`} className="border-t border-line/70 align-top">
                     <td className="whitespace-nowrap py-2 pr-3 tabular-nums text-muted">
-                      {item.time ? new Date(item.time).toLocaleTimeString('id-ID') : '—'}
+                      {item.time ? new Date(item.time).toLocaleTimeString('en-US') : '—'}
                     </td>
                     <td className="py-2 pr-3 text-fg">{item.phase}</td>
                     <td className="py-2 pr-3 uppercase text-muted">{item.doc_type || '—'}</td>
@@ -177,8 +177,8 @@ export default function UsageTab() {
           </div>
         ) : (
           <p className="mt-3 text-[0.72rem] leading-relaxed text-muted">
-            Belum ada kegagalan panggilan AI sejak server terakhir dijalankan. Jika provider bermasalah, kode
-            kegagalan (timeout, json_parse_error, validation_failed, provider_error) akan tampil di sini.
+            No AI call failures since the server last started. If the provider has issues, failure codes
+            (timeout, json_parse_error, validation_failed, provider_error) will appear here.
           </p>
         )}
       </div>
@@ -186,13 +186,13 @@ export default function UsageTab() {
       <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Penggunaan harian</p>
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Daily usage</p>
             <p className="mt-1 text-[0.76rem] text-muted">
-              {range?.from ? `${dayLabel(range.from, true)} — ${dayLabel(range.to, true)}` : 'Belum ada data'}
-              {loading ? ' · memuat…' : ''}
+              {range?.from ? `${dayLabel(range.from, true)} — ${dayLabel(range.to, true)}` : 'No data yet'}
+              {loading ? ' · loading…' : ''}
             </p>
           </div>
-          <div className="flex items-center gap-1 rounded-pill border border-line bg-surface2 p-1" role="group" aria-label="Rentang hari">
+          <div className="flex items-center gap-1 rounded-pill border border-line bg-surface2 p-1" role="group" aria-label="Day range">
             {[7, 30].map((value) => (
               <button
                 key={value}
@@ -203,7 +203,7 @@ export default function UsageTab() {
                   days === value ? 'bg-primary text-primaryfg' : 'text-muted hover:text-fg'
                 }`}
               >
-                {value} hari
+                {value} days
               </button>
             ))}
           </div>
@@ -213,7 +213,7 @@ export default function UsageTab() {
           <div
             className="flex h-36 items-end gap-1 sm:gap-1.5"
             role="img"
-            aria-label={`Grafik pemakaian token ${days} hari terakhir`}
+            aria-label={`Token usage chart for the last ${days} days`}
           >
             {daily.map((item) => {
               const height = item.tokens > 0 ? Math.max(6, Math.round((item.tokens / maxTokens) * 100)) : 2;
@@ -221,7 +221,7 @@ export default function UsageTab() {
                 <div
                   key={item.date}
                   className="flex h-full min-w-0 flex-1 items-end"
-                  title={`${dayLabel(item.date, true)} · ${item.requests} request · ${formatNumber(item.tokens)} token · rata-rata ${item.avgResponseMs} ms`}
+                  title={`${dayLabel(item.date, true)} · ${item.requests} requests · ${formatNumber(item.tokens)} tokens · average ${item.avgResponseMs} ms`}
                 >
                   <div
                     className="w-full rounded-t-md"
@@ -251,7 +251,7 @@ export default function UsageTab() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
-          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Top user · pemakaian token</p>
+          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Top users · token usage</p>
           {topUsers.length > 0 ? (
             <ol className="mt-3 space-y-2.5">
               {topUsers.map((item, index) => (
@@ -265,29 +265,29 @@ export default function UsageTab() {
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-[0.8rem] font-semibold tabular-nums">{formatNumber(item.tokens)}</p>
-                    <p className="text-[0.6rem] text-muted">{formatNumber(item.requests)} request</p>
+                    <p className="text-[0.6rem] text-muted">{formatNumber(item.requests)} requests</p>
                   </div>
                 </li>
               ))}
             </ol>
           ) : (
             <p className="mt-3 text-[0.76rem] leading-relaxed text-muted">
-              Belum ada pemakaian AI pada rentang ini. Coba buka workspace dan kirim satu pesan.
+              No AI usage in this range yet. Try opening the workspace and sending a message.
             </p>
           )}
         </div>
 
         <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
-          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Breakdown per model</p>
+          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Breakdown by model</p>
           {models.length > 0 ? (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-[0.76rem]">
                 <thead>
                   <tr className="text-[0.58rem] uppercase tracking-[0.14em] text-muted">
                     <th className="pb-2 pr-3 font-semibold">Model</th>
-                    <th className="pb-2 pr-3 text-right font-semibold">Request</th>
-                    <th className="pb-2 pr-3 text-right font-semibold">Token</th>
-                    <th className="pb-2 text-right font-semibold">Rata-rata</th>
+                    <th className="pb-2 pr-3 text-right font-semibold">Requests</th>
+                    <th className="pb-2 pr-3 text-right font-semibold">Tokens</th>
+                    <th className="pb-2 text-right font-semibold">Average</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -308,7 +308,7 @@ export default function UsageTab() {
               </table>
             </div>
           ) : (
-            <p className="mt-3 text-[0.76rem] leading-relaxed text-muted">Belum ada data model pada rentang ini.</p>
+            <p className="mt-3 text-[0.76rem] leading-relaxed text-muted">No model data in this range yet.</p>
           )}
         </div>
       </div>

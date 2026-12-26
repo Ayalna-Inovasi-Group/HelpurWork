@@ -20,21 +20,21 @@ const DEFAULT_FORMAT_CHOICES = [
     label: 'Word (.docx)',
     title: 'Word',
     accent: '#063737',
-    description: 'Proposal, surat resmi, kontrak/MoU, berita acara, laporan naratif, SOP',
+    description: 'Proposals, official letters, contracts/MoUs, minutes, narrative reports, SOPs',
   },
   {
     value: 'pptx',
     label: 'PowerPoint (.pptx)',
     title: 'PowerPoint',
     accent: '#A25524',
-    description: 'Presentasi bisnis, pitch deck, modul pelatihan, laporan eksekutif, infografis slide',
+    description: 'Business presentations, pitch decks, training modules, executive reports, slide infographics',
   },
   {
     value: 'xlsx',
     label: 'Excel (.xlsx)',
     title: 'Excel',
     accent: '#808000',
-    description: 'RAB, laporan keuangan, tracker proyek, jadwal, inventaris, rekap data',
+    description: 'Budgets, financial reports, project trackers, schedules, inventories, data summaries',
   },
 ];
 
@@ -44,22 +44,22 @@ const EXAMPLES = [
     format: 'docx',
     label: 'Word · .docx',
     dot: '#063737',
-    prompt: 'Buat surat perjanjian kerja sama / proposal kegiatan',
-    hint: 'Proposal, surat resmi, kontrak/MoU, SOP, makalah, laporan naratif.',
+    prompt: 'Create a cooperation agreement / event proposal',
+    hint: 'Proposals, official letters, contracts/MoUs, SOPs, papers, narrative reports.',
   },
   {
     format: 'pptx',
     label: 'PowerPoint · .pptx',
     dot: '#A25524',
-    prompt: 'Buat deck presentasi profil perusahaan / modul pelatihan',
-    hint: 'Pitch deck, presentasi bisnis, modul ajar — lengkap dengan transisi & animasi.',
+    prompt: 'Create a company profile deck / training module',
+    hint: 'Pitch decks, business presentations, teaching modules — complete with transitions & animations.',
   },
   {
     format: 'xlsx',
     label: 'Excel · .xlsx',
     dot: '#808000',
-    prompt: 'Buat RAB proyek / laporan arus kas bulanan',
-    hint: 'RAB, laporan keuangan, tracker, inventaris — dengan rumus hidup & styling.',
+    prompt: 'Create a project budget / monthly cash flow report',
+    hint: 'Budgets, financial reports, trackers, inventories — with live formulas & styling.',
   },
 ];
 
@@ -85,18 +85,18 @@ function AgentLanding({ onSubmit, busy = false, draft = '', onDraftChange, resum
     <section className="mx-auto flex w-full max-w-3xl flex-col px-4 py-10 sm:px-6 lg:py-16">
       <p className="text-[0.64rem] font-semibold uppercase tracking-[0.24em] text-accent">AI Document Agent</p>
       <h1 className="mt-2 text-[2.1rem] leading-tight sm:text-[2.5rem]">
-        Mau buat dokumen apa <span className="text-accent">hari ini?</span>
+        What document should we create <span className="text-accent">today?</span>
       </h1>
       <p className="mt-3 max-w-2xl text-[0.92rem] leading-relaxed text-muted">
-        Ceritakan kebutuhan Anda dalam satu kalimat. Setelah guardrails memeriksa permintaan, Anda
-        <strong className="font-semibold text-fg"> memilih format sendiri</strong> — Word, PowerPoint, atau Excel — lalu AI
-        merencanakan struktur dan menanyakan <strong className="font-semibold text-fg">6 pertanyaan dinamis</strong> agar
-        dokumen final 100% lengkap tanpa kolom merah.
+        Describe what you need in one sentence. After the guardrails review your request, you
+        <strong className="font-semibold text-fg"> choose the format yourself</strong> — Word, PowerPoint, or Excel — then the AI
+        plans the structure and asks <strong className="font-semibold text-fg">6 dynamic questions</strong> so the final
+        document is 100% complete with no red fields.
       </p>
 
       {resuming && (
         <p className="mt-5 rounded-card border border-line bg-blush/30 px-4 py-3 text-[0.8rem] leading-relaxed text-fg dark:bg-blush/10">
-          Melanjutkan permintaan dari beranda — sesi baru sedang disiapkan dan prompt langsung dikirim ke AI.
+          Resuming the request from the landing page — a new session is being prepared and the prompt is sent to the AI immediately.
         </p>
       )}
 
@@ -106,18 +106,18 @@ function AgentLanding({ onSubmit, busy = false, draft = '', onDraftChange, resum
           onChange={(event) => onDraftChange?.(event.target.value)}
           rows={3}
           maxLength={4000}
-          placeholder="Contoh: Buat proposal penawaran pembuatan website untuk klien UMKM"
-          aria-label="Permintaan dokumen"
+          placeholder="Example: Create a website development proposal for an SME client"
+          aria-label="Document request"
           className="w-full resize-none bg-transparent px-3 py-2.5 text-[0.94rem] leading-relaxed outline-none placeholder:text-muted/70"
         />
         <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1.5">
-          <span className="text-[0.72rem] text-muted">Pilih format → jawab 6 pertanyaan dinamis → dokumen final 100% lengkap.</span>
+          <span className="text-[0.72rem] text-muted">Choose a format → answer 6 dynamic questions → a 100% complete final document.</span>
           <button
             type="submit"
             disabled={busy || !draft.trim()}
             className="inline-flex items-center gap-2 rounded-pill bg-primary px-4 py-2 text-[0.8rem] font-medium text-primaryfg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {busy ? (resuming ? 'Melanjutkan…' : 'Menyiapkan…') : 'Mulai menyusun'}
+            {busy ? (resuming ? 'Resuming…' : 'Preparing…') : 'Start drafting'}
             <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4 10h11M10.5 5.5L15 10l-4.5 4.5" />
             </svg>
@@ -147,9 +147,8 @@ function AgentLanding({ onSubmit, busy = false, draft = '', onDraftChange, resum
       </div>
 
       <p className="mt-6 rounded-card border border-dashed border-line bg-surface/60 px-4 py-3 text-[0.74rem] leading-relaxed text-muted">
-        <strong className="font-semibold text-fg">Guardrails ketat:</strong> saya hanya melayani pembuatan dokumen
-        DOCX, PPTX, dan XLSX. Permintaan coding, perintah terminal, hacking, atau obrolan di luar topik akan
-        ditolak dengan sopan dan dicatat.
+        <strong className="font-semibold text-fg">Strict guardrails:</strong> I only create DOCX, PPTX, and XLSX
+        documents. Requests for code, terminal commands, hacking, or off-topic chat will be politely declined and logged.
       </p>
     </section>
   );
@@ -293,7 +292,7 @@ export default function Workspace() {
         state: text ? { initialPrompt: text } : undefined,
       });
     } catch (err) {
-      setNotice(`Gagal membuat dokumen baru: ${err.message}`);
+      setNotice(`Failed to create a new document: ${err.message}`);
     } finally {
       setCreating(false);
     }
@@ -322,7 +321,7 @@ export default function Workspace() {
       } catch (err) {
         // Backend gagal → kembalikan teks ke input chat supaya ketikan user tidak hilang.
         setLandingDraft(pending);
-        setNotice(`Permintaan belum terkirim: ${err.message}`);
+        setNotice(`The request was not sent: ${err.message}`);
       } finally {
         resumingRef.current = false;
         setResuming(false);
@@ -393,7 +392,7 @@ export default function Workspace() {
       }
       if (res.meta?.notice) setNotice(res.meta.notice);
       else if (retry && res.meta && !res.meta.fallback) {
-        setNotice(`AI live berhasil membalas via ${res.meta.model}${res.meta.fallbackModel ? ' (model cadangan)' : ''}.`);
+        setNotice(`Live AI replied successfully via ${res.meta.model}${res.meta.fallbackModel ? ' (fallback model)' : ''}.`);
       }
     } catch (err) {
       if (optimistic) {
@@ -460,16 +459,16 @@ export default function Workspace() {
       setGenerateFailed(false);
       setTab('preview');
       if (res.meta?.notice) setNotice(res.meta.notice);
-      else setNotice('Dokumen final 100% lengkap siap diperiksa, diedit, dan diekspor.');
+      else setNotice('The 100% complete final document is ready to review, edit, and export.');
     } catch (err) {
       // ANTI SILENT FALLBACK: backend membalas 502/504 dengan pesan jujur.
       // Kunci input dilepas (finally), jawaban 1–6 TETAP tersimpan, dan wizard
       // menampilkan tombol "Coba Generate Ulang".
       setGenerateFailed(true);
       setTab('chat');
-      const base = err.message || 'Gagal menyusun dokumen final.';
+      const base = err.message || 'Failed to assemble the final document.';
       const safe = err.status === 502 || err.status === 504
-        ? `${base} Jawaban 1–6 Anda masih tersimpan.`
+        ? `${base} Your answers 1–6 are still saved.`
         : base;
       setWizardError(safe);
       if (err.fields) {
@@ -536,7 +535,7 @@ export default function Workspace() {
         sessionId: routeSessionId,
         filename: doc.title,
       });
-      setNotice(`Berhasil mengunduh ${result.filename} (${Math.max(1, Math.round(result.bytes / 1024))} KB).`);
+      setNotice(`Downloaded ${result.filename} (${Math.max(1, Math.round(result.bytes / 1024))} KB).`);
     } catch (err) {
       setNotice(err.message);
     } finally {
@@ -600,7 +599,7 @@ export default function Workspace() {
       className="inline-flex items-center gap-1.5 rounded-pill border border-line px-2.5 py-1.5 text-[0.7rem] font-medium text-muted transition hover:border-accent hover:text-accent"
     >
       <HistoryIcon />
-      Riwayat
+      History
     </button>
   );
 
@@ -647,7 +646,7 @@ export default function Workspace() {
         <div className="flex items-center gap-1.5 border-b border-line bg-surface px-3 py-2 lg:hidden">
           {historyButton}
           <div className="ml-auto flex items-center gap-1">
-            {[['chat', 'Obrolan'], ['preview', 'Pratinjau']].map(([key, label]) => (
+            {[['chat', 'Chat'], ['preview', 'Preview']].map(([key, label]) => (
               <button
                 key={key}
                 type="button"
@@ -667,7 +666,7 @@ export default function Workspace() {
             disabled={wizardSubmitting}
             className="ml-1 shrink-0 text-[0.68rem] text-muted transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none"
           >
-            Baru
+            New
           </button>
         </div>
 
@@ -686,20 +685,20 @@ export default function Workspace() {
                   wizardSubmitting ? 'pointer-events-none opacity-40' : ''
                 }`}
               >
-                ← Dokumen baru
+                ← New document
               </Link>
               <span
                 className="min-w-0 flex-1 truncate text-center text-[0.7rem] font-medium text-muted"
                 title={title || undefined}
               >
-                {title || (sessionLoading ? 'Memuat dokumen…' : '')}
+                {title || (sessionLoading ? 'Loading document…' : '')}
               </span>
               {isSimulated && (
                 <span
                   className="shrink-0 whitespace-nowrap rounded-pill border border-accent/60 bg-accent/10 px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-accent"
-                  title="AI_API_KEY belum diisi di backend/.env — dokumen disusun mesin simulasi lokal, bukan AI live."
+                  title="AI_API_KEY is not set in backend/.env — documents are assembled by the local simulation engine, not live AI."
                 >
-                  Mode Simulasi
+                  Simulation Mode
                 </span>
               )}
               <button
@@ -708,21 +707,21 @@ export default function Workspace() {
                 disabled={wizardSubmitting}
                 className="hidden shrink-0 text-[0.72rem] text-muted transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none lg:inline"
               >
-                Mulai ulang
+                Start over
               </button>
             </div>
 
             {warning && (
               <div className="flex items-start justify-between gap-3 rounded-card border border-danger/40 bg-phbg px-4 py-2.5">
                 <p className="text-[0.74rem] leading-relaxed text-phfg">
-                  <span className="font-semibold">Peringatan otomatis sistem.</span> {warning.message}
+                  <span className="font-semibold">Automatic system warning.</span> {warning.message}
                 </p>
                 <button
                   type="button"
                   onClick={() => setWarning(null)}
                   className="shrink-0 text-[0.68rem] font-semibold text-phfg underline"
                 >
-                  Tutup
+                  Close
                 </button>
               </div>
             )}
@@ -759,9 +758,9 @@ export default function Workspace() {
                   {meta?.fallback && (
                     <div className="flex items-start justify-between gap-3 border-b border-line bg-surface2 px-4 py-2.5">
                       <p className="text-[0.72rem] leading-relaxed text-muted">
-                        <span className="font-semibold text-accent">AI live gagal.</span>{' '}
-                        {meta.fallbackReason ? `Penyebab: ${meta.fallbackReason}. ` : ''}
-                        Draf sementara disusun mesin simulasi lokal.
+                        <span className="font-semibold text-accent">Live AI failed.</span>{' '}
+                        {meta.fallbackReason ? `Cause: ${meta.fallbackReason}. ` : ''}
+                        A temporary draft was assembled by the local simulation engine.
                       </p>
                       <button
                         type="button"
@@ -769,7 +768,7 @@ export default function Workspace() {
                         disabled={loading}
                         className="shrink-0 whitespace-nowrap rounded-pill border border-accent px-3 py-1.5 text-[0.7rem] font-semibold text-accent transition hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                       >
-                        {loading ? 'Mencoba…' : 'Coba lagi dengan AI'}
+                        {loading ? 'Trying…' : 'Retry with AI'}
                       </button>
                     </div>
                   )}

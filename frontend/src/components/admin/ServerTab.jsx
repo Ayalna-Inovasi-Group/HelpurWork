@@ -80,7 +80,7 @@ export default function ServerTab() {
           onClick={load}
           className="rounded-pill border border-line px-2.5 py-1 text-[0.66rem] text-muted transition hover:border-accent hover:text-accent"
         >
-          Coba lagi
+          Try again
         </button>
       </div>
     );
@@ -125,7 +125,7 @@ export default function ServerTab() {
           <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-muted">Uptime</p>
           <p className="mt-2 font-display text-[1.5rem] leading-tight">{uptimeLabel}</p>
           <p className="mt-1.5 text-[0.66rem] text-muted">
-            {metrics.totalSessions} sesi · {formatNumber(metrics.totalTokens)} token tercatat
+            {metrics.totalSessions} sessions · {formatNumber(metrics.totalTokens)} tokens recorded
           </p>
         </div>
       </div>
@@ -133,16 +133,16 @@ export default function ServerTab() {
       <div className="rounded-card border border-line bg-surface p-4 shadow-card sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Status layanan</p>
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Service status</p>
             <p className="mt-1 text-[0.72rem] text-muted">
-              Diperbarui {updatedAt ? timeAgo(updatedAt) : '—'} · auto-refresh 7 detik
+              Updated {updatedAt ? timeAgo(updatedAt) : '—'} · auto-refresh every 7 seconds
             </p>
           </div>
           <Link
             to="/stats"
             className="rounded-pill bg-primary px-4 py-2 text-[0.76rem] font-semibold text-primaryfg transition hover:opacity-90"
           >
-            Buka Stats lengkap →
+            Open full Stats →
           </Link>
         </div>
 
@@ -155,7 +155,7 @@ export default function ServerTab() {
               </div>
               <p className="mt-1.5 break-words text-[0.8rem] leading-relaxed text-fg">{service.detail}</p>
               {service.latencyMs != null && (
-                <p className="mt-1 text-[0.64rem] tabular-nums text-muted">latensi {service.latencyMs} ms</p>
+                <p className="mt-1 text-[0.64rem] tabular-nums text-muted">latency {service.latencyMs} ms</p>
               )}
             </li>
           ))}

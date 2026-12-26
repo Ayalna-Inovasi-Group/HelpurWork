@@ -1,9 +1,10 @@
 {
   "name": "helpurwork-workspace",
-  "version": "0.2.0",
+  "version": "1.1.0",
   "private": true,
   "license": "UNLICENSED",
-  "description": "HelpurWork — AI Document Agent (DOCX, PPTX, XLSX) by Ayalna Inovasi Group. React + Express + SQLite demo database",
+  "description": "HelpurWork — AI Document Agent (DOCX, PPTX, XLSX) by Ayalna Inovasi Group. React + Express + SQLite demo database, packaged as a macOS desktop app with Electron.",
+  "main": "electron/main.js",
   "scripts": {
     "install:all": "npm install --prefix backend && npm install --prefix frontend",
     "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
@@ -12,10 +13,89 @@
     "build": "npm --prefix frontend run build",
     "start": "npm --prefix backend run start",
     "preview": "npm --prefix frontend run preview",
-    "db:seed:demo": "npm --prefix backend run db:seed:demo"
+    "db:seed:demo": "npm --prefix backend run db:seed:demo",
+    "electron:dev": "npm --prefix frontend run build && electron .",
+    "build:mac": "npm --prefix frontend run build && electron-builder --mac dmg"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.ayalnainovasi.helpurwork",
+    "productName": "HelpurWork",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "frontend/dist",
+        "to": "app/frontend/dist"
+      },
+      {
+        "from": "backend/src",
+        "to": "app/backend/src"
+      },
+      {
+        "from": "backend/migrations",
+        "to": "app/backend/migrations"
+      },
+      {
+        "from": "backend/package.json",
+        "to": "app/backend/package.json"
+      },
+      {
+        "from": "backend/data/demo.sqlite",
+        "to": "app/backend/data/demo.sqlite"
+      },
+      {
+        "from": "backend/node_modules",
+        "to": "app/backend/node_modules",
+        "filter": [
+          "**/*",
+          "!**/*.map",
+          "!**/test/**",
+          "!**/tests/**",
+          "!**/docs/**"
+        ]
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "icon": null
+    },
+    "dmg": {
+      "title": "HelpurWork",
+      "contents": [
+        {
+          "x": 140,
+          "y": 200
+        },
+        {
+          "x": 400,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    }
   },
   "engines": {
     "node": ">=20.19.0"

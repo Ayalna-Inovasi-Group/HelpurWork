@@ -26,8 +26,8 @@ export const FORMAT_CHOICES = [
     title: 'Word',
     extension: '.docx',
     accent: '#063737',
-    description: 'Proposal, surat resmi, kontrak/MoU, berita acara, laporan naratif, SOP',
-    highlights: ['Kop surat & garis ganda', 'Blok tanda tangan + stempel', 'Tabel anggaran & terbilang'],
+    description: 'Proposals, official letters, contracts/MoUs, minutes, narrative reports, SOPs',
+    highlights: ['Letterhead & double rule', 'Signature block + stamp', 'Budget table & amount in words'],
   },
   {
     value: 'pptx',
@@ -35,8 +35,8 @@ export const FORMAT_CHOICES = [
     title: 'PowerPoint',
     extension: '.pptx',
     accent: '#A25524',
-    description: 'Presentasi bisnis, pitch deck, modul pelatihan, laporan eksekutif, infografis slide',
-    highlights: ['Layout cover → KPI → cards → closing', 'Transisi & animasi slideshow', 'Angka besar + tabel ringkas'],
+    description: 'Business presentations, pitch decks, training modules, executive reports, slide infographics',
+    highlights: ['Cover → KPI → cards → closing layouts', 'Slideshow transitions & animations', 'Big numbers + compact tables'],
   },
   {
     value: 'xlsx',
@@ -44,8 +44,8 @@ export const FORMAT_CHOICES = [
     title: 'Excel',
     extension: '.xlsx',
     accent: '#808000',
-    description: 'RAB, laporan keuangan, tracker proyek, jadwal, inventaris, rekap data',
-    highlights: ['Banner judul + header kolom', 'Rumus hidup SUM/AVERAGE/IF', 'Badge status & blok pengesahan'],
+    description: 'Budgets, financial reports, project trackers, schedules, inventories, data summaries',
+    highlights: ['Title banner + column headers', 'Live SUM/AVERAGE/IF formulas', 'Status badges & approval block'],
   },
 ];
 
@@ -109,14 +109,14 @@ export function normalizePlanQuestion(raw, index = 0, docType = 'docx') {
     id: slugId(src.id, index),
     number: index + 1,
     slot: clean(src.slot, 30).toLowerCase().replace(/[^a-z_]/g, '') || `slot_${index + 1}`,
-    title: clean(src.title, 80) || `Pertanyaan ${index + 1}`,
-    question: clean(src.question, 200) || focus?.[index] || `Detail ${index + 1} untuk dokumen Anda`,
+    title: clean(src.title, 80) || `Question ${index + 1}`,
+    question: clean(src.question, 200) || focus?.[index] || `Detail ${index + 1} for your document`,
     hint: clean(src.hint, 240),
     inputType,
     options: inputType === 'choice' ? options : [],
     allowCustom: inputType === 'choice' ? allowCustom : false,
     customRequired,
-    customLabel: clean(src.customLabel, 100) || 'Jawaban Anda',
+    customLabel: clean(src.customLabel, 100) || 'Your answer',
     customPlaceholder: clean(src.customPlaceholder, 200),
     maxLength: Math.min(4000, Math.max(60, Number(src.maxLength) || 400)),
     required: true,
@@ -145,349 +145,349 @@ export function normalizePlanQuestions(raw, docType = 'docx') {
  * ------------------------------------------------------------------ */
 
 const DOCX_TITLE_OPTIONS = [
-  { value: 'auto', label: 'Sesuaikan otomatis dari permintaan awal saya' },
-  { value: 'surat', label: 'Surat resmi — undangan, permohonan, pemberitahuan, pengantar' },
-  { value: 'proposal', label: 'Proposal — kegiatan, kerja sama, pengajuan dana' },
-  { value: 'laporan', label: 'Laporan / LPJ / notulen rapat' },
-  { value: 'legal', label: 'Kontrak, MoU, berita acara, surat pernyataan, SK' },
+  { value: 'auto', label: 'Adapt automatically from my initial request' },
+  { value: 'surat', label: 'Official letter — invitation, request, notice, cover letter' },
+  { value: 'proposal', label: 'Proposal — event, partnership, funding request' },
+  { value: 'laporan', label: 'Report / activity report / meeting minutes' },
+  { value: 'legal', label: 'Contract, MoU, minutes of handover, statement letter, decree' },
 ];
 
 const PPTX_TITLE_OPTIONS = [
-  { value: 'auto', label: 'Sesuaikan otomatis dari permintaan awal saya' },
-  { value: 'pitch', label: 'Pitch deck / proposal investasi' },
-  { value: 'company', label: 'Company profile / profil perusahaan' },
-  { value: 'laporan', label: 'Laporan eksekutif / paparan kinerja' },
-  { value: 'pelatihan', label: 'Modul pelatihan / onboarding' },
+  { value: 'auto', label: 'Adapt automatically from my initial request' },
+  { value: 'pitch', label: 'Pitch deck / investment proposal' },
+  { value: 'company', label: 'Company profile / organization profile' },
+  { value: 'laporan', label: 'Executive report / performance briefing' },
+  { value: 'pelatihan', label: 'Training module / onboarding' },
 ];
 
 const XLSX_TITLE_OPTIONS = [
-  { value: 'auto', label: 'Sesuaikan otomatis dari permintaan awal saya' },
-  { value: 'rab', label: 'RAB / anggaran proyek' },
-  { value: 'keuangan', label: 'Laporan keuangan — kas, laba rugi, neraca, pajak' },
-  { value: 'tracker', label: 'Tracker proyek / jadwal / timesheet' },
-  { value: 'inventaris', label: 'Inventaris, stok, atau aset' },
+  { value: 'auto', label: 'Adapt automatically from my initial request' },
+  { value: 'rab', label: 'Budget / project cost estimate' },
+  { value: 'keuangan', label: 'Financial report — cash flow, profit & loss, balance sheet, tax' },
+  { value: 'tracker', label: 'Project tracker / schedule / timesheet' },
+  { value: 'inventaris', label: 'Inventory, stock, or assets' },
 ];
 
 const SENDER_KIND_OPTIONS = [
-  { value: 'perusahaan', label: 'Perusahaan / PT / CV' },
-  { value: 'instansi', label: 'Instansi pemerintah / dinas / sekolah' },
-  { value: 'organisasi', label: 'Organisasi / panitia / komunitas' },
-  { value: 'pribadi', label: 'Pribadi / perorangan' },
+  { value: 'perusahaan', label: 'Company / corporation / LLC' },
+  { value: 'instansi', label: 'Government agency / department / school' },
+  { value: 'organisasi', label: 'Organization / committee / community' },
+  { value: 'pribadi', label: 'Individual / personal' },
 ];
 
 const RECIPIENT_KIND_OPTIONS = [
-  { value: 'klien', label: 'Klien / mitra bisnis / sponsor' },
-  { value: 'internal', label: 'Pimpinan internal / direksi' },
-  { value: 'pemerintah', label: 'Instansi pemerintah / lembaga publik' },
-  { value: 'umum', label: 'Umum / peserta acara / investor' },
+  { value: 'klien', label: 'Client / business partner / sponsor' },
+  { value: 'internal', label: 'Internal leadership / board' },
+  { value: 'pemerintah', label: 'Government agency / public institution' },
+  { value: 'umum', label: 'General public / event participants / investors' },
 ];
 
 const STYLE_OPTIONS = [
-  { value: 'formal', label: 'Resmi & formal nasional', description: 'Baku, berkop, penomoran I./A./1.' },
-  { value: 'modern', label: 'Modern & profesional', description: 'Korporat bersih, mudah dipindai.' },
-  { value: 'ringkas_eksekutif', label: 'Ringkas & eksekutif', description: 'To-the-point, 1–2 halaman.' },
-  { value: 'kreatif', label: 'Kreatif & persuasif', description: 'Cocok untuk pitching dan sponsor.' },
+  { value: 'formal', label: 'Formal & official', description: 'Standard language, letterhead, I./A./1. numbering.' },
+  { value: 'modern', label: 'Modern & professional', description: 'Clean corporate style, easy to scan.' },
+  { value: 'ringkas_eksekutif', label: 'Concise & executive', description: 'To the point, 1–2 pages.' },
+  { value: 'kreatif', label: 'Creative & persuasive', description: 'Great for pitches and sponsors.' },
 ];
 
 const SIGNER_OPTIONS = [
-  { value: '1', label: '1 pihak — pemimpin/pengirim saja' },
-  { value: '2', label: '2 pihak — pembuat dan menyetujui' },
-  { value: '3', label: '3 pihak — pemohon, ketua, dan menyetujui pemimpin' },
-  { value: 'none', label: 'Tanpa blok tanda tangan (pernyataan elektronik)' },
+  { value: '1', label: '1 party — leader/sender only' },
+  { value: '2', label: '2 parties — author and approver' },
+  { value: '3', label: '3 parties — applicant, chairperson, and approving leader' },
+  { value: 'none', label: 'No signature block (electronic statement)' },
 ];
 
-/** 6 pertanyaan dinamis Word — spesifik terhadap prompt user. */
+/** 6 dynamic Word questions — specific to the user's prompt. */
 function docxQuestionPlan(prompt) {
   const topic = clean(deriveTitleFromPrompt(prompt, ''), 120);
   return [
     {
       slot: 'title',
-      title: 'Judul & Jenis Dokumen',
+      title: 'Document Title & Type',
       question: topic
-        ? `Dokumen Word seperti apa yang ingin dibuat untuk "${topic}"?`
-        : 'Dokumen Word apa yang ingin dibuat dan bagaimana judul/perihalnya?',
-      hint: 'Pilihan cepat menentukan struktur naskah (surat 1 halaman, proposal beberapa bab, atau dokumen legal).',
+        ? `What kind of Word document should we create for "${topic}"?`
+        : 'What Word document should we create, and what is its title/subject?',
+      hint: 'The quick choice determines the document structure (1-page letter, multi-chapter proposal, or a legal document).',
       inputType: 'choice',
       options: DOCX_TITLE_OPTIONS,
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Judul/perihal khusus (opsional)',
-      customPlaceholder: 'cth. Proposal Kerja Sama Pelatihan Literasi Digital 2026',
+      customLabel: 'Custom title/subject (optional)',
+      customPlaceholder: 'e.g. 2026 Digital Literacy Training Partnership Proposal',
       maxLength: 200,
     },
     {
       slot: 'sender',
-      title: 'Identitas Pengirim / Kop Surat',
-      question: 'Siapa pengirim dokumen ini? Lengkapi nama instansi, alamat kop, dan kontak.',
-      hint: 'Dipakai untuk kop surat (nama 13pt bold + alamat + telepon/email) dan garis ganda di bawahnya.',
+      title: 'Sender Identity / Letterhead',
+      question: 'Who is sending this document? Include the organization name, letterhead address, and contact.',
+      hint: 'Used for the letterhead (13pt bold name + address + phone/email) and the double rule underneath.',
       inputType: 'choice',
       options: SENDER_KIND_OPTIONS,
       allowCustom: true,
       customRequired: true,
-      customLabel: 'Nama instansi — alamat — telepon/email',
-      customPlaceholder: 'PT Nusantara Karya Mandiri\nJl. Ahmad Yani No. 12, Kendari 93111\nTelp. (0401) 123456 · info@nusantara.id',
+      customLabel: 'Organization name — address — phone/email',
+      customPlaceholder: 'Nusantara Karya Mandiri, PT\nJl. Ahmad Yani No. 12, Kendari 93111\nTel. (0401) 123456 · info@nusantara.id',
       maxLength: 400,
     },
     {
       slot: 'recipient',
-      title: 'Tujuan, Kota & Tanggal',
-      question: 'Kepada siapa dokumen ditujukan, dan di kota mana/tanggal berapa diterbitkan?',
-      hint: 'Dipakai pada blok "Kepada Yth." serta metadata kanan atas "Kota, DD Bulan YYYY".',
+      title: 'Recipient, City & Date',
+      question: 'Who is the document addressed to, and in which city/date is it issued?',
+      hint: 'Used in the "To:" block and the top-right metadata "City, DD Month YYYY".',
       inputType: 'choice',
       options: RECIPIENT_KIND_OPTIONS,
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Detail penerima, kota, tanggal, nomor surat (opsional)',
-      customPlaceholder: 'Direktur PT Sinar Abadi · di Kendari · 26 Desember 2026 · Nomor 012/PROP/NKM/XII/2026',
+      customLabel: 'Recipient details, city, date, document number (optional)',
+      customPlaceholder: 'Director of PT Sinar Abadi · in Kendari · 26 December 2026 · Number 012/PROP/NKM/XII/2026',
       maxLength: 300,
     },
     {
       slot: 'content',
-      title: 'Poin Inti & Nominal',
-      question: 'Apa poin inti, ruang lingkup, atau nominal anggaran yang wajib masuk ke dokumen?',
-      hint: 'Tulis satu poin per baris. Contoh: "Konsumsi 50 porsi x Rp 35.000".',
+      title: 'Key Points & Amounts',
+      question: 'Which key points, scope, or budget amounts must appear in the document?',
+      hint: 'Write one point per line. Example: "Participant meals 50 portions x Rp 35,000".',
       inputType: 'choice',
       options: [
-        { value: 'estimasi', label: 'Gunakan estimasi angka realistis + tabel anggaran lengkap', description: 'AI menyusun tabel RAB, total, dan terbilang otomatis.' },
-        { value: 'isi', label: 'Saya isi rincian sendiri', description: 'Tulis poin/nominal pada kolom di bawah.' },
-        { value: 'narasi', label: 'Tanpa angka — susun narasi lengkap', description: 'Naskah kualitatif dengan indikator terukur.' },
+        { value: 'estimasi', label: 'Use realistic estimated figures + a complete budget table', description: 'The AI builds the budget table, totals, and amount in words automatically.' },
+        { value: 'isi', label: 'I will provide the details', description: 'Write the points/amounts in the field below.' },
+        { value: 'narasi', label: 'No figures — write the full narrative', description: 'Qualitative text with measurable indicators.' },
       ],
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Rincian poin / jadwal / nominal (opsional)',
-      customPlaceholder: 'Konsumsi peserta 50 porsi x Rp 35.000\nHonor narasumber 2 orang x Rp 750.000\nSewa venue Rp 2.500.000',
+      customLabel: 'Point/schedule/amount details (optional)',
+      customPlaceholder: 'Participant meals 50 portions x Rp 35,000\nSpeaker honorarium 2 people x Rp 750,000\nVenue rental Rp 2,500,000',
       maxLength: 2000,
     },
     {
       slot: 'style',
-      title: 'Gaya Bahasa & Panjang Naskah',
-      question: 'Gaya bahasa dan panjang halaman seperti apa yang Anda inginkan?',
-      hint: 'Menentukan diksi, kepadatan bab, dan aksen warna dokumen.',
+      title: 'Language Style & Document Length',
+      question: 'What language style and page length do you want?',
+      hint: 'Determines the wording, chapter density, and accent color of the document.',
       inputType: 'choice',
       options: STYLE_OPTIONS,
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Catatan gaya/panjang tambahan (opsional)',
-      customPlaceholder: 'cth. ringkas 1 halaman, nada hangat, tambahkan tabel jadwal',
+      customLabel: 'Additional style/length notes (optional)',
+      customPlaceholder: 'e.g. concise 1 page, warm tone, add a schedule table',
       maxLength: 240,
     },
     {
       slot: 'signer',
-      title: 'Penanda Tangan & Stempel',
-      question: 'Siapa yang menandatangani dokumen ini? Tulis nama, jabatan, dan NIP/NIK.',
-      hint: 'Blok tanda tangan terkunci di akhir dokumen: nama bergaris bawah, jabatan, NIP/NIK, dan ruang stempel pada kolom pemimpin.',
+      title: 'Signer & Stamp',
+      question: 'Who signs this document? Provide the name, position, and ID number.',
+      hint: 'The signature block is locked at the end of the document: underlined name, position, ID number, and a stamp space in the leader column.',
       inputType: 'choice',
       options: SIGNER_OPTIONS,
       allowCustom: true,
       customRequired: true,
-      customLabel: 'Nama lengkap, jabatan, NIP/NIK (satu pihak per baris)',
-      customPlaceholder: 'Andi Saputra, S.E. — Sekretaris Panitia — 19900101 202001 1 001\nDr. Budi Hartono, M.M. — Direktur Utama — 19750512 200501 1 002',
+      customLabel: 'Full name, position, ID number (one party per line)',
+      customPlaceholder: 'Andi Saputra, S.E. — Committee Secretary — 19900101 202001 1 001\nDr. Budi Hartono, M.M. — Managing Director — 19750512 200501 1 002',
       maxLength: 500,
     },
   ];
 }
 
-/** 6 pertanyaan dinamis PowerPoint — fokus presentasi. */
+/** 6 dynamic PowerPoint questions — presentation focus. */
 function pptxQuestionPlan(prompt) {
   const topic = clean(deriveTitleFromPrompt(prompt, ''), 120);
   return [
     {
       slot: 'title',
-      title: 'Judul Deck & Pesan Utama',
+      title: 'Deck Title & Key Message',
       question: topic
-        ? `Deck "${topic}" mau menonjolkan pesan utama apa di slide pembuka?`
-        : 'Apa judul deck presentasi dan pesan utama yang ingin disampaikan?',
-      hint: 'Slide cover memuat eyebrow uppercase, judul besar 2 baris, dan satu kalimat pesan utama.',
+        ? `What key message should the "${topic}" deck highlight on the opening slide?`
+        : 'What is the presentation deck title and the key message to deliver?',
+      hint: 'The cover slide contains an uppercase eyebrow, a 2-line big title, and one key-message sentence.',
       inputType: 'choice',
       options: PPTX_TITLE_OPTIONS,
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Judul deck & pesan utama (opsional)',
-      customPlaceholder: 'cth. KopiKini — Jaringan mesin kopi pintar otomatis berbasis IoT',
+      customLabel: 'Deck title & key message (optional)',
+      customPlaceholder: 'e.g. KopiKini — IoT-based smart coffee machine network',
       maxLength: 240,
     },
     {
       slot: 'audience',
-      title: 'Pembicara & Audiens',
-      question: 'Siapa pembicara/instansi yang presentasi dan siapa audiens targetnya?',
-      hint: 'Dipakai pada slide profil, footer kontak, dan pemilihan istilah yang pas untuk audiens.',
+      title: 'Speaker & Audience',
+      question: 'Who is the speaker/organization presenting, and who is the target audience?',
+      hint: 'Used on the profile slide, contact footer, and for choosing terms that fit the audience.',
       inputType: 'choice',
       options: [
-        { value: 'investor', label: 'Investor / pendana / komite investasi' },
-        { value: 'klien', label: 'Klien / calon mitra bisnis' },
-        { value: 'internal', label: 'Internal — direksi, manajemen, karyawan' },
-        { value: 'publik', label: 'Publik / peserta pelatihan / forum umum' },
+        { value: 'investor', label: 'Investors / funders / investment committee' },
+        { value: 'klien', label: 'Clients / prospective business partners' },
+        { value: 'internal', label: 'Internal — board, management, employees' },
+        { value: 'publik', label: 'Public / training participants / general forum' },
       ],
       allowCustom: true,
       customRequired: true,
-      customLabel: 'Nama pembicara/instansi + audiens target',
-      customPlaceholder: 'PT Nusantara Karya Mandiri · Direktur Utama · audiens: Komite Investasi',
+      customLabel: 'Speaker/organization name + target audience',
+      customPlaceholder: 'Nusantara Karya Mandiri, PT · Managing Director · audience: Investment Committee',
       maxLength: 300,
     },
     {
       slot: 'length',
-      title: 'Jumlah & Alur Slide',
-      question: 'Seberapa panjang deck dan bagaimana alur slide yang Anda inginkan?',
-      hint: 'Standar 8 slide: cover → ikhtisar KPI → 3–4 slide tematik → rencana aksi → closing.',
+      title: 'Slide Count & Flow',
+      question: 'How long should the deck be, and what slide flow do you want?',
+      hint: 'Standard 8 slides: cover → KPI overview → 3–4 thematic slides → action plan → closing.',
       inputType: 'choice',
       options: [
-        { value: 'ringkas', label: 'Ringkas — 5–7 slide', description: 'Cover, 3–4 slide inti, closing.' },
-        { value: 'standar', label: 'Standar — 8–10 slide', description: 'Cover, KPI, tematik, tabel, rencana aksi, closing.' },
-        { value: 'komprehensif', label: 'Lengkap — 12 slide atau lebih', description: 'Menambahkan analisis, risiko, dan peta jalan.' },
+        { value: 'ringkas', label: 'Concise — 5–7 slides', description: 'Cover, 3–4 core slides, closing.' },
+        { value: 'standar', label: 'Standard — 8–10 slides', description: 'Cover, KPI, thematic, table, action plan, closing.' },
+        { value: 'komprehensif', label: 'Complete — 12 slides or more', description: 'Adds analysis, risks, and roadmap.' },
       ],
       allowCustom: false,
       customRequired: false,
     },
     {
       slot: 'data',
-      title: 'Data, KPI & Angka Kunci',
-      question: 'Angka/KPI apa yang wajib ditonjolkan sebagai hero di slide?',
-      hint: 'Contoh: "Realisasi 91,4% dari pagu", "ROAS 4,8x", "18,4 Jt jangkauan".',
+      title: 'Data, KPIs & Key Figures',
+      question: 'Which figures/KPIs must be highlighted as heroes on the slides?',
+      hint: 'Examples: "91.4% budget realization", "ROAS 4.8x", "18.4M reach".',
       inputType: 'choice',
       options: [
-        { value: 'estimasi', label: 'Gunakan KPI & angka realistis hasil estimasi AI', description: 'AI menyusun angka konsisten dengan konteks presentasi.' },
-        { value: 'isi', label: 'Saya isi angka kunci sendiri', description: 'Tulis KPI pada kolom di bawah.' },
-        { value: 'narasi', label: 'Tanpa angka — fokus narasi & pencapaian kualitatif' },
+        { value: 'estimasi', label: 'Use realistic KPIs & figures estimated by the AI', description: 'The AI builds figures consistent with the presentation context.' },
+        { value: 'isi', label: 'I will provide the key figures', description: 'Write the KPIs in the field below.' },
+        { value: 'narasi', label: 'No figures — focus on narrative & qualitative achievements' },
       ],
       allowCustom: true,
       customRequired: false,
-      customLabel: 'KPI / angka kunci (opsional)',
-      customPlaceholder: 'Realisasi anggaran 91,4% dari pagu Rp 1,84 T\nRealisasi fisik 88,7%\nPendapatan asli daerah 104,2% target',
+      customLabel: 'KPI / key figures (optional)',
+      customPlaceholder: 'Budget realization 91.4% of the Rp 1.84T cap\nPhysical realization 88.7%\nLocal revenue 104.2% of target',
       maxLength: 1200,
     },
     {
       slot: 'style',
-      title: 'Gaya Visual & Nuansa Warna',
-      question: 'Nuansa visual slide seperti apa yang paling cocok untuk audiens Anda?',
-      hint: 'Palet dari skill template: satu tinta gelap + satu aksen tajam + kertas lembut.',
+      title: 'Visual Style & Color Mood',
+      question: 'Which visual mood best fits your audience?',
+      hint: 'Palette from the template skill: one dark ink + one sharp accent + soft paper.',
       inputType: 'choice',
       options: [
-        { value: 'teal', label: 'Teal tenang & korporat', description: 'Latar kertas #F7F5F2, judul #063737, aksen #A25524.' },
-        { value: 'rust', label: 'Rust hangat & ekspresif', description: 'Aksen #A25524 dominan untuk pitching kreatif.' },
-        { value: 'olive', label: 'Olive bersahaja & institusional', description: 'Aksen #808000 untuk paparan pemerintah/lembaga.' },
-        { value: 'emerald', label: 'Emerald mewah & premium', description: 'Kombinasi #063737 + #0F766E untuk brand korporat.' },
+        { value: 'teal', label: 'Calm, corporate teal', description: 'Paper background #F7F5F2, title #063737, accent #A25524.' },
+        { value: 'rust', label: 'Warm, expressive rust', description: 'Dominant #A25524 accent for creative pitches.' },
+        { value: 'olive', label: 'Understated, institutional olive', description: '#808000 accent for government/institutional briefings.' },
+        { value: 'emerald', label: 'Premium emerald', description: '#063737 + #0F766E combination for corporate brands.' },
       ],
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Catatan gaya visual tambahan (opsional)',
-      customPlaceholder: 'cth. minimalis, banyak ruang kosong, kartu membulat',
+      customLabel: 'Additional visual style notes (optional)',
+      customPlaceholder: 'e.g. minimalist, plenty of whitespace, rounded cards',
       maxLength: 200,
     },
     {
       slot: 'closing',
-      title: 'Transisi, Animasi & Penutup',
-      question: 'Efek perpindahan slide seperti apa, dan apa isi halaman penutup/kontak?',
-      hint: 'Transisi & animasi dipetakan ke <p:transition> dan berjalan di Slide Show maupun PptxLiveEditor.',
+      title: 'Transitions, Animations & Closing',
+      question: 'Which slide transition effects do you want, and what should the closing/contact page contain?',
+      hint: 'Transitions & animations are mapped to <p:transition> and work in Slide Show as well as PptxLiveEditor.',
       inputType: 'choice',
       options: [
-        { value: 'campuran', label: 'Rekomendasi AI — fade untuk cover/closing, slide-left untuk isi, zoom untuk KPI', description: 'Animasi bertahap pop/slide-in/rise-up.' },
-        { value: 'fade', label: 'Semua fade halus', description: 'Paling tenang dan formal.' },
-        { value: 'slide-left', label: 'Geser kiri (push) berurutan', description: 'Terasa dinamis mengikuti alur cerita.' },
-        { value: 'zoom', label: 'Zoom pada tiap slide', description: 'Enerjik untuk pitch deck.' },
+        { value: 'campuran', label: 'AI recommendation — fade for cover/closing, slide-left for content, zoom for KPIs', description: 'Staggered pop/slide-in/rise-up animations.' },
+        { value: 'fade', label: 'All soft fade', description: 'The calmest and most formal.' },
+        { value: 'slide-left', label: 'Sequential slide-left (push)', description: 'Feels dynamic and follows the story.' },
+        { value: 'zoom', label: 'Zoom on every slide', description: 'Energetic for pitch decks.' },
       ],
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Halaman penutup: kontak / ajakan / narahubung (opsional)',
-      customPlaceholder: 'cth. founders@kopikini.id • Jakarta Selatan • sesi tanya jawab',
+      customLabel: 'Closing page: contact / call to action / contact person (optional)',
+      customPlaceholder: 'e.g. founders@kopikini.id • South Jakarta • Q&A session',
       maxLength: 300,
     },
   ];
 }
 
-/** 6 pertanyaan dinamis Excel — fokus spreadsheet kerja. */
+/** 6 dynamic Excel questions — work spreadsheet focus. */
 function xlsxQuestionPlan(prompt) {
   const topic = clean(deriveTitleFromPrompt(prompt, ''), 120);
   return [
     {
       slot: 'title',
-      title: 'Judul Laporan & Periode',
+      title: 'Report Title & Period',
       question: topic
-        ? `Spreadsheet "${topic}" mau diberi judul dan periode apa?`
-        : 'Spreadsheet apa yang ingin dibuat — judul dan periode waktunya?',
-      hint: 'Baris 1 banner judul, baris 2 subjudul/periode pada semua sheet.',
+        ? `What title and period should the "${topic}" spreadsheet have?`
+        : 'What spreadsheet should we create — its title and time period?',
+      hint: 'Row 1 title banner, row 2 subtitle/period on every sheet.',
       inputType: 'choice',
       options: XLSX_TITLE_OPTIONS,
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Judul & periode khusus (opsional)',
-      customPlaceholder: 'cth. Rencana Anggaran Biaya (RAB) Renovasi Gudang — Triwulan IV 2026',
+      customLabel: 'Custom title & period (optional)',
+      customPlaceholder: 'e.g. Warehouse Renovation Budget — Q4 2026',
       maxLength: 240,
     },
     {
       slot: 'owner',
-      title: 'Instansi / Unit Pemilik Data',
-      question: 'Instansi, unit, atau proyek mana yang memiliki data ini?',
-      hint: 'Muncul di subjudul banner dan blok "Dibuat Oleh".',
+      title: 'Organization / Data Owner',
+      question: 'Which organization, unit, or project owns this data?',
+      hint: 'Appears in the banner subtitle and the "Prepared By" block.',
       inputType: 'choice',
       options: SENDER_KIND_OPTIONS,
       allowCustom: true,
       customRequired: true,
-      customLabel: 'Nama instansi/unit/proyek + lokasi',
-      customPlaceholder: 'PT Nusantara Karya Mandiri · Divisi Operasional · Kendari',
+      customLabel: 'Organization/unit/project name + location',
+      customPlaceholder: 'Nusantara Karya Mandiri, PT · Operations Division · Kendari',
       maxLength: 300,
     },
     {
       slot: 'columns',
-      title: 'Komponen / Kolom Data',
-      question: 'Komponen, kategori, atau kolom utama apa yang wajib ada di sheet?',
-      hint: 'Contoh: "Uraian, Volume, Satuan, Harga Satuan, Jumlah, Status".',
+      title: 'Data Components / Columns',
+      question: 'Which key components, categories, or columns must the sheet include?',
+      hint: 'Example: "Description, Volume, Unit, Unit Price, Amount, Status".',
       inputType: 'choice',
       options: [
-        { value: 'standar', label: 'Pakai komponen standar sesuai jenis laporan', description: 'AI menyusun kolom, uraian, dan baris data lengkap.' },
-        { value: 'isi', label: 'Saya tentukan komponen sendiri', description: 'Tulis daftar komponen pada kolom di bawah.' },
+        { value: 'standar', label: 'Use standard components for this report type', description: 'The AI builds complete columns, descriptions, and data rows.' },
+        { value: 'isi', label: 'I will define the components myself', description: 'Write the component list in the field below.' },
       ],
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Daftar kategori/kolom/komponen (opsional)',
-      customPlaceholder: 'Uraian pekerjaan\nVolume\nSatuan\nHarga satuan\nJumlah\nStatus',
+      customLabel: 'List of categories/columns/components (optional)',
+      customPlaceholder: 'Work description\nVolume\nUnit\nUnit price\nAmount\nStatus',
       maxLength: 1200,
     },
     {
       slot: 'scale',
-      title: 'Skala Data, Mata Uang & Rumus',
-      question: 'Bagaimana skala data dan perhitungannya: estimasi otomatis atau angka Anda sendiri?',
-      hint: 'Semua total memakai rumus hidup (=SUM, =AVERAGE, =COUNT, =IF) dan format Rupiah "Rp "#,##0.',
+      title: 'Data Scale, Currency & Formulas',
+      question: 'How should the data scale and calculations work: automatic estimates or your own figures?',
+      hint: 'All totals use live formulas (=SUM, =AVERAGE, =COUNT, =IF) and a currency format "Rp "#,##0.',
       inputType: 'choice',
       options: [
-        { value: 'estimasi', label: 'Estimasi angka realistis otomatis + rumus lengkap', description: 'AI mengisi data, total, KPI, dan terbilang.' },
-        { value: 'isi', label: 'Saya isi angka sendiri', description: 'Tulis angka/komponen bernilai pada kolom di bawah.' },
-        { value: 'formula', label: 'Kosongkan angka — siapkan struktur & rumus saja', description: 'Rumus tetap hidup, angka dasar diisi 0.' },
+        { value: 'estimasi', label: 'Automatic realistic estimates + complete formulas', description: 'The AI fills the data, totals, KPIs, and amount in words.' },
+        { value: 'isi', label: 'I will provide the figures myself', description: 'Write the amounts/valued components in the field below.' },
+        { value: 'formula', label: 'Leave figures empty — provide structure & formulas only', description: 'Formulas stay live, base figures are set to 0.' },
       ],
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Skala data / catatan mata uang (opsional)',
-      customPlaceholder: 'cth. nilai dalam Rupiah, tanpa PPN, skala puluhan juta',
+      customLabel: 'Data scale / currency notes (optional)',
+      customPlaceholder: 'e.g. amounts in Rupiah, excluding VAT, scale of tens of millions',
       maxLength: 600,
     },
     {
       slot: 'sheets',
-      title: 'Jumlah Sheet & Ringkasan KPI',
-      question: 'Berapa sheet yang dibutuhkan dan apakah perlu ringkasan KPI di sheet pertama?',
-      hint: 'Ringkasan selalu memuat KPI: banyak item, rata-rata, total, plus "Terbilang".',
+      title: 'Sheet Count & KPI Summary',
+      question: 'How many sheets do you need, and do you want a KPI summary on the first sheet?',
+      hint: 'The summary always includes KPIs: item count, average, total, plus "In words".',
       inputType: 'choice',
       options: [
-        { value: 'ringkas', label: 'Ringkas — 1 sheet fokus', description: 'Semua data + total + KPI dalam satu sheet.' },
-        { value: 'standar', label: 'Standar — 2–3 sheet + ringkasan KPI', description: 'Ringkasan, data utama, dan jadwal/realisasi.' },
-        { value: 'komprehensif', label: 'Komprehensif — 4 sheet atau lebih', description: 'Ringkasan, data, jadwal, realisasi, dan rekap status.' },
+        { value: 'ringkas', label: 'Concise — 1 focused sheet', description: 'All data + totals + KPIs in one sheet.' },
+        { value: 'standar', label: 'Standard — 2–3 sheets + KPI summary', description: 'Summary, main data, and schedule/realization.' },
+        { value: 'komprehensif', label: 'Comprehensive — 4 sheets or more', description: 'Summary, data, schedule, realization, and status recap.' },
       ],
       allowCustom: false,
       customRequired: false,
     },
     {
       slot: 'approval',
-      title: 'Status, Badge & Blok Pengesahan',
-      question: 'Apakah perlu kolom status berwarna dan blok pengesahan/penanggung jawab?',
-      hint: 'Nilai status baku: SELESAI/LUNAS (hijau), PROSES/PENDING (kuning), BELUM/OVERDUE (merah).',
+      title: 'Status, Badges & Approval Block',
+      question: 'Do you need a colored status column and an approval/responsible-person block?',
+      hint: 'Standard status values: DONE/PAID (green), IN PROGRESS/PENDING (yellow), NOT STARTED/OVERDUE (red).',
       inputType: 'choice',
       options: [
-        { value: '2', label: 'Ya — kolom status + "Disetujui Oleh" & "Dibuat Oleh"' },
-        { value: '1', label: 'Ya — kolom status + satu penanggung jawab saja' },
-        { value: 'none', label: 'Tanpa blok pengesahan (data murni)' },
+        { value: '2', label: 'Yes — status column + "Approved By" & "Prepared By"' },
+        { value: '1', label: 'Yes — status column + a single responsible person' },
+        { value: 'none', label: 'No approval block (raw data)' },
       ],
       allowCustom: true,
       customRequired: false,
-      customLabel: 'Nama, jabatan, NIP/NIK penanggung jawab (opsional)',
-      customPlaceholder: 'Disetujui: Dr. Budi Hartono, M.M. — Direktur Utama\nDibuat: Rina Lestari — Staf Keuangan',
+      customLabel: 'Responsible person name, position, ID number (optional)',
+      customPlaceholder: 'Approved: Dr. Budi Hartono, M.M. — Managing Director\nPrepared: Rina Lestari — Finance Staff',
       maxLength: 400,
     },
   ];
@@ -542,7 +542,7 @@ export function validatePlanAnswers(questions, rawAnswers) {
     const answer = normalizeAnswer(source[question.id]);
     answers[question.id] = answer;
     if (isAnswerFilled(question, answer)) filled += 1;
-    else errors[question.id] = 'Pertanyaan ini wajib dijawab.';
+    else errors[question.id] = 'This question is required.';
   }
   return {
     ok: list.length === PLAN_TOTAL && filled === list.length,
@@ -572,13 +572,13 @@ function slotEntry(questions, answers, slot) {
 export function summarizePlanAnswers({ docType = 'docx', prompt = '', questions = [], answers = {} } = {}) {
   const type = ['docx', 'pptx', 'xlsx'].includes(docType) ? docType : 'docx';
   const lines = [
-    `PAKET JAWABAN WAJIB (${PLAN_TOTAL}/${PLAN_TOTAL}) — FORMAT ${FORMAT_LABEL[type]} — SEMUA DATA WAJIB DIPAKAI:`,
+    `MANDATORY ANSWER PACK (${PLAN_TOTAL}/${PLAN_TOTAL}) — FORMAT ${FORMAT_LABEL[type]} — ALL DATA MUST BE USED:`,
   ];
   questions.forEach((question) => {
     const entry = slotEntry(questions, answers, question.slot);
-    lines.push(`${question.number}. ${question.title}: ${entry.text || '(tidak diisi)'}`);
+    lines.push(`${question.number}. ${question.title}: ${entry.text || '(not provided)'}`);
   });
-  if (prompt) lines.push(`Permintaan awal user: ${prompt}`);
+  if (prompt) lines.push(`User's initial request: ${prompt}`);
   return lines.join('\n');
 }
 
@@ -687,10 +687,10 @@ const RECIPIENT_VALUES = ['klien', 'internal', 'pemerintah', 'umum'];
 const JENIS_VALUES = ['proposal', 'surat', 'laporan', 'presentasi', 'legal', 'lainnya'];
 
 const RECIPIENT_FALLBACK = {
-  klien: 'Klien / Mitra Bisnis',
-  internal: 'Pimpinan Internal / Direksi',
-  pemerintah: 'Instansi Pemerintah Terkait',
-  umum: 'Peserta Acara / Investor',
+  klien: 'Client / Business Partner',
+  internal: 'Internal Leadership / Board of Directors',
+  pemerintah: 'Relevant Government Agency',
+  umum: 'Event Participants / Investors',
 };
 
 const GAYA_BY_STYLE = {
@@ -731,21 +731,21 @@ export function accentForStyle(docType, questions, answers) {
 /** Paket jawaban 10/10 yang selalu valid — dipakai sebagai jaring pengaman. */
 export function defaultLegacyAnswers({ docType = 'docx', prompt = '' } = {}) {
   const type = ['docx', 'pptx', 'xlsx'].includes(docType) ? docType : 'docx';
-  const judul = clean(deriveTitleFromPrompt(prompt, ''), 110) || 'Dokumen Profesional';
+  const judul = clean(deriveTitleFromPrompt(prompt, ''), 110) || 'Professional Document';
   const jenis = type === 'pptx' ? 'presentasi' : (type === 'xlsx' ? 'laporan' : 'proposal');
   return {
     format: { value: type, fields: {}, note: '' },
     jenis: { value: jenis, fields: {}, note: '' },
     judul: { value: 'custom', fields: { judul, tema: judul }, note: '' },
-    // Paket darurat ini WAJIB lolos `validateAnswers` (nama/alamat minimal terisi)
-    // agar perbaikan per-slot tidak pernah membuang jawaban user yang lain.
-    instansi: { value: 'perusahaan', fields: { nama: 'Instansi', alamat: 'Kantor Pusat', kontak: '' }, note: '' },
-    penerima: { value: 'klien', fields: { tujuan: 'Pihak yang Berkepentingan', lokasi: 'Jakarta' }, note: '' },
+    // This emergency pack MUST pass `validateAnswers` (name/address at least filled)
+    // so per-slot repair never discards the other user answers.
+    instansi: { value: 'perusahaan', fields: { nama: 'Organization', alamat: 'Head Office', kontak: '' }, note: '' },
+    penerima: { value: 'klien', fields: { tujuan: 'Stakeholders', lokasi: 'Jakarta' }, note: '' },
     waktu: { value: 'hari_ini', fields: { kota: 'Jakarta', nomor: '' }, note: '' },
     gaya: { value: 'formal', fields: {}, note: '' },
     data: { value: 'estimasi', fields: {}, note: '' },
     panjang: { value: 'standar', fields: {}, note: '' },
-    penandatangan: { value: '1', fields: { nama: 'Instansi', jabatan: 'Pimpinan', nip: '' }, note: '' },
+    penandatangan: { value: '1', fields: { nama: 'Organization', jabatan: 'Director', nip: '' }, note: '' },
   };
 }
 
@@ -870,12 +870,12 @@ export function legacyAnswersFromPlan({ docType = 'docx', prompt = '', questions
   const columns = entry('columns');
 
   const derivedTitle = clean(deriveTitleFromPrompt(prompt, ''), 110);
-  const judul = clean(firstLine(title.custom, 110) || derivedTitle || 'Dokumen Profesional', 110);
+  const judul = clean(firstLine(title.custom, 110) || derivedTitle || 'Professional Document', 110);
   const tema = judul;
 
   const identityText = type === 'docx' ? sender.custom : type === 'pptx' ? audience.custom : owner.custom;
   const identity = parseIdentity(identityText);
-  const instansiNama = identity.nama || 'Instansi';
+  const instansiNama = identity.nama || 'Organization';
   const instansiJenis = pickFrom(
     type === 'docx' ? sender.value : type === 'pptx' ? 'organisasi' : owner.value,
     SENDER_VALUES,
@@ -903,7 +903,7 @@ export function legacyAnswersFromPlan({ docType = 'docx', prompt = '', questions
     : RECIPIENT_FALLBACK[penerimaJenis];
 
   const jenis = detectJenis(type, title.value, `${prompt}\n${judul}\n${content.custom}`);
-  const jenisLain = jenis === 'lainnya' ? (title.option?.label || 'Rekap Data Operasional') : '';
+  const jenisLain = jenis === 'lainnya' ? (title.option?.label || 'Operational Data Recap') : '';
 
   const styleValue = type === 'docx'
     ? pickFrom(style.value, GAYA_VALUES, 'formal')
@@ -940,7 +940,7 @@ export function legacyAnswersFromPlan({ docType = 'docx', prompt = '', questions
     : detectSignatureMode(ttdRaw, type === 'xlsx' ? approval.custom : signer.custom, ttdOption?.label || '');
   const signerText = type === 'docx' ? signer.custom : type === 'xlsx' ? approval.custom : '';
   const parsedSigners = parseSignerLines(signerText);
-  const fallbackParty = { nama: instansiNama, jabatan: 'Pimpinan', nip: '' };
+  const fallbackParty = { nama: instansiNama, jabatan: 'Director', nip: '' };
   const party = (index) => parsedSigners[index] || {};
   const partyFields = (prefix, source) => ({
     [`${prefix}nama`]: source.nama || fallbackParty.nama,
@@ -1046,19 +1046,19 @@ export function attachPlan(document, plan) {
 export function chooseFormatMessage(prompt) {
   const topic = clampText(String(prompt || '').replace(/\s+/g, ' ').trim(), 140);
   return [
-    `Saya paham permintaan Anda${topic ? `: **${topic}**` : ''}. Sebelum menyusun, pilih dulu format file yang paling pas —`,
-    'pilihan format menentukan tata letak, rumus, dan efek yang saya siapkan untuk dokumen Anda.',
-    'Begitu format dipilih, saya akan berpikir ulang dan menyiapkan **6 pertanyaan dinamis** khusus untuk format tersebut.',
+    `I understand your request${topic ? `: **${topic}**` : ''}. Before drafting, please choose the format that fits best —`,
+    'the format determines the layout, formulas, and effects I will prepare for your document.',
+    'Once the format is chosen, I will rethink the structure and prepare **6 dynamic questions** specific to that format.',
   ].join('\n\n');
 }
 
-/** Fase `questions_ready`: rencana 6 pertanyaan dinamis siap dijawab. */
+/** Phase `questions_ready`: the 6-question plan is ready to be answered. */
 export function planReadyMessage(docType, { source = 'local' } = {}) {
   const label = FORMAT_LABEL[docType] || FORMAT_LABEL.docx;
   const lines = [
-    `Format **${label}** dipilih. Saya sudah merencanakan struktur terbaik mengikuti standar kualitas template HelpurWork${source === 'ai' ? ' dan permintaan Anda' : ''}.`,
-    `Silakan jawab **${PLAN_TOTAL} pertanyaan dinamis** di panel kuesioner — semuanya wajib diisi agar dokumen final 100% lengkap tanpa placeholder merah.`,
-    'Setelah 6/6 terjawab, klik **Generate Dokumen Final ✨** dan dokumen langsung tampil di Live Preview untuk diedit serta diekspor.',
+    `Format **${label}** selected. I have planned the best structure following the HelpurWork template quality standards${source === 'ai' ? ' and your request' : ''}.`,
+    `Please answer the **${PLAN_TOTAL} dynamic questions** in the questionnaire panel — all are required so the final document is 100% complete with no red placeholders.`,
+    'Once 6/6 are answered, click **Generate Final Document ✨** and the document appears in the Live Preview, ready to edit and export.',
   ];
   return lines.join('\n\n');
 }

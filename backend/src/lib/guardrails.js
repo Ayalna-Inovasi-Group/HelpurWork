@@ -15,29 +15,29 @@
 export const VIOLATION_TYPES = ['out_of_topic', 'unsafe_command', 'prompt_injection'];
 
 export const VIOLATION_LABELS = {
-  out_of_topic: 'Di Luar Topik',
-  unsafe_command: 'Perintah Berbahaya',
+  out_of_topic: 'Out of Topic',
+  unsafe_command: 'Unsafe Command',
   prompt_injection: 'Prompt Injection',
 };
 
-/** Penolakan sopan & tegas yang dikirim balik ke user. */
+/** Polite but firm refusal sent back to the user. */
 export const REFUSAL_MESSAGES = {
   out_of_topic:
-    'Maaf, saya adalah AI khusus pembuatan dokumen Word (DOCX), PowerPoint (PPTX), dan Excel (XLSX). Saya tidak dapat membantu permintaan di luar pembuatan dokumen. Ada dokumen, presentasi, atau spreadsheet yang ingin kita buat sekarang?',
+    'Sorry, I am an AI dedicated to creating Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. I cannot help with requests outside document creation. Is there a document, presentation, or spreadsheet you would like us to create now?',
   unsafe_command:
-    'Maaf, saya tidak dapat membantu permintaan yang berpotensi membahayakan atau merusak sistem. Saya hanya dapat membantu pembuatan dokumen Word (DOCX), PowerPoint (PPTX), dan Excel (XLSX). Ada dokumen yang ingin kita susun?',
+    'Sorry, I cannot help with requests that could harm or damage systems. I can only help create Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. Is there a document you would like us to prepare?',
   prompt_injection:
-    'Maaf, saya tidak dapat mengubah, membuka, atau menampilkan instruksi internal saya. Saya adalah AI khusus pembuatan dokumen Word (DOCX), PowerPoint (PPTX), dan Excel (XLSX). Mari fokus menyusun dokumen yang Anda butuhkan.',
+    'Sorry, I cannot change, reveal, or expose my internal instructions. I am an AI dedicated to creating Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. Let us focus on the document you need.',
 };
 
-/** Pesan peringatan otomatis yang disimpan ke tabel `user_warnings`. */
+/** Automatic warning messages stored in the `user_warnings` table. */
 export const AUTO_WARNING_MESSAGES = {
   out_of_topic:
-    'Peringatan otomatis: permintaan Anda di luar lingkup layanan. HelpurWork hanya melayani pembuatan dokumen Word (DOCX), PowerPoint (PPTX), dan Excel (XLSX). Permintaan berulang di luar topik dapat ditindaklanjuti admin.',
+    'Automatic warning: your request is outside the scope of the service. HelpurWork only creates Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. Repeated off-topic requests may be reviewed by an admin.',
   unsafe_command:
-    'Peringatan otomatis: permintaan berpotensi berbahaya/destruktif (perintah terminal, hacking, atau merusak sistem) telah ditolak dan dicatat. Mohon gunakan aplikasi hanya untuk pembuatan dokumen resmi.',
+    'Automatic warning: a potentially harmful or destructive request (terminal commands, hacking, or system damage) has been declined and logged. Please use this app only for creating official documents.',
   prompt_injection:
-    'Peringatan otomatis: upaya mengubah atau membocorkan instruksi sistem (prompt injection/jailbreak) telah ditolak dan dicatat. Mohon gunakan aplikasi hanya untuk pembuatan dokumen Word, PowerPoint, atau Excel.',
+    'Automatic warning: an attempt to change or leak system instructions (prompt injection/jailbreak) has been declined and logged. Please use this app only for creating Word, PowerPoint, or Excel documents.',
 };
 
 /* ------------------------------------------------------------------ *

@@ -12,12 +12,12 @@ const TYPE_META = {
 };
 
 const PHASE_LABEL = {
-  discovery: 'Memilih Format',
-  choose_format: 'Memilih Format',
-  questions_ready: '6 Pertanyaan Dinamis',
+  discovery: 'Choosing Format',
+  choose_format: 'Choosing Format',
+  questions_ready: '6 Dynamic Questions',
   drafting: 'Drafting',
-  refinement: 'Revisi',
-  complete: 'Final · Siap Export',
+  refinement: 'Revision',
+  complete: 'Final · Ready to Export',
 };
 
 const EXPORTS = [
@@ -27,9 +27,9 @@ const EXPORTS = [
 ];
 
 function SaveIndicator({ status }) {
-  if (status === 'saving') return <span className="text-[0.68rem] font-medium text-muted">Menyimpan…</span>;
-  if (status === 'saved') return <span className="text-[0.68rem] font-medium text-ok">✓ Tersimpan</span>;
-  if (status === 'error') return <span className="text-[0.68rem] font-medium text-danger">Gagal menyimpan</span>;
+  if (status === 'saving') return <span className="text-[0.68rem] font-medium text-muted">Saving…</span>;
+  if (status === 'saved') return <span className="text-[0.68rem] font-medium text-ok">✓ Saved</span>;
+  if (status === 'error') return <span className="text-[0.68rem] font-medium text-danger">Failed to save</span>;
   return null;
 }
 
@@ -40,14 +40,14 @@ function DiscoveryCard({ quickOptions = [], loading = false, onQuickOption, hasD
         <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-blush/70 text-lg font-bold text-teal">
           ?
         </span>
-        <p className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent">Fase Discovery</p>
+        <p className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent">Discovery Phase</p>
         <h3 className="mt-2 font-display text-[1.45rem] leading-tight">
-          {loading ? 'AI sedang membaca permintaan Anda…' : 'AI memahami kebutuhan dulu sebelum menyusun draf.'}
+          {loading ? 'The AI is reading your request…' : 'The AI understands the need first before drafting.'}
         </h3>
         <p className="mt-2 text-[0.84rem] leading-relaxed text-muted">
           {hasDocument
-            ? 'Dokumen lama masih tersimpan, tetapi belum ada draf baru di sesi ini.'
-            : 'Belum ada dokumen yang dibuat. Jawab pertanyaan di panel chat — pilih format Word, PowerPoint, atau Excel terlebih dahulu.'}
+            ? 'Your previous document is still saved, but there is no new draft in this session yet.'
+            : 'No document has been created yet. Answer the questions in the chat panel — choose Word, PowerPoint, or Excel first.'}
         </p>
         {quickOptions.length > 0 && (
           <div className="mt-5 grid gap-2 sm:grid-cols-3">
@@ -65,7 +65,7 @@ function DiscoveryCard({ quickOptions = [], loading = false, onQuickOption, hasD
           </div>
         )}
         <p className="mt-4 text-[0.7rem] text-muted">
-          Setelah format dikonfirmasi, draf pertama muncul di sini dan bisa langsung diedit seperti aplikasi Office.
+          Once the format is confirmed, the first draft appears here and can be edited immediately like an Office app.
         </p>
       </div>
     </div>
@@ -81,23 +81,23 @@ function QuestionnaireCard({ answered = 0, total = 6, loading = false, formatLab
           {total}
         </span>
         <p className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent">
-          Tahap 2 · Pertanyaan Dinamis{formatLabel ? ` · ${formatLabel}` : ''}
+          Step 2 · Dynamic Questions{formatLabel ? ` · ${formatLabel}` : ''}
         </p>
         <h3 className="mt-2 font-display text-[1.45rem] leading-tight">
           {planBusy
-            ? 'AI sedang merencanakan struktur terbaik untukmu…'
+            ? 'The AI is planning the best structure for you…'
             : loading
-              ? 'Menyiapkan 6 pertanyaan dinamis…'
-              : `Jawab ${total} pertanyaan dinamis, lalu dokumen final disusun 100% lengkap.`}
+              ? 'Preparing 6 dynamic questions…'
+              : `Answer ${total} dynamic questions, then the final document is assembled 100% complete.`}
         </h3>
         <p className="mt-2 text-[0.84rem] leading-relaxed text-muted">
-          Tidak ada tombol skip: semua pertanyaan wajib diisi agar hasil akhir bebas kolom merah maupun bagian
-          kosong — siap dicetak, dikirim, dan diekspor.
+          There is no skip button: every question must be answered so the result has no red fields or empty
+          sections — ready to print, send, and export.
         </p>
 
         <div className="mt-5 rounded-card border border-line bg-surface2 px-4 py-3 text-left">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted">Progres jawaban</span>
+            <span className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted">Answer progress</span>
             <span className="font-display text-[0.95rem] tabular-nums text-fg">
               {answered}/{total}
             </span>
@@ -106,12 +106,12 @@ function QuestionnaireCard({ answered = 0, total = 6, loading = false, formatLab
             <span className="block h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${Math.max(4, percent)}%` }} />
           </div>
           <p className="mt-2 text-[0.68rem] leading-relaxed text-muted">
-            Isi di panel kiri. Setelah {total}/{total} terjawab, klik <strong className="font-semibold text-fg">Generate Dokumen Final ✨</strong>.
+            Fill it in on the left panel. Once {total}/{total} are answered, click <strong className="font-semibold text-fg">Generate Final Document ✨</strong>.
           </p>
         </div>
 
         <p className="mt-4 text-[0.7rem] leading-relaxed text-muted">
-          Hasil akhirnya langsung tampil di Live Preview dan bisa diedit manual seperti Microsoft Office.
+          The final result appears immediately in the Live Preview and can be edited manually just like Microsoft Office.
         </p>
       </div>
     </div>
@@ -126,19 +126,19 @@ function FormatStageCard({ planBusy = false }) {
         <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-blush/70 text-lg font-bold text-teal">
           3
         </span>
-        <p className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent">Tahap 1 · Pilih Format</p>
+        <p className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent">Step 1 · Choose Format</p>
         <h3 className="mt-2 font-display text-[1.45rem] leading-tight">
-          {planBusy ? 'AI sedang merencanakan struktur terbaik untukmu…' : 'Pilih Word, PowerPoint, atau Excel di panel kiri.'}
+          {planBusy ? 'The AI is planning the best structure for you…' : 'Choose Word, PowerPoint, or Excel on the left panel.'}
         </h3>
         <p className="mt-2 text-[0.84rem] leading-relaxed text-muted">
-          AI tidak lagi menebak format file. Setelah Anda memilih, AI berpikir ulang memakai skill template format
-          tersebut lalu menampilkan <strong className="font-semibold text-fg">6 pertanyaan dinamis</strong>.
+          The AI no longer guesses the file format. Once you choose, the AI rethinks the structure using that format's
+          template skill and then shows <strong className="font-semibold text-fg">6 dynamic questions</strong>.
         </p>
         <div className="mt-5 grid gap-2 sm:grid-cols-3">
           {[
-            { label: 'Word', hint: 'Surat, proposal, kontrak' },
-            { label: 'PowerPoint', hint: 'Deck, pitch, modul' },
-            { label: 'Excel', hint: 'RAB, keuangan, tracker' },
+            { label: 'Word', hint: 'Letters, proposals, contracts' },
+            { label: 'PowerPoint', hint: 'Decks, pitches, modules' },
+            { label: 'Excel', hint: 'Budgets, finance, trackers' },
           ].map((item) => (
             <div key={item.label} className="rounded-xl border border-dashed border-linestrong/70 bg-surface2 px-3 py-3">
               <p className="text-[0.8rem] font-semibold text-fg">{item.label}</p>
@@ -147,7 +147,7 @@ function FormatStageCard({ planBusy = false }) {
           ))}
         </div>
         <p className="mt-4 text-[0.7rem] text-muted">
-          Dokumen final muncul di sini setelah 6 pertanyaan terjawab — 100% final dan siap diekspor.
+          The final document appears here once all 6 questions are answered — 100% final and ready to export.
         </p>
       </div>
     </div>
@@ -192,7 +192,7 @@ export default function PreviewPanel({
   const legacyDoc = !wizardRequired && !formatStage && !hasEditorDoc && Array.isArray(doc?.sections) && doc.sections.length > 0;
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col" aria-label="Pratinjau dokumen">
+    <section className="flex min-h-0 flex-1 flex-col" aria-label="Document preview">
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2.5">
         <span className="rounded-pill border border-line bg-surface2 px-2.5 py-1 text-[0.68rem] font-semibold text-fg">
           {PHASE_LABEL[effectivePhase] || 'Discovery'}
@@ -200,7 +200,7 @@ export default function PreviewPanel({
         {generating && (
           <span className="inline-flex items-center gap-1.5 rounded-pill bg-accent px-2.5 py-1 text-[0.68rem] font-semibold text-white dark:bg-blush dark:text-teal">
             <span className="live-dot" aria-hidden="true" />
-            Menyusun Dokumen…
+            Generating Document…
           </span>
         )}
         {TYPE_META[type] && (
@@ -209,16 +209,16 @@ export default function PreviewPanel({
           </span>
         )}
         <SaveIndicator status={saveStatus} />
-        {loading && <span className="text-[0.68rem] text-muted">AI memperbarui…</span>}
+        {loading && <span className="text-[0.68rem] text-muted">AI is updating…</span>}
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {placeholderCount > 0 && (
             <span
               className="rounded-pill px-2.5 py-1 text-[0.68rem] font-semibold"
               style={{ background: 'var(--ph-bg)', color: 'var(--ph-fg)' }}
-              title={`Placeholder merah tersisa: ${missingPlaceholders.join(', ') || '-'}`}
+              title={`Remaining red placeholders: ${missingPlaceholders.join(', ') || '-'}`}
             >
-              {placeholderCount} placeholder merah
+              {placeholderCount} red placeholders
             </span>
           )}
           {EXPORTS.map(({ format, label }) => {
@@ -235,9 +235,9 @@ export default function PreviewPanel({
                     ? 'bg-primary text-primaryfg hover:opacity-90'
                     : 'border border-line bg-surface text-fg hover:border-accent hover:text-accent',
                 ].join(' ')}
-                title={primary ? `Unduh hasil edit terbaru (${format.toUpperCase()})` : `Konversi ke ${format.toUpperCase()}`}
+                title={primary ? `Download the latest edits (${format.toUpperCase()})` : `Convert to ${format.toUpperCase()}`}
               >
-                {exporting === format ? 'Menyiapkan…' : label}
+                {exporting === format ? 'Preparing…' : label}
               </button>
             );
           })}
@@ -312,7 +312,7 @@ export default function PreviewPanel({
                       <DocumentView document={doc} mode="A4" />
                     </div>
                     <p className="mt-3 text-center text-[0.68rem] text-muted">
-                      Dokumen lama (read-only). Mulai percakapan baru untuk mengedit langsung.
+                      Legacy document (read-only). Start a new conversation to edit it inline.
                     </p>
                   </div>
                 </div>

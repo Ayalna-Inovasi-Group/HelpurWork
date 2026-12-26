@@ -15,22 +15,22 @@ const FORMAT_META = {
     name: 'Word',
     ext: '.docx',
     badge: 'Word · .docx',
-    layoutDetail: 'Menyusun kop surat, bab, heading, dan blok pengesahan.',
-    contentDetail: 'Memasukkan seluruh data, nominal, tabel, dan blok pengesahan.',
+    layoutDetail: 'Composing the letterhead, chapters, headings, and endorsement blocks.',
+    contentDetail: 'Filling in all data, amounts, tables, and endorsement blocks.',
   },
   pptx: {
     name: 'PowerPoint',
     ext: '.pptx',
     badge: 'PowerPoint · .pptx',
-    layoutDetail: 'Menyusun variasi layout slide, alur cerita, dan transisi.',
-    contentDetail: 'Memasukkan seluruh data, angka KPI, dan catatan slide.',
+    layoutDetail: 'Composing slide layout variations, story flow, and transitions.',
+    contentDetail: 'Filling in all data, KPI figures, and slide notes.',
   },
   xlsx: {
     name: 'Excel',
     ext: '.xlsx',
     badge: 'Excel · .xlsx',
-    layoutDetail: 'Menyusun sheet, header kolom, styling, dan blok KPI.',
-    contentDetail: 'Memasukkan seluruh data, nominal, dan rumus =SUM / =AVERAGE.',
+    layoutDetail: 'Composing sheets, column headers, styling, and KPI blocks.',
+    contentDetail: 'Filling in all data, amounts, and =SUM / =AVERAGE formulas.',
   },
 };
 
@@ -51,24 +51,24 @@ function buildStages(format, answered, total) {
   const safeTotal = Math.max(1, Number(total) || 6);
   return [
     {
-      title: 'Memvalidasi jawaban & konteks',
-      detail: `Memastikan ${filled}/${safeTotal} data jawaban Anda lengkap dan sesuai guardrails.`,
+      title: 'Validating answers & context',
+      detail: `Confirming that ${filled}/${safeTotal} of your answers are complete and comply with the guardrails.`,
     },
     {
-      title: 'Menyerap skill & standar referensi',
-      detail: `Menerapkan struktur terbaik untuk format ${meta.name}.`,
+      title: 'Absorbing skills & reference standards',
+      detail: `Applying the best structure for the ${meta.name} format.`,
     },
     {
-      title: 'Merancang kerangka & tata letak',
+      title: 'Designing the outline & layout',
       detail: meta.layoutDetail,
     },
     {
-      title: 'Mengisi konten, tabel & perhitungan',
+      title: 'Filling content, tables & calculations',
       detail: meta.contentDetail,
     },
     {
-      title: 'Finalisasi & pemeriksaan akhir',
-      detail: 'Memastikan tidak ada placeholder kosong maupun merah dan siap di-export.',
+      title: 'Finalizing & last checks',
+      detail: 'Making sure there are no empty or red placeholders and everything is ready to export.',
     },
   ];
 }
@@ -317,7 +317,7 @@ export default function GeneratingPreview({
   return (
     <section
       className="canvas-dots min-h-0 flex-1 overflow-y-auto p-4 sm:p-5"
-      aria-label="Proses penyusunan dokumen"
+      aria-label="Document generation process"
       aria-live="polite"
       aria-busy={!done}
     >
@@ -327,15 +327,15 @@ export default function GeneratingPreview({
           <FormatRing format={safeFormat} done={done} />
           <div className="min-w-0">
             <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-accent">
-              {done ? 'Dokumen Selesai' : 'Menyusun Dokumen Final'}
+              {done ? 'Document Complete' : 'Generating Final Document'}
             </p>
             <h2 className="mt-0.5 font-display text-[1.12rem] leading-tight text-fg">
-              {done ? `${meta.name} siap ditampilkan` : `Merakit ${meta.name} ${meta.ext} Anda…`}
+              {done ? `${meta.name} is ready to display` : `Assembling your ${meta.name} ${meta.ext}…`}
             </h2>
             <p className="mt-1 text-[0.72rem] leading-relaxed text-muted">
               {done
-                ? 'Semua tahap selesai — membuka Live Preview dokumen final.'
-                : 'Mohon tunggu, AI menyusun dokumen 100% lengkap tanpa placeholder merah.'}
+                ? 'All steps complete — opening the Live Preview of the final document.'
+                : 'Please wait, the AI is assembling a 100% complete document with no red placeholders.'}
             </p>
           </div>
         </div>
@@ -350,7 +350,7 @@ export default function GeneratingPreview({
               {progress}%
             </span>
             <span className="pb-1.5 text-[0.7rem] font-medium tabular-nums text-muted">
-              {done ? `Selesai dalam ${seconds} dtk` : `Berjalan ${seconds} dtk`}
+              {done ? `Finished in ${seconds}s` : `Running ${seconds}s`}
             </span>
           </div>
           <div
@@ -369,7 +369,7 @@ export default function GeneratingPreview({
             />
           </div>
           <p className="mt-2 text-[0.66rem] leading-relaxed text-muted">
-            Format <span className="font-semibold text-fg">{meta.badge}</span> · progres bertahap mengikuti proses backend.
+            Format <span className="font-semibold text-fg">{meta.badge}</span> · progress advances step by step following the backend process.
           </p>
         </div>
 
@@ -426,7 +426,7 @@ export default function GeneratingPreview({
                           : 'font-medium text-muted',
                     ].join(' ')}
                   >
-                    Tahap {index + 1} — {stage.title}
+                    Step {index + 1} — {stage.title}
                   </span>
                   <span className="mt-0.5 block text-[0.68rem] leading-relaxed text-muted">{stage.detail}</span>
                 </span>

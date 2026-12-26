@@ -186,7 +186,7 @@ export default function XlsxLiveEditor({ sheets = [], onChange }) {
             <em>I</em>
           </ToolButton>
           <ToolSelect
-            label="Ukuran font"
+            label="Font size"
             title="Font size"
             value={String(style.fontSize || 12)}
             onChange={(value) => updateCellStyle({ fontSize: Number(value) })}
@@ -194,28 +194,28 @@ export default function XlsxLiveEditor({ sheets = [], onChange }) {
           />
           <Divider />
           <ToolColor
-            label="Warna teks"
+            label="Text color"
             value={style.color || '#063737'}
             onChange={(value) => updateCellStyle({ color: value })}
           />
           <ToolColor
-            label="Warna latar sel"
+            label="Cell background color"
             icon="▤"
             value={style.bgColor || '#ffffff'}
             onChange={(value) => updateCellStyle({ bgColor: value })}
           />
           <Divider />
-          <ToolButton title="Rata kiri" active={style.align === 'left'} onClick={() => updateCellStyle({ align: 'left' })}>⯇</ToolButton>
-          <ToolButton title="Rata tengah" active={style.align === 'center'} onClick={() => updateCellStyle({ align: 'center' })}>≡</ToolButton>
-          <ToolButton title="Rata kanan" active={style.align === 'right'} onClick={() => updateCellStyle({ align: 'right' })}>⯈</ToolButton>
+          <ToolButton title="Align left" active={style.align === 'left'} onClick={() => updateCellStyle({ align: 'left' })}>⯇</ToolButton>
+          <ToolButton title="Align center" active={style.align === 'center'} onClick={() => updateCellStyle({ align: 'center' })}>≡</ToolButton>
+          <ToolButton title="Align right" active={style.align === 'right'} onClick={() => updateCellStyle({ align: 'right' })}>⯈</ToolButton>
           <Divider />
-          <ToolButton title="Tambah baris di bawah sel aktif" onClick={addRow} keepSelection={false}>+ Baris</ToolButton>
-          <ToolButton title="Tambah kolom di kanan sel aktif" onClick={addColumn} keepSelection={false}>+ Kolom</ToolButton>
-          <ToolButton title="Hapus baris aktif" onClick={deleteRow} keepSelection={false}>
-            <span className="text-danger">Hapus Baris</span>
+          <ToolButton title="Add a row below the active cell" onClick={addRow} keepSelection={false}>+ Row</ToolButton>
+          <ToolButton title="Add a column to the right of the active cell" onClick={addColumn} keepSelection={false}>+ Column</ToolButton>
+          <ToolButton title="Delete the active row" onClick={deleteRow} keepSelection={false}>
+            <span className="text-danger">Delete Row</span>
           </ToolButton>
-          <ToolButton title="Hapus kolom aktif" onClick={deleteColumn} keepSelection={false}>
-            <span className="text-danger">Hapus Kolom</span>
+          <ToolButton title="Delete the active column" onClick={deleteColumn} keepSelection={false}>
+            <span className="text-danger">Delete Column</span>
           </ToolButton>
         </Toolbar>
       </div>
@@ -240,7 +240,7 @@ export default function XlsxLiveEditor({ sheets = [], onChange }) {
             }
           }}
           onBlur={() => { if (editing) commitEditing(); }}
-          placeholder="Ketik nilai atau formula, mis. =SUM(B2:B5)"
+          placeholder="Type a value or formula, e.g. =SUM(B2:B5)"
           aria-label="Formula bar"
           className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 text-[0.8rem] text-fg outline-none transition focus:border-accent"
         />
@@ -253,7 +253,7 @@ export default function XlsxLiveEditor({ sheets = [], onChange }) {
           tabIndex={0}
           onKeyDown={handleGridKeyDown}
           className="min-h-0 flex-1 overflow-auto outline-none"
-          aria-label="Grid spreadsheet"
+          aria-label="Spreadsheet grid"
         >
           <table className="xlsx-table">
             <thead>
@@ -316,7 +316,7 @@ export default function XlsxLiveEditor({ sheets = [], onChange }) {
                             onBlur={() => { if (editing) commitEditing(); }}
                             onClick={(event) => event.stopPropagation()}
                             onDoubleClick={(event) => event.stopPropagation()}
-                            aria-label={`Sel ${cellRef(r, c)}`}
+                            aria-label={`Cell ${cellRef(r, c)}`}
                             className="xlsx-cell-input"
                           />
                         ) : (
@@ -350,10 +350,10 @@ export default function XlsxLiveEditor({ sheets = [], onChange }) {
             onClick={addSheet}
             className="rounded-pill border border-line px-2.5 py-1 text-[0.7rem] font-medium text-muted transition hover:border-accent hover:text-accent"
           >
-            + Sheet Baru
+            + New Sheet
           </button>
           <span className="ml-auto text-[0.64rem] text-muted">
-            {rows.length} baris · {Math.max(0, ...rows.map((row) => (Array.isArray(row) ? row.length : 0)))} kolom · mendukung =SUM() dan =AVERAGE()
+            {rows.length} rows · {Math.max(0, ...rows.map((row) => (Array.isArray(row) ? row.length : 0)))} columns · supports =SUM() and =AVERAGE()
           </span>
         </div>
       </div>

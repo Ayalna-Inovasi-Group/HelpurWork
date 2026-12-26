@@ -19,16 +19,16 @@ const target = config.db.sqlitePath;
 const dataDir = path.join(path.resolve(import.meta.dirname, '..', '..'), 'data');
 
 if (!target.endsWith('.sqlite')) {
-  console.error(`✗ SQLITE_PATH harus berakhiran .sqlite (sekarang: ${target}). Dibatalkan demi keamanan.`);
+  console.error(`✗ SQLITE_PATH must end with .sqlite (currently: ${target}). Aborted for safety.`);
   process.exit(1);
 }
 if (!path.dirname(target).startsWith(dataDir)) {
-  console.warn(`! Target berada di luar folder data backend: ${target}`);
+  console.warn(`! Target is outside the backend data folder: ${target}`);
 }
 
 if (fs.existsSync(target)) {
   fs.rmSync(target);
-  console.log(`• Berkas demo lama dihapus: ${path.relative(process.cwd(), target)}`);
+  console.log(`• Old demo file removed: ${path.relative(process.cwd(), target)}`);
 }
 
 const driver = openSqliteDatabase(target);
@@ -37,22 +37,22 @@ try {
   const summary = seedDemoDatabase(driver.db);
 
   console.log('');
-  console.log('  Database demo SQLite siap dipakai');
-  console.log(`  ➜  Berkas   : ${target} (${(fs.statSync(target).size / 1024).toFixed(1)} KB)`);
-  console.log(`  ➜  Users    : ${summary.users} (1 admin, 2 user aktif, 1 banned)`);
-  console.log(`  ➜  Dokumen  : ${summary.sessions} sesi · ${summary.messages} pesan`);
+  console.log('  SQLite demo database is ready');
+  console.log(`  ➜  File     : ${target} (${(fs.statSync(target).size / 1024).toFixed(1)} KB)`);
+  console.log(`  ➜  Users    : ${summary.users} (1 admin, 2 active users, 1 banned)`);
+  console.log(`  ➜  Documents: ${summary.sessions} sessions · ${summary.messages} messages`);
   summary.documents.forEach((doc) => {
     console.log(`       – [${doc.docType.toUpperCase()}] ${doc.title} (${doc.progress}%)`);
   });
-  console.log(`  ➜  Usage AI : ${summary.usageLogs} baris (7 hari terakhir)`);
-  console.log(`  ➜  Guardrail: ${summary.guardrailLogs} log · ${summary.warnings} warning`);
+  console.log(`  ➜  AI usage : ${summary.usageLogs} rows (last 7 days)`);
+  console.log(`  ➜  Guardrail: ${summary.guardrailLogs} logs · ${summary.warnings} warnings`);
   console.log('');
-  console.log('  Akun demo:');
+  console.log('  Demo accounts:');
   console.log(`    Admin : ${summary.accounts.admin.email} / ${summary.accounts.admin.password}`);
   console.log(`    User  : ${summary.accounts.user.email} / ${summary.accounts.user.password}`);
   console.log('');
 } catch (err) {
-  console.error(`✗ Gagal membuat database demo: ${err.message}`);
+  console.error(`✗ Failed to build the demo database: ${err.message}`);
   process.exitCode = 1;
 } finally {
   driver.close();

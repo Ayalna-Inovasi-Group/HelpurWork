@@ -1,21 +1,20 @@
 /**
- * Template Skills — knowledge base permanen hasil analisa mendalam berkas
- * contoh di `backend/src/ai/template` (Word .docx, PowerPoint .pptx, Excel .xlsx).
+ * Template Skills — permanent knowledge base distilled from the sample files in
+ * `backend/src/ai/template` (Word .docx, PowerPoint .pptx, Excel .xlsx).
  *
- * Fungsi modul ini:
- *  1. Menyimpan pola TERBAIK yang terbukti dipakai template kelas agensi
- *     Indonesia: penempatan, struktur data, palet warna, tipografi, dan
- *     transisi/animasi slide.
- *  2. Menyuntikkan ringkasannya ke system prompt AI sesuai format yang dipilih
- *     user (`skillsPromptFor`) sehingga AI merancang dokumen yang matang —
- *     bukan menyalin template.
+ * Module responsibilities:
+ *  1. Store the BEST patterns proven by agency-grade reference templates:
+ *     placement, data structure, color palette, typography, and slide
+ *     transitions/animations.
+ *  2. Inject a concise version into the AI system prompt for the chosen format
+ *     (`skillsPromptFor`) so the AI designs a mature document — not a copy.
  *
- * ATURAN: berkas di `backend/src/ai/template` hanya STANDAR KUALITAS. AI tetap
- * bebas berkreasi mengikuti permintaan & jawaban user. Jangan pernah mengubah,
- * menghapus, atau memindahkan berkas referensi tersebut.
+ * RULE: files in `backend/src/ai/template` are QUALITY STANDARDS only. The AI is
+ * free to design around the user's request & answers. Never change, delete, or
+ * move those reference files.
  */
 
-/** Berkas referensi yang dianalisa (dibaca langsung dari disk saat riset). */
+/** Reference files analysed during research (read from disk, not at runtime). */
 export const TEMPLATE_REFERENCE_FILES = {
   docx: [
     'word/Bundel_15_Template_Dokumen_Indonesia_Rapi.docx',
@@ -42,7 +41,7 @@ export const TEMPLATE_REFERENCE_FILES = {
   ],
 };
 
-/** Palet & tipografi platform (Midcentury Touch) — acuan warna semua format. */
+/** Platform palette & typography (Midcentury Touch) — color reference for all formats. */
 export const DESIGN_TOKENS = {
   palette: {
     teal: '#063737',
@@ -61,7 +60,7 @@ export const DESIGN_TOKENS = {
     body: 'Lexend',
     docxSerif: 'Times New Roman',
   },
-  /** Warna aksen alternatif yang boleh dipilih user pada pertanyaan gaya. */
+  /** Alternative accent colors the user may pick in the style question. */
   accents: {
     teal: '#063737',
     rust: '#A25524',
@@ -74,143 +73,143 @@ export const DESIGN_TOKENS = {
 };
 
 /* ------------------------------------------------------------------ *
- * SKILL 1 — WORD (.docx): tata naskah resmi Indonesia anti-terpotong
+ * SKILL 1 — WORD (.docx): formal, pagination-safe document layout
  * ------------------------------------------------------------------ */
 
 export const DOCX_SKILL = {
   format: 'docx',
-  ringkasan:
-    'Naskah resmi Indonesia satu halaman utuh: kop borderless + garis ganda, metadata Nomor/Lampiran/Perihal, blok tujuan, isi bernomor hierarkis, tabel tegas, dan blok tanda tangan terkunci.',
-  penempatan: {
-    halaman: 'A4 (210×297 mm). Margin atas/bawah ±1.5 cm, kiri/kanan ±2.3 cm, header/footer ±1.27 cm.',
-    kop: 'Tabel 1 baris tanpa garis (class="kop"): sel kiri 16% ruang logo, sel kanan 84% teks tengah — baris 1 nama instansi HURUF BESAR 13pt bold, baris 2 alamat 8–8.5pt, baris 3 telepon/email 8–9pt. Ditutup garis ganda tebal+tipis (<hr class="kop-rule">) tepat di bawah kop.',
-    metadata: 'Tabel tanpa garis (class="no-border"): kiri 58% berisi "Nomor : …", "Lampiran : …", "Perihal : …" rata kiri; kanan 42% berisi "Kota, DD Bulan YYYY" rata kanan (format tanggal Indonesia).',
-    tujuan: 'Blok "Kepada Yth." + nama jabatan penerima + "di – Kota", lalu "Dengan hormat,".',
-    tubuh: 'Paragraf rata kiri-kanan (text-align: justify). Penomoran hierarkis ditulis literal: I., II., A., B., 1., 2., a., b. Subjudul bagian bold tanpa h2 dekoratif pada dokumen resmi.',
-    tabel: 'Tabel penuh lebar: header gelap teks putih, zebra striping, nominal rata kanan, baris TOTAL bold di tfoot. Setelah tabel anggaran selalu ada baris "Terbilang: …".',
-    tandaTangan: 'Selalu <table class="signature"> tanpa garis, teks tiap sel rata tengah. Urutan kolom: label ("Hormat kami," / "Pemohon," / "Menyetujui," / "Yang Menerima,"), jabatan, ruang tanda tangan kosong, khusus kolom pemimpin memakai <p class="stamp-box"><em>[Tanda Tangan &amp; Stempel]</em></p>, nama terang bergaris bawah (u + bold), NIP/NIK atau nama instansi.',
-    pihakTandaTangan: '1 pihak = 2 kolom (kiri kosong, kanan blok pemimpin + tanggal). 2 pihak = kiri pembuat, kanan pemimpin + stempel. 3 pihak = baris 1 dua kolom (Pemohon/Sekretaris | Ketua), baris 2 colspan="2" untuk "Mengetahui / Menyetujui" + stempel.',
-    antiTerpotong: 'Blok tanda tangan WAJIB elemen terakhir dan tidak boleh terpisah halaman: jaga tabel tanda tangan rapat (maksimal 3–4 baris ruang tanda tangan) dan pastikan total naskah masih muat satu halaman A4. Tabel panjang memakai header berulang dan baris tidak dipecah antar halaman.',
-    sampulNonResmi: 'Dokumen non-resmi (CV, portofolio, modul kreatif) boleh memakai <h1>JUDUL</h1> + subjudul miring + <hr>, bab memakai <h2>01 · Judul Bab</h2>.',
+  summary:
+    'A complete single-page formal document: borderless letterhead + double rule, Number/Attachment/Subject metadata, recipient block, hierarchically numbered body, crisp tables, and a locked signature block.',
+  placement: {
+    page: 'A4 (210×297 mm). Top/bottom margins ±1.5 cm, left/right ±2.3 cm, header/footer ±1.27 cm.',
+    letterhead: 'Single-row borderless table (class="kop"): left cell 16% logo space, right cell 84% centered text — row 1 organization name UPPERCASE 13pt bold, row 2 address 8–8.5pt, row 3 phone/email 8–9pt. Closed by a thick+thin double rule (<hr class="kop-rule">) directly below the letterhead.',
+    metadata: 'Borderless table (class="no-border"): left 58% holds "Number : …", "Attachment : …", "Subject : …" aligned left; right 42% holds "City, DD Month YYYY" aligned right.',
+    recipient: '"To:" block + recipient name/position + "in – City", followed by "Dear Sir/Madam,".',
+    body: 'Justified paragraphs (text-align: justify). Hierarchical numbering written literally: I., II., A., B., 1., 2., a., b. Section subheadings bold without decorative h2 on formal documents.',
+    table: 'Full-width table: dark header with white text, zebra striping, amounts right-aligned, bold TOTAL row in tfoot. After a budget table always add an "In words: …" line.',
+    signature: 'Always <table class="signature"> without borders, every cell centered. Column order: label ("Sincerely," / "Applicant," / "Approved by," / "Received by,"), position, empty signature space, leader column uses <p class="stamp-box"><em>[Signature &amp; Stamp]</em></p>, printed name underlined (u + bold), then ID number or organization name.',
+    signatureParties: '1 party = 2 columns (left empty, right leader block + date). 2 parties = left author, right leader + stamp. 3 parties = row 1 two columns (Applicant/Secretary | Chairperson), row 2 colspan="2" for "Acknowledged / Approved" + stamp.',
+    paginationSafety: 'The signature block MUST be the last element and must not split across pages: keep the signature table compact (max 3–4 signature-space rows) and make sure the whole document fits on one A4 page. Long tables repeat their header and rows never split across pages.',
+    informalCover: 'Non-formal documents (CV, portfolio, creative module) may use <h1>TITLE</h1> + italic subtitle + <hr>, with chapters using <h2>01 · Chapter Title</h2>.',
   },
   data: {
-    struktur: 'Kop → metadata → tujuan → pembuka → isi bernomor → tabel pendukung → penutup → tanda tangan. Naskah surat 1 halaman; proposal/laporan 3–6 bab (Pendahuluan, Latar Belakang, Ruang Lingkup, Pelaksanaan, Anggaran, Penutup).',
-    jenisTercakup:
-      'Surat undangan, surat tugas/SPPD, surat keterangan kerja, surat kuasa, memo internal, purchase order, penawaran harga, invoice, kuitansi, berita acara serah terima, addendum kontrak, surat pernyataan/pakta integritas, surat peringatan, notulen, surat lamaran, surat edaran, surat pengantar, permohonan informasi, surat balasan resmi, rekomendasi, permohonan pembayaran, reimbursement, petty cash, reminder, MoU, perjanjian sewa/jual-beli, NDA, somasi, BAP, PKWT, magang, offering letter, resign, cuti, SOP.',
-    formatNomorSurat: 'NNN/KODE-JENIS/KODE-INSTANSI/BULAN-ROMAWI/TAHUN — contoh 012/UND-ADM/AIG/XII/2026.',
-    uang: 'Rupiah "Rp 1.250.000" rata kanan; setelah total selalu "Terbilang: Satu juta dua ratus lima puluh ribu rupiah."',
-    pendukung: 'Checklist lampiran memakai simbol kotak (☐ / ☑), status memakai <span class="badge">, kotak catatan memakai <blockquote class="callout">.',
-    kelengkapan: 'Wajib ada: nomor surat, tanggal Indonesia, penerima, isi bernomor, penanda tangan (nama + jabatan + NIP/NIK), dan ruang stempel pada kolom pemimpin.',
+    structure: 'Letterhead → metadata → recipient → opening → numbered body → supporting tables → closing → signature. Letters fit on 1 page; proposals/reports use 3–6 chapters (Introduction, Background, Scope, Implementation, Budget, Closing).',
+    documentTypes:
+      'Invitation letters, assignment letters, employment certificates, powers of attorney, internal memos, purchase orders, quotations, invoices, receipts, handover minutes, contract addenda, statements/integrity pacts, warning letters, meeting minutes, cover letters, circulars, cover notes, information requests, official replies, recommendations, payment requests, reimbursements, petty cash, reminders, MoUs, lease/sale agreements, NDAs, legal notices, official reports, fixed-term contracts, internships, offer letters, resignations, leave requests, SOPs.',
+    documentNumber: 'NNN/TYPE-CODE/ORG-CODE/ROMAN-MONTH/YEAR — example 012/INV-ADM/AIG/XII/2026.',
+    money: 'Currency amounts "Rp 1,250,000" or "$1,250.00" right-aligned; after the total always add "In words: One million two hundred fifty thousand rupiah."',
+    support: 'Attachment checklists use box symbols (☐ / ☑), statuses use <span class="badge">, note boxes use <blockquote class="callout">.',
+    completeness: 'Required: document number, issue date, recipient, numbered body, signer (name + position + ID number), and a stamp space in the leader column.',
   },
-  warna: {
-    pola: 'Tinta gelap untuk header tabel, satu aksen untuk penanda, satu warna kertas lembut untuk zebra/kotak catatan, garis tipis untuk border tabel.',
-    pemetaan: 'Header tabel #063737 + teks #ffffff; zebra #FBF9F6; kotak catatan #F7F5F2 dengan border kiri 4px #A25524; garis kop & border tabel #E8C9CF; aksen judul #A25524; positif/selesai #808000; sorotan lembut #E8C9CF.',
-    kontras: 'Teks isi selalu gelap (#063737 / #0F172A). Dilarang teks merah placeholder pada dokumen final — nol [ISI_MANUAL: ...].',
+  colors: {
+    pattern: 'Dark ink for table headers, one accent for markers, one soft paper tint for zebra/note boxes, thin lines for table borders.',
+    mapping: 'Table header #063737 + text #ffffff; zebra #FBF9F6; note box #F7F5F2 with 4px left border #A25524; letterhead rules & table borders #E8C9CF; title accent #A25524; positive/completed #808000; soft highlight #E8C9CF.',
+    contrast: 'Body text is always dark (#063737 / #0F172A). Red placeholder text is forbidden in final documents — zero [ISI_MANUAL: ...].',
   },
-  tipografi: {
-    keluarga: 'Times New Roman untuk naskah resmi; Shippori Antique B1 untuk judul + Lexend untuk isi pada dokumen modern.',
-    ukuran: 'Kop nama instansi 13pt bold; alamat kop 8–9pt; judul surat 12–13pt bold; metadata & isi 10–10.5pt; tabel 9.5pt; eyebrow/footer 7–8.5pt; nama penanda tangan 10pt bold + underline.',
-    bobot: 'Bold untuk nama instansi, judul, label kolom tabel, dan nama penanda tangan. Regular untuk isi. Italic hanya untuk subjudul dan keterangan.',
+  typography: {
+    family: 'Times New Roman for formal documents; Shippori Antique B1 for titles + Lexend for body text in modern documents.',
+    sizes: 'Letterhead organization name 13pt bold; letterhead address 8–9pt; letter title 12–13pt bold; metadata & body 10–10.5pt; tables 9.5pt; eyebrow/footer 7–8.5pt; signer name 10pt bold + underline.',
+    weights: 'Bold for organization name, titles, table column labels, and signer names. Regular for body text. Italic only for subtitles and captions.',
   },
-  animasi: null,
+  animation: null,
 };
 
 /* ------------------------------------------------------------------ *
- * SKILL 2 — POWERPOINT (.pptx): dek 16:9 kelas agensi
+ * SKILL 2 — POWERPOINT (.pptx): agency-grade 16:9 deck
  * ------------------------------------------------------------------ */
 
 export const PPTX_SKILL = {
   format: 'pptx',
-  ringkasan:
-    'Dek 16:9 (13.333×7.5 in) dengan grid konsisten, layout bervariasi (cover, split, cards, kpi, timeline, table, closing), angka besar sebagai hero, dan transisi/animasi bertahap.',
-  penempatan: {
-    kanvas: 'Rasio 16:9. Margin kiri-kanan 0.67 in; lebar konten 12.67 in; area atas: eyebrow uppercase di y≈0.50 in, judul slide di y≈0.77 in; konten mulai y≈3.0–3.2 in.',
-    grid: '3 kartu per baris: lebar 3.81 in, celah ±0.28 in, tinggi 2.0–2.2 in (sudut membulat). 4 kartu memakai lebar 2.9 in. Baris progress memakai batang penuh 12 in tinggi 0.25 in.',
-    komposisi: {
-      cover: 'Eyebrow uppercase kecil → judul besar 2 baris → subjudul 1 kalimat → garis aksen pendek. Latar gelap (teal) dengan teks kertas.',
-      split: 'Kiri: 3–4 poin ringkas. Kanan: satu angka raksasa (39–81pt) + keterangan 1 baris.',
-      cards: '3–4 kartu berisi judul 14pt bold + deskripsi 11–12pt + ikon/gambar kecil. Jarak antar kartu konsisten.',
-      kpi: '3 kartu angka: nilai besar 29–39pt + label 14pt + delta/status kecil (mis. "+42% vs Q3").',
-      timeline: '3–5 langkah bernomor 01/02/03 (atau kuartal/hari) — nomor besar, judul tebal, satu baris penjelasan.',
-      table: 'Tabel di dalam panel membulat; header gelap teks putih; maksimal 6–7 baris agar tetap terbaca.',
-      closing: 'Ucapan "Terima Kasih", satu kalimat ajakan, lalu baris kontak (instansi • email • kota). Latar gelap.',
+  summary:
+    'A 16:9 deck (13.333×7.5 in) with a consistent grid, varied layouts (cover, split, cards, kpi, timeline, table, closing), big numbers as heroes, and staggered transitions/animations.',
+  placement: {
+    canvas: '16:9 ratio. Left/right margins 0.67 in; content width 12.67 in; top area: uppercase eyebrow at y≈0.50 in, slide title at y≈0.77 in; content starts at y≈3.0–3.2 in.',
+    grid: '3 cards per row: width 3.81 in, gap ±0.28 in, height 2.0–2.2 in (rounded corners). 4 cards use 2.9 in width. Progress rows use a full 12 in bar with 0.25 in height.',
+    compositions: {
+      cover: 'Small uppercase eyebrow → 2-line big title → 1-sentence subtitle → short accent rule. Dark (teal) background with paper-colored text.',
+      split: 'Left: 3–4 concise points. Right: one giant number (39–81pt) + one-line caption.',
+      cards: '3–4 cards with a 14pt bold title + 11–12pt description + small icon/image. Consistent spacing between cards.',
+      kpi: '3 number cards: big value 29–39pt + 14pt label + small delta/status (e.g. "+42% vs Q3").',
+      timeline: '3–5 numbered steps 01/02/03 (or quarters/days) — big number, bold title, one-line explanation.',
+      table: 'Table inside a rounded panel; dark header with white text; max 6–7 rows so it stays readable.',
+      closing: '"Thank You", one call-to-action sentence, then a contact line (organization • email • city). Dark background.',
     },
-    whitespace: 'Sisakan 35–45% ruang kosong. Maksimal 12 kata per butir, 3–5 butir per slide. Jangan menumpuk paragraf panjang di slide.',
+    whitespace: 'Keep 35–45% of the slide empty. Max 12 words per bullet, 3–5 bullets per slide. Never pile long paragraphs on a slide.',
   },
   data: {
-    strukturDek: 'Cover → ikhtisar/KPI → 2–4 slide tematik (split/kpi/cards/timeline) → tabel analisis → rencana aksi → closing. Dek standar 8 slide; ringkas 5–7; lengkap 12+.',
-    angka: 'KPI wajib berformat angka Indonesia: "Rp 1,84 T", "Rp 2,68 M", "91,4%", "+42% vs Q3", "18,4 Jt". Angka besar selalu punya label + konteks.',
-    bukti: 'Sisipkan tabel perbandingan (target vs realisasi) atau langkah timeline agar dek tidak hanya berisi bullet.',
-    penutup: 'Slide terakhir selalu memuat kontak: nama instansi, email/telepon, kota & tanggal.',
-    kelengkapan: 'Tiap slide: title, content (HTML sederhana), layout, transition, animation, styles. Slide 1 = cover, slide terakhir = closing.',
+    deckStructure: 'Cover → overview/KPI → 2–4 thematic slides (split/kpi/cards/timeline) → analysis table → action plan → closing. Standard deck 8 slides; concise 5–7; complete 12+.',
+    numbers: 'KPIs use locale-aware number formats: "Rp 1.84 T", "$2.68 M", "91.4%", "+42% vs Q3", "18.4 M". Big numbers always have a label + context.',
+    evidence: 'Include a comparison table (target vs actual) or a timeline so the deck is not bullets only.',
+    closingSlide: 'The last slide always contains contact details: organization name, email/phone, city & date.',
+    completeness: 'Per slide: title, content (simple HTML), layout, transition, animation, styles. Slide 1 = cover, last slide = closing.',
   },
-  warna: {
-    pola: 'Satu tinta gelap (latar/teks) + satu aksen tajam + satu kertas lembut + satu abu netral untuk teks sekunder. Jangan lebih dari 4 warna.',
-    pemetaan: 'Latar terang #F7F5F2 dengan judul #063737; slide cover/closing latar #063737 dengan judul #F7F5F2 dan isi #E8C9CF; aksen angka & garis #A25524; status positif #808000; kartu #FBF9F6 dengan garis tipis #E8C9CF.',
-    kontras: 'Teks gelap di latar terang, teks kertas di latar gelap. Hanya satu slide gelap per 4 slide agar ritme tetap hidup.',
+  colors: {
+    pattern: 'One dark ink (background/text) + one sharp accent + one soft paper + one neutral gray for secondary text. Never more than 4 colors.',
+    mapping: 'Light background #F7F5F2 with title #063737; cover/closing slides background #063737 with title #F7F5F2 and body #E8C9CF; number & rule accents #A25524; positive status #808000; cards #FBF9F6 with thin #E8C9CF borders.',
+    contrast: 'Dark text on light backgrounds, paper text on dark backgrounds. Only one dark slide per 4 slides to keep the rhythm lively.',
   },
-  tipografi: {
-    keluarga: 'Judul Shippori Antique B1; isi Lexend. (Template referensi memakai Arial — struktur hierarkinya diikuti, keluarga huruf diganti ke font platform.)',
-    ukuran: 'Eyebrow 11pt bold uppercase (letter-spacing longgar); judul slide 28–33pt bold; subjudul 14–17pt; butir 11–15pt; angka KPI 36–81pt; footer/kontak 11pt.',
-    bobot: 'Bold hanya untuk judul, label KPI, dan angka. Hindari bold pada deskripsi panjang.',
+  typography: {
+    family: 'Titles Shippori Antique B1; body Lexend. (Reference templates use Arial — follow their hierarchy, but swap the family to the platform fonts.)',
+    sizes: 'Eyebrow 11pt bold uppercase (loose letter-spacing); slide title 28–33pt bold; subtitle 14–17pt; bullets 11–15pt; KPI numbers 36–81pt; footer/contact 11pt.',
+    weights: 'Bold only for titles, KPI labels, and numbers. Avoid bold on long descriptions.',
   },
-  animasi: {
-    transisiSlide: {
-      fade: 'Untuk cover, closing, dan slide penutup bagian — paling tenang.',
-      'slide-left': 'Untuk alur konten berurutan (default slide isi).',
-      'slide-up': 'Untuk slide data/tabel yang terasa "naik" dari bawah.',
-      zoom: 'Untuk slide KPI/angka besar agar terasa menonjol.',
-      aturan: 'Satu jenis transisi dominan + aksen zoom pada KPI. Durasi 0.5–0.7 detik, jangan berulang berlebihan.',
+  animation: {
+    slideTransitions: {
+      fade: 'For covers, closings, and section enders — the calmest option.',
+      'slide-left': 'For sequential content flow (default for content slides).',
+      'slide-up': 'For data/table slides that feel like they rise from below.',
+      zoom: 'For KPI/big-number slides to make them stand out.',
+      rule: 'One dominant transition + a zoom accent on KPIs. Duration 0.5–0.7 s, do not over-repeat.',
     },
-    animasiElemen: {
-      'fade-in': 'Teks pendukung dan footer.',
-      'rise-up': 'Butir dan kartu yang masuk dari bawah.',
-      pop: 'Kartu dan angka KPI (skala 0.9 → 1).',
-      'slide-in': 'Panel split dan langkah timeline.',
-      bertahap: 'Munculkan elemen berurutan 0.1–0.2 detik (stagger) mengikuti urutan baca kiri→kanan, atas→bawah.',
+    elementAnimations: {
+      'fade-in': 'Supporting text and footers.',
+      'rise-up': 'Bullets and cards entering from below.',
+      pop: 'Cards and KPI numbers (scale 0.9 → 1).',
+      'slide-in': 'Split panels and timeline steps.',
+      stagger: 'Reveal elements in sequence every 0.1–0.2 s following left→right, top→bottom reading order.',
     },
-    kompatibilitas: 'Semua transisi/animasi di atas dipetakan ke <p:transition> pada ekspor PPTX dan ke SlideshowOverlay di PptxLiveEditor, jadi aman dipakai saat Slide Show.',
+    compatibility: 'All transitions/animations above are mapped to <p:transition> on PPTX export and to SlideshowOverlay in PptxLiveEditor, so they are safe to use during Slide Show.',
   },
 };
 
 /* ------------------------------------------------------------------ *
- * SKILL 3 — EXCEL (.xlsx): spreadsheet kerja siap pakai
+ * SKILL 3 — EXCEL (.xlsx): work-ready spreadsheet
  * ------------------------------------------------------------------ */
 
 export const XLSX_SKILL = {
   format: 'xlsx',
-  ringkasan:
-    'Spreadsheet kerja: banner judul, blok meta, header kolom gelap, baris data rapi, total & KPI berrumus hidup, badge status berwarna, dan blok pengesahan.',
-  penempatan: {
-    baris: 'Baris 1 banner judul (merge A1:…1, 14–16pt bold, teks putih, latar gelap). Baris 2 subjudul/periode (merge A2:…2, 10–11pt italic, teks putih, latar gelap). Baris 3 kosong. Baris 4 header kolom. Baris 5+ data.',
-    meta: 'Blok identitas di baris 4–6 sebelum header bila dokumen bersifat tagihan/RAB: kiri "Kepada Yth./Nama Proyek/Klien/Alamat/Lokasi", kanan "No. Dokumen/Tanggal/Dibuat Oleh".',
-    kolom: 'Lebar kolom: No/Kode 6–12; Uraian/Nama 24–38; Volume/Qty 8–10; Satuan 10; Harga Satuan & Jumlah 20–22; Status/Keterangan 14–24. Aktifkan wrap text untuk uraian panjang.',
-    rekap: 'Baris total tepat di bawah data terakhir (bold, latar #F7F5F2), memakai =SUM(...). Di bawahnya baris "Terbilang" untuk nominal Rupiah.',
-    kpi: 'Kartu KPI ringkas (label kecil di atas, nilai besar di bawah) memakai rumus hidup: =COUNT(...), =AVERAGE(...), =SUM(...), rasio pencapaian =E5/D5.',
-    pengesahan: 'Blok pengesahan di 4–5 baris terbawah: label "Disetujui Oleh," dan "Dibuat Oleh," berdampingan, 2–3 baris kosong untuk tanda tangan, lalu nama & jabatan.',
-    freeze: 'Bekukan panel (freeze pane) pada baris header (baris 5) bila data lebih dari 8 baris agar header tetap terlihat saat scroll.',
+  summary:
+    'A work spreadsheet: title banner, meta block, dark column headers, tidy data rows, live-formula totals & KPIs, colored status badges, and an approval block.',
+  placement: {
+    rows: 'Row 1 title banner (merge A1:…1, 14–16pt bold, white text, dark background). Row 2 subtitle/period (merge A2:…2, 10–11pt italic, white text, dark background). Row 3 empty. Row 4 column headers. Row 5+ data.',
+    meta: 'Identity block in rows 4–6 before the header when the document is an invoice/budget: left "To / Project Name / Client / Address / Location", right "Document No. / Date / Prepared By".',
+    columns: 'Column widths: No/Code 6–12; Description/Name 24–38; Volume/Qty 8–10; Unit 10; Unit Price & Amount 20–22; Status/Notes 14–24. Enable wrap text for long descriptions.',
+    totals: 'Total row directly under the last data row (bold, background #F7F5F2) using =SUM(...). Below it an "In words" row for currency totals.',
+    kpi: 'Compact KPI cards (small label on top, big value below) using live formulas: =COUNT(...), =AVERAGE(...), =SUM(...), achievement ratio =E5/D5.',
+    approval: 'Approval block in the bottom 4–5 rows: "Approved By," and "Prepared By," side by side, 2–3 empty rows for signatures, then names & positions.',
+    freeze: 'Freeze panes on the header row (row 5) when data exceeds 8 rows so headers stay visible while scrolling.',
   },
   data: {
-    jenisTercakup:
-      'RAB, invoice/faktur, kuitansi, rekonsiliasi bank, laba rugi, neraca, kertas kerja pajak, aset tetap, delivery log, perbandingan vendor, purchase order, timesheet, database PKWT, roster shift, CRM piutang, jadwal, leger nilai, kas kecil, reimbursement, budget vs actual, HPP, faktur pajak, kalkulator kredit, BBM kendaraan, maintenance alat, stok opname, audit K3, produksi harian, payroll, laporan penjualan.',
-    rumus: '=C9*E9 (qty × harga), =SUM(F9:F11), =F12-F13, =F14*0.11 (PPN), =-F14*0.02 (PPh), =E5/D5 (pencapaian), =IF(F5>=1,"TERCAPAI",IF(F5>=0.85,"MENDEKATI","BELUM")), =IF(B10=D10,"SEIMBANG (BALANCE)","TIDAK SEIMBANG"), =COUNT(...), =AVERAGE(...).',
-    formatAngka: 'Rupiah "Rp "#,##0; persen 0.0%; bilangan "#,##0". Nominal selalu rata kanan, teks rata kiri, nomor/status rata tengah.',
-    status: 'Kolom status berisi nilai baku agar badge otomatis muncul: SELESAI / LUNAS / DISETUJUI / SESUAI / TERCAPAI (hijau), PROSES / PENDING / DALAM PERJALANAN / MENDEKATI (kuning), BELUM / OVERDUE / DITOLAK / TERLAMBAT (merah).',
-    alurKeuangan:
-      'RAB: kelompok pekerjaan (baris A/B) → Subtotal (=SUM) → PPN 11% → TOTAL KESELURUHAN. Invoice: Subtotal → Diskon → DPP → PPN 11% → PPh 23 2% → TOTAL TAGIHAN (NET) → Terbilang.',
-    kelengkapan: 'Setiap sheet wajib: judul, periode/tanggal, header kolom lengkap, data terisi (bukan kosong), total/rumus, dan status. Tidak boleh ada sel kosong pada kolom wajib.',
+    documentTypes:
+      'Budgets, invoices, receipts, bank reconciliations, profit & loss, balance sheets, tax workpapers, fixed assets, delivery logs, vendor comparisons, purchase orders, timesheets, employee databases, shift rosters, accounts receivable CRM, schedules, grade books, petty cash, reimbursements, budget vs actual, cost of goods sold, tax invoices, credit calculators, vehicle fuel logs, equipment maintenance, stock opname, safety audits, daily production, payroll, sales reports.',
+    formulas: '=C9*E9 (qty × price), =SUM(F9:F11), =F12-F13, =F14*0.11 (VAT), =-F14*0.02 (withholding tax), =E5/D5 (achievement), =IF(F5>=1,"ACHIEVED",IF(F5>=0.85,"NEAR TARGET","NOT YET")), =IF(B10=D10,"BALANCED","NOT BALANCED"), =COUNT(...), =AVERAGE(...).',
+    numberFormat: 'Currency "Rp "#,##0 or "$"#,##0; percent 0.0%; number "#,##0". Amounts always right-aligned, text left-aligned, numbers/statuses centered.',
+    status: 'Status columns contain standard values so badges appear automatically: DONE / PAID / APPROVED / OK / ACHIEVED (green), IN PROGRESS / PENDING / ONGOING / NEAR TARGET (yellow), NOT STARTED / OVERDUE / REJECTED / LATE (red).',
+    financeFlow:
+      'Budget: work groups (rows A/B) → Subtotal (=SUM) → VAT 11% → GRAND TOTAL. Invoice: Subtotal → Discount → Tax base → VAT 11% → Withholding 2% → NET AMOUNT DUE → In words.',
+    completeness: 'Every sheet requires: title, period/date, complete column headers, filled data (not empty), totals/formulas, and status. No empty cells in required columns.',
   },
-  warna: {
-    pola: 'Satu warna induk (banner + header) + satu tint sangat lembut untuk zebra/latar blok + tetap terang agar mudah dibaca saat dicetak.',
-    pemetaan: 'Banner & header #063737 teks #ffffff; latar lembut baris meta #F7F5F2; zebra #FBF9F6; border tipis #E8C9CF; total bold #F7F5F2; aksen angka penting #A25524; badge hijau #EDF0D6/#5C5C00, kuning #F8E7DA/#8A4318, merah #FCE4E4/#991B1B.',
-    variasi: 'Sheet bertopik berbeda boleh memakai aksen berbeda (mis. keuangan teal, HRD olive, operasional rust) asalkan tint-nya serasi.',
+  colors: {
+    pattern: 'One primary color (banner + header) + one very soft tint for zebra/block backgrounds + stay light enough to read when printed.',
+    mapping: 'Banner & header #063737 with #ffffff text; soft meta row background #F7F5F2; zebra #FBF9F6; thin borders #E8C9CF; bold total #F7F5F2; highlight accent for key numbers #A25524; green badge #EDF0D6/#5C5C00, yellow #F8E7DA/#8A4318, red #FCE4E4/#991B1B.',
+    variation: 'Sheets with different topics may use different accents (e.g. finance teal, HR olive, operations rust) as long as the tints stay harmonious.',
   },
-  tipografi: {
-    keluarga: 'Calibri (default Excel) untuk data; judul boleh Shippori Antique B1 / bold 14–16pt.',
-    ukuran: 'Judul banner 14–16pt bold; subjudul 10–11pt italic; header kolom 10–12pt bold; isi 10pt; total 10–11pt bold; nilai KPI 13–16pt bold.',
-    bobot: 'Bold untuk judul, header kolom, baris total, dan nilai KPI. Regular untuk data.',
+  typography: {
+    family: 'Calibri (Excel default) for data; titles may use Shippori Antique B1 / bold 14–16pt.',
+    sizes: 'Banner title 14–16pt bold; subtitle 10–11pt italic; column headers 10–12pt bold; body 10pt; totals 10–11pt bold; KPI values 13–16pt bold.',
+    weights: 'Bold for titles, column headers, total rows, and KPI values. Regular for data.',
   },
-  animasi: null,
+  animation: null,
 };
 
 export const TEMPLATE_SKILLS = {
@@ -219,49 +218,49 @@ export const TEMPLATE_SKILLS = {
   xlsx: XLSX_SKILL,
 };
 
-/** Skill untuk satu format (fallback ke docx). */
+/** Skill for one format (falls back to docx). */
 export function skillFor(docType) {
   return TEMPLATE_SKILLS[docType] || DOCX_SKILL;
 }
 
 /* ------------------------------------------------------------------ *
- * Fokus 6 pertanyaan dinamis per format (panduan AI saat merencanakan)
+ * Focus of the 6 dynamic questions per format (AI planning guidance)
  * ------------------------------------------------------------------ */
 
 export const QUESTION_FOCUS = {
   docx: [
-    'Judul/perihal & jenis surat atau proposal yang dituju',
-    'Identitas pengirim/kop surat: nama instansi, alamat, telepon/email',
-    'Tujuan/penerima surat, kota & tanggal penerbitan (serta nomor surat bila ada)',
-    'Poin inti, ruang lingkup kegiatan, atau nominal utama yang wajib masuk',
-    'Gaya bahasa & panjang halaman (ringkas / standar / komprehensif)',
-    'Data penanda tangan: nama lengkap, jabatan, NIP/NIK, dan ruang stempel pemimpin',
+    'Title/subject & the type of letter or proposal',
+    'Sender identity/letterhead: organization name, address, phone/email',
+    'Recipient/audience, city & issue date (plus document number if any)',
+    'Key points, activity scope, or main amounts that must be included',
+    'Language style & page length (concise / standard / comprehensive)',
+    'Signer data: full name, position, ID number, and the leader stamp space',
   ],
   pptx: [
-    'Judul deck & pesan utama/tujuan presentasi',
-    'Profil pembicara/instansi & audiens target',
-    'Jumlah & alur slide (ringkas 5–7 / standar 8–10 / lengkap 12+)',
-    'Poin data/KPI/angka kunci yang wajib ditonjolkan',
-    'Gaya visual & nuansa warna slide (rekomendasi palet dari skill template)',
-    'Efek transisi/animasi slideshow & halaman penutup/kontak',
+    'Deck title & main message/presentation objective',
+    'Speaker/organization profile & target audience',
+    'Slide count & flow (concise 5–7 / standard 8–10 / complete 12+)',
+    'Data/KPI/key figures that must be highlighted',
+    'Visual style & slide color mood (palette recommendation from the template skill)',
+    'Slideshow transition/animation effects & the closing/contact slide',
   ],
   xlsx: [
-    'Judul laporan/RAB/tracker & periode waktu',
-    'Nama instansi/unit/proyek pemilik data',
-    'Daftar kategori/kolom/komponen utama yang dibutuhkan',
-    'Skala data & mata uang/rumus (estimasi realistis otomatis vs input manual)',
-    'Jumlah sheet & ringkasan KPI yang diinginkan',
-    'Status/badge & blok pengesahan/penanggung jawab (bila diperlukan)',
+    'Report/budget/tracker title & time period',
+    'Organization/unit/project that owns the data',
+    'List of key categories/columns/components needed',
+    'Data scale & currency/formulas (auto realistic estimate vs manual input)',
+    'Number of sheets & desired KPI summary',
+    'Status/badges & approval/responsible-person block (if needed)',
   ],
 };
 
-/** Fokus 6 pertanyaan untuk satu format. */
+/** The 6-question focus for one format. */
 export function questionFocusFor(docType) {
   return QUESTION_FOCUS[docType] || QUESTION_FOCUS.docx;
 }
 
 /* ------------------------------------------------------------------ *
- * Ringkasan skill → teks prompt (hemat token, hanya format terpilih)
+ * Skill summary → prompt text (token-efficient, chosen format only)
  * ------------------------------------------------------------------ */
 
 function bulletsFrom(obj, indent = '  ') {
@@ -285,42 +284,42 @@ function bulletsFrom(obj, indent = '  ') {
 const FORMAT_LABEL = { docx: 'WORD (.docx)', pptx: 'POWERPOINT (.pptx)', xlsx: 'EXCEL (.xlsx)' };
 
 /**
- * Ringkasan skill satu format untuk disuntikkan ke system prompt.
- * Warna template sudah dipetakan ke palet Midcentury Touch platform agar hasil
- * konsisten dengan UI HelpurWork.
+ * Skill summary for one format, injected into the system prompt.
+ * Template colors are mapped to the platform's Midcentury Touch palette so the
+ * output stays consistent with the HelpurWork UI.
  */
 export function skillsPromptFor(docType) {
   const skills = skillFor(docType);
   const label = FORMAT_LABEL[skills.format] || FORMAT_LABEL.docx;
   const parts = [
-    `=== SKILL TEMPLATE ${label} (hasil analisa backend/src/ai/template — STANDAR KUALITAS, BUKAN TEMPLATE KAKU) ===`,
-    `Intisari: ${skills.ringkasan}`,
+    `=== SKILL TEMPLATE ${label} (analysed from backend/src/ai/template — QUALITY STANDARD, NOT A RIGID TEMPLATE) ===`,
+    `Essence: ${skills.summary}`,
     '',
-    'PENEMPATAN & TATA LETAK:',
-    bulletsFrom(skills.penempatan),
+    'PLACEMENT & LAYOUT:',
+    bulletsFrom(skills.placement),
     '',
-    'POLA DATA & KELENGKAPAN:',
+    'DATA PATTERNS & COMPLETENESS:',
     bulletsFrom(skills.data),
     '',
-    'WARNA & KONTRAK VISUAL:',
-    bulletsFrom(skills.warna),
+    'COLOR & VISUAL CONTRACT:',
+    bulletsFrom(skills.colors),
     '',
-    'TIPOGRAFI & HIERARKI:',
-    bulletsFrom(skills.tipografi),
+    'TYPOGRAPHY & HIERARCHY:',
+    bulletsFrom(skills.typography),
   ];
-  if (skills.animasi) {
-    parts.push('', 'TRANSISI & ANIMASI SLIDE:', bulletsFrom(skills.animasi));
+  if (skills.animation) {
+    parts.push('', 'SLIDE TRANSITIONS & ANIMATIONS:', bulletsFrom(skills.animation));
   }
   parts.push(
     '',
-    `Palet platform yang WAJIB dipakai: teal #063737, rust #A25524, olive #808000, blush #E8C9CF, kertas #F7F5F2. Font: Shippori Antique B1 (judul) + Lexend (isi)${skills.format === 'docx' ? ', atau Times New Roman untuk naskah resmi' : ''}.`,
-    'Gunakan skill di atas sebagai arah mutu; sesuaikan struktur, jumlah bagian, dan diksi dengan permintaan unik + jawaban user.',
-    `FOKUS 6 PERTANYAAN DINAMIS untuk format ini:\n${questionFocusFor(skills.format).map((item, index) => `  ${index + 1}. ${item}`).join('\n')}`,
+    `Mandatory platform palette: teal #063737, rust #A25524, olive #808000, blush #E8C9CF, paper #F7F5F2. Fonts: Shippori Antique B1 (titles) + Lexend (body)${skills.format === 'docx' ? ', or Times New Roman for formal documents' : ''}.`,
+    'Use the skill above as a quality direction; adapt the structure, number of sections, and wording to the unique request + the user answers.',
+    `FOCUS OF THE 6 DYNAMIC QUESTIONS for this format:\n${questionFocusFor(skills.format).map((item, index) => `  ${index + 1}. ${item}`).join('\n')}`,
   );
   return parts.join('\n');
 }
 
-/** Daftar berkas referensi (untuk dokumentasi/telemetri, bukan dibaca ulang). */
+/** Reference file list (for documentation/telemetry, not re-read at runtime). */
 export function referenceFilesFor(docType) {
   return TEMPLATE_REFERENCE_FILES[docType] || [];
 }

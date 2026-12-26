@@ -47,7 +47,7 @@ function ServiceCard({ service, index }) {
         <StatusBadge status={service.status} />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.68rem] tabular-nums text-muted">
-        {service.latencyMs != null && <span>latensi {service.latencyMs} ms</span>}
+        {service.latencyMs != null && <span>latency {service.latencyMs} ms</span>}
         {service.model && <span>model {service.model}</span>}
       </div>
     </motion.article>
@@ -119,9 +119,9 @@ export default function Stats() {
     try {
       const res = await api.aiPing();
       if (res.ok) {
-        setPing({ ok: true, text: `${res.model} · ${res.latencyMs} ms${res.attempts > 1 ? ` · ${res.attempts} percobaan` : ''}` });
+        setPing({ ok: true, text: `${res.model} · ${res.latencyMs} ms${res.attempts > 1 ? ` · ${res.attempts} attempts` : ''}` });
       } else {
-        setPing({ ok: false, text: res.error?.reason || res.message || 'tidak diketahui' });
+        setPing({ ok: false, text: res.error?.reason || res.message || 'unknown' });
       }
       load();
     } catch (err) {
@@ -157,35 +157,35 @@ export default function Stats() {
     <div className="mx-auto w-full max-w-[1480px] px-4 py-10 sm:px-6 lg:py-14">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <Link to="/admin" className="text-[0.66rem] text-muted transition hover:text-accent">← Dashboard Admin</Link>
+          <Link to="/admin" className="text-[0.66rem] text-muted transition hover:text-accent">← Admin Dashboard</Link>
           <p className="mt-3 text-[0.64rem] font-semibold uppercase tracking-[0.24em] text-accent">Monitoring</p>
-          <h1 className="mt-2 text-[2.1rem] leading-tight sm:text-[2.5rem]">Stats Server</h1>
+          <h1 className="mt-2 text-[2.1rem] leading-tight sm:text-[2.5rem]">Server Stats</h1>
           <p className="mt-2 max-w-xl text-[0.86rem] leading-relaxed text-muted">
-            Metrik langsung dari proses Node: layanan, sumber daya mesin, pemakaian AI, dan log terakhir.
-            Halaman ini khusus admin.
+            Live metrics from the Node process: services, machine resources, AI usage, and recent logs.
+            This page is for admins only.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[0.72rem] text-muted">
           <span className="inline-flex items-center gap-2">
             <span className="live-dot" style={{ background: 'var(--ok)', color: 'var(--ok)' }} />
-            polling tiap {Math.round((data?.pollAfterMs || POLL_MS) / 1000)} dtk
+            polling every {Math.round((data?.pollAfterMs || POLL_MS) / 1000)}s
           </span>
-          <span className="tabular-nums" key={tick}>diperbarui {updatedAt ? timeAgo(updatedAt) : '—'}</span>
+          <span className="tabular-nums" key={tick}>updated {updatedAt ? timeAgo(updatedAt) : '—'}</span>
           <button
             type="button"
             onClick={load}
             className="rounded-pill border border-line bg-surface px-3 py-1.5 text-[0.72rem] font-medium text-fg transition hover:border-accent hover:text-accent"
           >
-            Muat ulang
+            Reload
           </button>
         </div>
       </header>
 
       {error && (
         <div className="mt-8 rounded-card border border-dashed border-line bg-surface p-5">
-          <p className="font-display text-lg">Tidak bisa membaca /api/stats</p>
+          <p className="font-display text-lg">Unable to read /api/stats</p>
           <p className="mt-1.5 text-[0.84rem] text-muted">
-            {error}. Pastikan Anda masuk sebagai admin dan backend berjalan (<code className="rounded bg-bg px-1.5 py-0.5">npm run dev</code>).
+            {error}. Make sure you are signed in as an admin and the backend is running (<code className="rounded bg-bg px-1.5 py-0.5">npm run dev</code>).
           </p>
         </div>
       )}
@@ -201,8 +201,8 @@ export default function Stats() {
       {services.length > 0 && (
         <section className="mt-8">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="text-[1.3rem]">Status layanan</h2>
-            <p className="text-[0.7rem] text-muted">Backend API · Database · AI Provider · Engine Export</p>
+            <h2 className="text-[1.3rem]">Service status</h2>
+            <p className="text-[0.7rem] text-muted">Backend API · Database · AI Provider · Export Engine</p>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {services.map((service, index) => (
@@ -216,19 +216,19 @@ export default function Stats() {
               disabled={pinging}
               className="rounded-pill border border-line bg-surface px-3.5 py-1.5 text-[0.72rem] font-medium text-fg transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {pinging ? 'Menguji koneksi AI…' : 'Tes koneksi AI'}
+              {pinging ? 'Testing the AI connection…' : 'Test AI connection'}
             </button>
             {ping && (
               <span
                 className="text-[0.74rem]"
                 style={{ color: ping.ok ? 'var(--ok)' : 'var(--danger)' }}
               >
-                {ping.ok ? `Berhasil · ${ping.text}` : `Gagal · ${ping.text}`}
+                {ping.ok ? `Success · ${ping.text}` : `Failed · ${ping.text}`}
               </span>
             )}
             {!ping && data?.provider?.fallbacks?.length > 0 && (
               <span className="text-[0.7rem] text-muted">
-                cadangan: {data.provider.fallbacks.join(', ')}
+                fallbacks: {data.provider.fallbacks.join(', ')}
               </span>
             )}
           </div>
@@ -239,8 +239,8 @@ export default function Stats() {
         <section className="mt-10 grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
           <div className="rounded-card border border-line bg-surface p-5 shadow-card">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-[1.3rem]">Sumber daya server</h2>
-              <span className="text-[0.68rem] text-muted">sampel tiap 2 dtk</span>
+              <h2 className="text-[1.3rem]">Server resources</h2>
+              <span className="text-[0.68rem] text-muted">sampled every 2s</span>
             </div>
             <div className="mt-5 grid gap-5 sm:grid-cols-3">
               <Meter label="CPU" percent={resources.cpu.percent} detail={`${resources.cpu.cores} core · load ${resources.cpu.load1}`} />
@@ -261,14 +261,14 @@ export default function Stats() {
           </div>
           <div className="flex flex-col justify-between gap-4 rounded-card border border-line bg-surface p-5 shadow-card">
             <div>
-              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Uptime proses</p>
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-muted">Process uptime</p>
               <p className="mt-2 font-display text-[2.1rem] leading-none">{resources.uptime.label}</p>
               <p className="mt-1.5 text-[0.7rem] text-muted">{resources.process.platform}</p>
             </div>
             <dl className="space-y-1.5 text-[0.72rem] text-muted">
               <div className="flex justify-between gap-2"><dt>PID</dt><dd className="tabular-nums">{resources.process.pid}</dd></div>
-              <div className="flex justify-between gap-2"><dt>RSS proses</dt><dd className="tabular-nums">{formatBytes(resources.process.rss)}</dd></div>
-              <div className="flex justify-between gap-2"><dt>Heap terpakai</dt><dd className="tabular-nums">{formatBytes(resources.process.heapUsed)}</dd></div>
+              <div className="flex justify-between gap-2"><dt>Process RSS</dt><dd className="tabular-nums">{formatBytes(resources.process.rss)}</dd></div>
+              <div className="flex justify-between gap-2"><dt>Heap used</dt><dd className="tabular-nums">{formatBytes(resources.process.heapUsed)}</dd></div>
             </dl>
           </div>
         </section>
@@ -276,28 +276,28 @@ export default function Stats() {
 
       <section className="mt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="text-[1.3rem]">Metrik AI &amp; dokumen</h2>
+          <h2 className="text-[1.3rem]">AI &amp; document metrics</h2>
           <span className="text-[0.68rem] text-muted">
-            mode {provider.mode === 'live' ? `live · ${provider.model}` : 'simulasi lokal'}
+            mode {provider.mode === 'live' ? `live · ${provider.model}` : 'local simulation'}
           </span>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-          <StatTile index={0} label="Dokumen dibuat" value={formatNumber(metrics.totalDocuments)} hint="total giliran drafting" />
-          <StatTile index={1} label="Rata-rata respons AI" value={`${formatNumber(metrics.avgResponseMs)} ms`} hint={`${formatNumber(metrics.aiRequests)} permintaan AI`} />
-          <StatTile index={2} label="Token terpakai" value={formatNumber(metrics.totalTokens)} hint="estimasi prompt + jawaban" />
-          <StatTile index={3} label="Sesi aktif" value={formatNumber(metrics.activeSessions)} hint={`${formatNumber(metrics.totalSessions)} sesi tersimpan`} />
-          <StatTile index={4} label="File diekspor" value={formatNumber(metrics.exports)} hint={`${formatNumber(metrics.exportErrors)} gagal`} />
-          <StatTile index={5} label="Log guardrail" value={formatNumber(metrics.guardrailLogs)} hint="pelanggaran tercatat" />
+          <StatTile index={0} label="Documents created" value={formatNumber(metrics.totalDocuments)} hint="total drafting turns" />
+          <StatTile index={1} label="Average AI response" value={`${formatNumber(metrics.avgResponseMs)} ms`} hint={`${formatNumber(metrics.aiRequests)} AI requests`} />
+          <StatTile index={2} label="Tokens used" value={formatNumber(metrics.totalTokens)} hint="estimated prompt + completion" />
+          <StatTile index={3} label="Active sessions" value={formatNumber(metrics.activeSessions)} hint={`${formatNumber(metrics.totalSessions)} stored sessions`} />
+          <StatTile index={4} label="Files exported" value={formatNumber(metrics.exports)} hint={`${formatNumber(metrics.exportErrors)} failed`} />
+          <StatTile index={5} label="Guardrail logs" value={formatNumber(metrics.guardrailLogs)} hint="violations recorded" />
         </div>
       </section>
 
       <section className="mt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="text-[1.3rem]">Log terakhir</h2>
-          <span className="text-[0.68rem] text-muted">10 aktivitas terbaru</span>
+          <h2 className="text-[1.3rem]">Recent logs</h2>
+          <span className="text-[0.68rem] text-muted">latest 10 activities</span>
         </div>
         <div className="mt-4 overflow-hidden rounded-card border border-line bg-surface shadow-card">
-          {logs.length === 0 && <p className="px-4 py-5 text-[0.82rem] text-muted">Belum ada log yang tercatat.</p>}
+          {logs.length === 0 && <p className="px-4 py-5 text-[0.82rem] text-muted">No logs recorded yet.</p>}
           <ul className="divide-y divide-line">
             {logs.map((entry, index) => {
               const level = LEVEL_META[entry.level] || LEVEL_META.info;

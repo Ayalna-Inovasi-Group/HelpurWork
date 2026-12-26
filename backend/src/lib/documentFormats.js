@@ -545,7 +545,7 @@ function sectionContentHtml(section) {
 
 export function sectionsToHtml(doc) {
   const parts = [];
-  parts.push(`<h1>${escapeHtml(doc?.title || 'Dokumen')}</h1>`);
+  parts.push(`<h1>${escapeHtml(doc?.title || 'Document')}</h1>`);
   if (doc?.subtitle) parts.push(`<p><em>${escapeHtml(doc.subtitle)}</em></p>`);
   parts.push('<hr>');
   let chapter = 0;
@@ -555,7 +555,7 @@ export function sectionsToHtml(doc) {
     const content = sectionContentHtml(section);
     if (content) parts.push(content);
   }
-  return sanitizeHtml(parts.join('\n')) || `<h1>${escapeHtml(doc?.title || 'Dokumen')}</h1>`;
+  return sanitizeHtml(parts.join('\n')) || `<h1>${escapeHtml(doc?.title || 'Document')}</h1>`;
 }
 
 export function sectionsToSlides(doc) {
@@ -564,7 +564,7 @@ export function sectionsToSlides(doc) {
     layout: 'cover',
     transition: 'fade',
     animation: 'rise-up',
-    title: escapeHtml(doc?.title || 'Dokumen'),
+    title: escapeHtml(doc?.title || 'Document'),
     content: doc?.subtitle ? `<p>${escapeHtml(doc.subtitle)}</p>` : '',
     styles: {
       bgColor: '#063737',
@@ -634,7 +634,7 @@ export function sectionsToSheets(doc) {
     sheetCell('Bagian', { bold: true, bgColor: '#063737', color: '#ffffff', align: 'left', fontSize: 12 }),
     sheetCell('Ringkasan Isi', { bold: true, bgColor: '#063737', color: '#ffffff', align: 'left', fontSize: 12 }),
   ];
-  const summary = [...bannerRows(doc?.title || 'Dokumen', doc?.subtitle || ''), summaryHeader];
+  const summary = [...bannerRows(doc?.title || 'Document', doc?.subtitle || ''), summaryHeader];
   const tables = [];
   for (const section of doc?.sections || []) {
     if (section.kind === 'table' && section.table?.columns?.length) {
@@ -662,7 +662,7 @@ export function sectionsToSheets(doc) {
     const columns = section.table.columns || [];
     const lastCol = colLetter(Math.max(0, columns.length - 1));
     const rows = [
-      ...bannerRows(doc?.title || 'Dokumen', section.label || doc?.subtitle || ''),
+      ...bannerRows(doc?.title || 'Document', section.label || doc?.subtitle || ''),
       columns.map((col) => sheetCell(col.label, { bold: true, bgColor: '#063737', color: '#ffffff', align: normalizeAlign(col.align, 'left'), fontSize: 12 })),
       ...(section.table.rows || []).map((row) => columns.map((col) => sheetCell(row?.[col.key] ?? '', { align: normalizeAlign(col.align, 'left') }))),
     ];
@@ -688,7 +688,7 @@ export function normalizeDocumentPayload(input, ctx = {}) {
   const docType = normalizeDocType(src.doc_type || src.docType || ctx.docType)
     || (src.docx ? 'docx' : src.pptx ? 'pptx' : src.xlsx ? 'xlsx' : null);
   const phase = normalizePhase(src.phase || ctx.phase) || (docType ? 'refinement' : 'discovery');
-  const title = cleanText(src.title || ctx.title || 'Dokumen', 160) || 'Dokumen';
+  const title = cleanText(src.title || ctx.title || 'Document', 160) || 'Dokumen';
   const subtitle = src.subtitle === null
     ? null
     : cleanText(src.subtitle ?? ctx.subtitle ?? '', 200) || null;
@@ -739,7 +739,7 @@ export function discoveryDocument({ skill, topic = null, title = null } = {}) {
   return {
     phase: 'discovery',
     doc_type: null,
-    title: cleanText(title || skill?.name || 'Dokumen Baru', 160) || 'Dokumen Baru',
+    title: cleanText(title || skill?.name || 'New Document', 160) || 'New Document',
     subtitle: topic ? cleanText(topic, 200) : null,
     design: {
       style: 'formal-minimalis',
@@ -760,7 +760,7 @@ export function buildTypedDocumentFromSections({ skill, sectionsDocument, docTyp
     {
       phase,
       doc_type: type,
-      title: sectionsDocument?.title || skill?.blueprint?.title || skill?.name || 'Dokumen',
+      title: sectionsDocument?.title || skill?.blueprint?.title || skill?.name || 'Document',
       subtitle: sectionsDocument?.subtitle || null,
       design: sectionsDocument?.design || { accent: skill?.accent },
       sections: sectionsDocument?.sections || [],
@@ -951,7 +951,7 @@ export function applySlotValues(doc, updates) {
 function clampHtmlMiddle(value, max = 12_000) {
   const html = String(value || '');
   if (html.length <= max) return html;
-  const marker = '\n<!-- bagian tengah dokumen dipotong agar hemat token -->\n';
+  const marker = '\n<!-- middle section trimmed to save tokens -->\n';
   const budget = Math.max(400, max - marker.length);
   const head = Math.floor(budget * 0.6);
   return `${html.slice(0, head)}${marker}${html.slice(-(budget - head))}`;

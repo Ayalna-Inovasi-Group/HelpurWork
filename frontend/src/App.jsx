@@ -19,13 +19,13 @@ function NotFound() {
   return (
     <section className="mx-auto flex max-w-2xl flex-col items-start gap-4 px-6 py-24">
       <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">404</p>
-      <h1 className="text-4xl">Halaman ini tidak ada di rak kami.</h1>
-      <p className="text-muted">Mungkin tautannya salah ketik, atau dokumennya sudah dipindahkan.</p>
+      <h1 className="text-4xl">This page is not on our shelf.</h1>
+      <p className="text-muted">The link may be mistyped, or the document has been moved.</p>
       <Link
         to="/workspace"
         className="mt-2 rounded-pill bg-primary px-5 py-2.5 text-sm font-medium text-primaryfg transition hover:opacity-90"
       >
-        Kembali ke workspace
+        Back to workspace
       </Link>
     </section>
   );

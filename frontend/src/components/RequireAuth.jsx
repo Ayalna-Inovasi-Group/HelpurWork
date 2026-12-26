@@ -4,7 +4,7 @@ import BrandMark from './BrandMark.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 /** Loading layar penuh saat token sedang diverifikasi (mis. setelah refresh). */
-export function AuthLoading({ label = 'Memeriksa sesi login…' }) {
+export function AuthLoading({ label = 'Checking your sign-in session…' }) {
   return (
     <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-3 px-6">
       <BrandMark className="h-10 w-10 animate-pulse text-fg" />
@@ -37,6 +37,6 @@ export default function RequireAuth({ children }) {
   }, [loading, user, target, navigate]);
 
   if (loading) return <AuthLoading />;
-  if (!user) return <AuthLoading label="Mengalihkan ke halaman masuk…" />;
+  if (!user) return <AuthLoading label="Redirecting to the sign-in page…" />;
   return children;
 }

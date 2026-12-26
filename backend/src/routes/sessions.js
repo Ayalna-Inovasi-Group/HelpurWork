@@ -119,7 +119,7 @@ sessionsRouter.post('/', requireAuth, async (req, res) => {
     progressPercent: 0,
   });
 
-  log('info', `Sesi dokumen baru dibuat (${profile.name}) untuk ${req.user.email}.`);
+  log('info', `New document session created (${profile.name}) for ${req.user.email}.`);
   return res.status(201).json({ session: { ...toDetail(row), messages: [] } });
 });
 
@@ -127,7 +127,7 @@ sessionsRouter.post('/', requireAuth, async (req, res) => {
 sessionsRouter.get('/:id', requireAuth, async (req, res) => {
   const row = await getSessionForUser(req.params.id, req.user.id);
   if (!row) {
-    return res.status(404).json({ error: 'Sesi tidak ditemukan atau bukan milik akun Anda.' });
+    return res.status(404).json({ error: 'Session not found or does not belong to your account.' });
   }
 
   const messages = (await listMessages(row.id)).map(messageToApi);
@@ -138,12 +138,12 @@ sessionsRouter.get('/:id', requireAuth, async (req, res) => {
 sessionsRouter.patch('/:id', requireAuth, async (req, res) => {
   const row = await getSessionForUser(req.params.id, req.user.id);
   if (!row) {
-    return res.status(404).json({ error: 'Sesi tidak ditemukan atau bukan milik akun Anda.' });
+    return res.status(404).json({ error: 'Session not found or does not belong to your account.' });
   }
 
   const title = clampText(String(req.body?.title || '').trim(), TITLE_MAX);
   if (!title) {
-    return res.status(400).json({ error: 'Judul dokumen tidak boleh kosong.' });
+    return res.status(400).json({ error: 'The document title cannot be empty.' });
   }
 
   const updated = await updateSessionRow(row.id, { title });
@@ -159,11 +159,11 @@ sessionsRouter.patch('/:id', requireAuth, async (req, res) => {
 sessionsRouter.patch('/:id/document', requireAuth, async (req, res) => {
   const row = await getSessionForUser(req.params.id, req.user.id);
   if (!row) {
-    return res.status(404).json({ error: 'Sesi tidak ditemukan atau bukan milik akun Anda.' });
+    return res.status(404).json({ error: 'Session not found or does not belong to your account.' });
   }
   const incoming = req.body?.document;
   if (!incoming || typeof incoming !== 'object') {
-    return res.status(400).json({ error: 'Field `document` wajib berupa objek.' });
+    return res.status(400).json({ error: 'The `document` field must be an object.' });
   }
 
   const prevDoc = row.document_json || {};
@@ -212,7 +212,7 @@ sessionsRouter.patch('/:id/document', requireAuth, async (req, res) => {
 sessionsRouter.delete('/:id', requireAuth, async (req, res) => {
   const deleted = await deleteSessionForUser(req.params.id, req.user.id);
   if (!deleted) {
-    return res.status(404).json({ error: 'Sesi tidak ditemukan atau bukan milik akun Anda.' });
+    return res.status(404).json({ error: 'Session not found or does not belong to your account.' });
   }
   return res.json({ ok: true, id: req.params.id });
 });

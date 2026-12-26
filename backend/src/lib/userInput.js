@@ -23,18 +23,18 @@ export function validateUserInput({ name, email, password = '', passwordRequired
   const fields = {};
 
   if (!skip.includes('name')) {
-    if (name.length < 2) fields.name = 'Nama minimal 2 karakter.';
-    else if (name.length > NAME_MAX) fields.name = `Nama maksimal ${NAME_MAX} karakter.`;
+    if (name.length < 2) fields.name = 'Name must be at least 2 characters.';
+    else if (name.length > NAME_MAX) fields.name = `Name must be at most ${NAME_MAX} characters.`;
   }
 
   if (!skip.includes('email')) {
-    if (!email) fields.email = 'Email wajib diisi.';
-    else if (!EMAIL_RE.test(email) || email.length > 160) fields.email = 'Format email belum benar.';
+    if (!email) fields.email = 'Email is required.';
+    else if (!EMAIL_RE.test(email) || email.length > 160) fields.email = 'The email format is not valid.';
   }
 
   if (!skip.includes('password') && (passwordRequired || password)) {
-    if (password.length < PASSWORD_MIN) fields.password = `Password minimal ${PASSWORD_MIN} karakter.`;
-    else if (password.length > PASSWORD_MAX) fields.password = `Password maksimal ${PASSWORD_MAX} karakter.`;
+    if (password.length < PASSWORD_MIN) fields.password = `Password must be at least ${PASSWORD_MIN} characters.`;
+    else if (password.length > PASSWORD_MAX) fields.password = `Password must be at most ${PASSWORD_MAX} characters.`;
   }
 
   const message = fields.name || fields.email || fields.password || null;

@@ -141,21 +141,21 @@ export function computeGrid(rows) {
 
 export function formatNumber(value) {
   if (value == null || value === '' || Number.isNaN(Number(value))) return '';
-  return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(Number(value));
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Number(value));
 }
 
 /* ------------------------------------------------------------------ *
  * Analisis kolom untuk tampilan spreadsheet "siap pakai"
  * ------------------------------------------------------------------ */
 
-const CURRENCY_HEAD_RE = /(harga|nominal|biaya|jumlah|total|anggaran|rab|tarif|omzet|pendapatan|pengeluaran|saldo|dana|investasi|nilai|gaji|honor|unit ?price|subtotal|\brp\b)/i;
-const CURRENCY_VALUE_RE = /^\s*rp\.?\s?[\d.,]+/i;
-const STATUS_HEAD_RE = /(status|keadaan|progres|progress|pembayaran|state|tahap)/i;
+const CURRENCY_HEAD_RE = /(price|amount|cost|total|budget|rate|revenue|income|expense|balance|fund|investment|value|salary|fee|subtotal|\brp\b|\busd\b|harga|nominal|biaya|jumlah|anggaran|rab|tarif|omzet|pendapatan|pengeluaran|saldo|dana|investasi|nilai|gaji|honor|unit ?price)/i;
+const CURRENCY_VALUE_RE = /^\s*(?:rp\.?|\$|usd)\s?[\d.,]+/i;
+const STATUS_HEAD_RE = /(status|state|progress|payment|stage|phase|keadaan|progres|pembayaran|tahap)/i;
 
 const BADGE_RULES = [
-  { key: 'is-done', re: /\b(selesai|lunas|done|beres|tuntas|disetujui|approved|approve|aktif|terpenuhi|tercapai|ok)\b/i },
-  { key: 'is-progress', re: /\b(proses|pending|menunggu|berjalan|on.?going|revisi|dalam proses|sebagian|draft|rencana|terjadwal)\b/i },
-  { key: 'is-blocked', re: /\b(belum|batal|ditolak|tolak|gagal|terlambat|tidak ada|ditunda|kendala|overdue)\b/i },
+  { key: 'is-done', re: /\b(done|completed|complete|paid|lunas|approved|approve|active|achieved|achieved|selesai|beres|tuntas|disetujui|aktif|terpenuhi|tercapai|ok)\b/i },
+  { key: 'is-progress', re: /\b(in progress|in-progress|ongoing|on.?going|pending|waiting|draft|planned|scheduled|proses|menunggu|berjalan|revisi|dalam proses|sebagian|rencana|terjadwal)\b/i },
+  { key: 'is-blocked', re: /\b(blocked|not started|overdue|cancelled|canceled|rejected|failed|late|delayed|belum|batal|ditolak|tolak|gagal|terlambat|tidak ada|ditunda|kendala)\b/i },
 ];
 
 /** Kelas badge status untuk sebuah nilai sel (atau `null`). */
@@ -168,11 +168,11 @@ export function statusBadgeClass(value) {
   return null;
 }
 
-/** Format tampilan Rupiah: `750000` → `Rp 750.000`. */
+/** Format tampilan Rupiah: `750000` → `Rp 750,000`. */
 export function formatRupiah(value) {
   const num = parseNumber(value);
   if (num == null) return String(value ?? '');
-  return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(num)}`;
+  return `Rp ${new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(num)}`;
 }
 
 /**

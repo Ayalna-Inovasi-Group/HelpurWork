@@ -75,11 +75,11 @@ export default function Auth({ mode = 'login' }) {
 
   const validate = () => {
     const next = {};
-    if (isRegister && form.name.trim().length < 2) next.name = 'Nama minimal 2 karakter.';
-    if (!form.email.trim()) next.email = 'Email wajib diisi.';
-    else if (!EMAIL_RE.test(form.email.trim())) next.email = 'Format email belum benar.';
-    if (!form.password) next.password = 'Password wajib diisi.';
-    else if (form.password.length < 6) next.password = 'Password minimal 6 karakter.';
+    if (isRegister && form.name.trim().length < 2) next.name = 'Name must be at least 2 characters.';
+    if (!form.email.trim()) next.email = 'Email is required.';
+    else if (!EMAIL_RE.test(form.email.trim())) next.email = 'The email format is not valid.';
+    if (!form.password) next.password = 'Password is required.';
+    else if (form.password.length < 6) next.password = 'Password must be at least 6 characters.';
     return next;
   };
 
@@ -115,8 +115,8 @@ export default function Auth({ mode = 'login' }) {
     }
   };
 
-  if (loading) return <AuthLoading label="Menyiapkan halaman masuk…" />;
-  if (user) return <AuthLoading label="Mengalihkan ke workspace…" />;
+  if (loading) return <AuthLoading label="Preparing the sign-in page…" />;
+  if (user) return <AuthLoading label="Redirecting to workspace…" />;
 
 
   return (
@@ -130,37 +130,37 @@ export default function Auth({ mode = 'login' }) {
           <BrandMark className="h-10 w-10 text-fg" />
           <span className="flex flex-col leading-none">
             <span className="font-display text-[1.1rem] leading-none">HelpurWork</span>
-            <span className="mt-1 text-[0.58rem] uppercase tracking-[0.22em] text-muted">Studio Dokumen</span>
+            <span className="mt-1 text-[0.58rem] uppercase tracking-[0.22em] text-muted">Document Studio</span>
           </span>
         </div>
 
         <div className="mt-5 rounded-card border border-line bg-surface p-6 shadow-card sm:p-7">
           <p className="text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-accent">
-            {isRegister ? 'Akun baru' : 'Selamat datang kembali'}
+            {isRegister ? 'New account' : 'Welcome back'}
           </p>
           <h1 className="mt-2 text-[1.85rem] leading-tight">
-            {isRegister ? 'Buat akun HelpurWork' : 'Masuk ke studio'}
+            {isRegister ? 'Create a HelpurWork account' : 'Sign in to the studio'}
           </h1>
           <p className="mt-2 text-[0.82rem] leading-relaxed text-muted">
             {isRegister
-              ? 'Riwayat chat, checklist, dan draft dokumen Anda tersimpan rapi per akun.'
-              : 'Masuk untuk melanjutkan draft, membuka riwayat dokumen, dan mengekspor proposal.'}
+              ? 'Your chat history, checklist, and document drafts are stored securely per account.'
+              : 'Sign in to continue drafts, open your document history, and export proposals.'}
           </p>
 
           {banNotice !== null && (
             <div role="alert" className="mt-4 rounded-xl border border-danger/50 bg-phbg px-3.5 py-3 text-[0.78rem] leading-relaxed text-phfg">
-              <p className="font-semibold">Akun diblokir</p>
+              <p className="font-semibold">Account blocked</p>
               <p className="mt-1">
                 {banNotice
-                  ? <>Alasan dari admin: {banNotice}</>
-                  : 'Hubungi admin untuk membuka blokir akun ini.'}
+                  ? <>Reason from admin: {banNotice}</>
+                  : 'Contact an admin to unblock this account.'}
               </p>
             </div>
           )}
 
           <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
             {isRegister && (
-              <Field id="name" label="Nama lengkap" error={errors.name}>
+              <Field id="name" label="Full name" error={errors.name}>
                 <input
                   id="name"
                   name="name"
@@ -170,7 +170,7 @@ export default function Auth({ mode = 'login' }) {
                   onChange={update('name')}
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? 'name-error' : undefined}
-                  placeholder="Nama yang tampil di navbar"
+                  placeholder="The name shown in the navbar"
                   className={inputClass(Boolean(errors.name))}
                 />
               </Field>
@@ -186,7 +186,7 @@ export default function Auth({ mode = 'login' }) {
                 onChange={update('email')}
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? 'email-error' : undefined}
-                placeholder="nama@email.com"
+                placeholder="name@email.com"
                 className={inputClass(Boolean(errors.email))}
               />
             </Field>
@@ -195,7 +195,7 @@ export default function Auth({ mode = 'login' }) {
               id="password"
               label="Password"
               error={errors.password}
-              hint={isRegister ? 'Minimal 6 karakter.' : undefined}
+              hint={isRegister ? 'At least 6 characters.' : undefined}
             >
               <div className="relative">
                 <input
@@ -215,7 +215,7 @@ export default function Auth({ mode = 'login' }) {
                   onClick={() => setShowPassword((value) => !value)}
                   className="absolute inset-y-1 right-1 rounded-lg px-2.5 text-[0.68rem] font-semibold text-muted transition hover:text-accent"
                 >
-                  {showPassword ? 'Sembunyi' : 'Lihat'}
+                  {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
             </Field>
@@ -232,19 +232,19 @@ export default function Auth({ mode = 'login' }) {
               className="w-full rounded-pill bg-primary px-5 py-2.5 text-[0.84rem] font-semibold text-primaryfg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting
-                ? (isRegister ? 'Membuat akun…' : 'Memeriksa kredensial…')
-                : (isRegister ? 'Daftar & mulai menyusun' : 'Masuk ke workspace')}
+                ? (isRegister ? 'Creating account…' : 'Checking credentials…')
+                : (isRegister ? 'Sign up & start drafting' : 'Sign in to workspace')}
             </button>
           </form>
 
           <p className="mt-5 text-center text-[0.8rem] text-muted">
-            {isRegister ? 'Sudah punya akun?' : 'Belum punya akun?'}{' '}
+            {isRegister ? 'Already have an account?' : 'Do not have an account yet?'}{' '}
             <Link
               to={isRegister ? '/login' : '/register'}
               state={location.state}
               className="font-semibold text-accent underline-offset-4 transition hover:underline"
             >
-              {isRegister ? 'Masuk di sini' : 'Daftar gratis'}
+              {isRegister ? 'Sign in here' : 'Sign up free'}
             </Link>
           </p>
         </div>

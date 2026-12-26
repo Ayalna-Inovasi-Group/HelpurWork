@@ -196,7 +196,7 @@ export async function chatComplete({
   maxAttempts = config.ai.maxAttempts,
 }) {
   if (!isLive()) {
-    throw new AiProviderError('Provider AI tidak dikonfigurasi (mode simulasi).', { code: 'not_configured' });
+    throw new AiProviderError('AI provider is not configured (simulation mode).', { code: 'not_configured' });
   }
 
   const models = modelCandidates();
@@ -251,7 +251,7 @@ export async function chatComplete({
 
 /** Ringkasan singkat error untuk ditampilkan di UI ("HTTP 429 · capacity_saturated"). */
 export function describeAiError(err) {
-  if (!err) return 'kesalahan tidak diketahui';
+  if (!err) return 'unknown error';
   if (err.name === 'AiProviderError') {
     if (err.code === 'timeout') return 'timeout';
     if (err.status) return `HTTP ${err.status}${err.code ? ` · ${err.code}` : ''}`;

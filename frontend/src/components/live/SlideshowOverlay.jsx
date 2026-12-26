@@ -87,7 +87,7 @@ export default function SlideshowOverlay({
       className="fixed inset-0 z-[95] flex flex-col bg-[#042a2a]"
       role="dialog"
       aria-modal="true"
-      aria-label="Slideshow pratinjau animasi"
+      aria-label="Animated preview slideshow"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-[0.7rem] text-[#E8C9CF]">
         <span className="inline-flex items-center gap-2 font-semibold uppercase tracking-[0.18em]">
@@ -99,7 +99,7 @@ export default function SlideshowOverlay({
           onClick={onClose}
           className="rounded-pill border border-[#1A6161] px-3 py-1 text-[0.7rem] font-medium text-[#E8C9CF] transition hover:border-[#E8C9CF] hover:text-white"
         >
-          Keluar (Esc)
+          Exit (Esc)
         </button>
       </div>
 
@@ -128,7 +128,7 @@ export default function SlideshowOverlay({
           disabled={index === 0}
           className="rounded-pill border border-[#1A6161] px-3 py-1 text-[0.72rem] font-medium transition hover:border-[#E8C9CF] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
         >
-          ← Sebelumnya
+          ← Previous
         </button>
         <span className="min-w-[4.2rem] text-center text-[0.78rem] font-semibold tabular-nums">
           {index + 1} / {total}
@@ -139,10 +139,10 @@ export default function SlideshowOverlay({
           disabled={index >= total - 1}
           className="rounded-pill border border-[#1A6161] px-3 py-1 text-[0.72rem] font-medium transition hover:border-[#E8C9CF] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
         >
-          Berikutnya →
+          Next →
         </button>
         <span className="ml-2 hidden text-[0.66rem] text-[#8fb3b3] sm:inline">
-          Space / → lanjut · ← kembali · Esc keluar
+          Space / → next · ← back · Esc exit
         </span>
       </div>
     </div>

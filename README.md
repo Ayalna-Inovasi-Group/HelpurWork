@@ -1,6 +1,6 @@
 # HelpurWork — AI Document Agent
 
-**Rancang dokumen Word, PowerPoint, dan Excel dari nol — cukup pilih format, jawab 6 pertanyaan dinamis, dan dokumen final 100% jadi.**
+**Design Word, PowerPoint, and Excel documents from scratch — just pick a format, answer 6 dynamic questions, and the final document is 100% complete.**
 
 [![Public Demo](https://img.shields.io/badge/status-public%20demo-063737)](https://github.com/Ayalna-Inovasi-Group/HelpurWork)
 ![React](https://img.shields.io/badge/React-19-063737?logo=react&logoColor=white)
@@ -9,172 +9,226 @@
 ![UI](https://img.shields.io/badge/design-Midcentury%20Touch-808000)
 ![License](https://img.shields.io/badge/license-portfolio%20demo%20%C2%B7%20all%20rights%20reserved-4A5D5D)
 
-> Proyek open-source portofolio **Ayalna Inovasi Group** — silakan lihat, coba, fork, dan berkontribusi.
-> Repository ini menyertakan **database demo SQLite** (`backend/data/demo.sqlite`) berisi data dummy,
-> sehingga aplikasi bisa dijalankan lengkap hanya dengan `npm install` + `npm run dev` — **tanpa memasang MySQL**.
+> An open-source portfolio project by **Ayalna Inovasi Group** — feel free to browse, try, fork, and contribute.
+> This repository ships with a **SQLite demo database** (`backend/data/demo.sqlite`) filled with dummy data,
+> so the whole app can run with just `npm install` + `npm run dev` — **no MySQL required**.
 
 ---
 
-## Apa itu HelpurWork?
+## What is HelpurWork?
 
-HelpurWork adalah *AI Document Agent* yang menyusun dokumen kerja profesional **dari nol** — bukan dari template kaku:
+HelpurWork is an *AI Document Agent* that assembles professional work documents **from scratch** — not from rigid templates:
 
-| Format | Cakupan |
+| Format | Coverage |
 | :--- | :--- |
-| **DOCX (Word)** | Proposal, surat resmi berkop, kontrak/MoU, SOP, laporan, notulen — lengkap dengan kop surat, penomoran bab I./A./1., tabel anggaran + terbilang, serta blok tanda tangan dan ruang stempel |
-| **PPTX (PowerPoint)** | Pitch deck, company profile, laporan eksekutif, modul pelatihan — layout `cover` / `split` / `cards` / `kpi` / `timeline` / `closing` dengan **transisi dan animasi slideshow** |
-| **XLSX (Excel)** | Laporan keuangan, arus kas, RAB, tracker proyek, inventaris — multi-sheet, header berwarna, **rumus hidup** (`=SUM`, `=AVERAGE`, `=COUNT`, `=C5-D5`), format Rupiah, badge status |
+| **DOCX (Word)** | Proposals, official letters with letterhead, contracts/MoUs, SOPs, reports, minutes — complete with letterhead, I./A./1. chapter numbering, budget tables + amount in words, and a signature block with a stamp space |
+| **PPTX (PowerPoint)** | Pitch decks, company profiles, executive reports, training modules — `cover` / `split` / `cards` / `kpi` / `timeline` / `closing` layouts with **slideshow transitions and animations** |
+| **XLSX (Excel)** | Financial reports, cash flow, budgets, project trackers, inventories — multi-sheet, colored headers, **live formulas** (`=SUM`, `=AVERAGE`, `=COUNT`, `=C5-D5`), currency formatting, status badges |
 
-Alur kerjanya selalu sama dan sulit salah pakai:
+The flow is always the same and hard to misuse:
 
 ```
-Pilih Format     →   6 Pertanyaan Dinamis         →   Generate Final 100% Jadi
-Word/PPT/Excel       (pilihan cepat + isian bebas)    (Live Preview + Live Editor + Export)
+Choose a Format   →   6 Dynamic Questions            →   Generate Final 100% Complete
+Word/PPT/Excel        (quick choices + free input)       (Live Preview + Live Editor + Export)
 ```
 
 ---
 
-## Fitur Utama
+## Key Features
 
-### 1. Public Landing Page + auto popup login/register + auto-resume prompt
-- `/` terbuka tanpa akun: hero composer satu kalimat, chip inspirasi DOCX/PPTX/XLSX, penjelasan cara kerja 3 langkah.
-- Kirim prompt dari Landing → modal **Masuk / Daftar** muncul tanpa reload → setelah login, prompt langsung dibuatkan sesi dan dikirim ke agen (**auto-resume prompt**).
+### 1. Public Landing Page + auto login/register popup + auto-resume prompt
+- `/` opens without an account: a one-sentence hero composer, DOCX/PPTX/XLSX inspiration chips, and a 3-step explanation.
+- Sending a prompt from the Landing Page opens the **Sign In / Sign Up** modal without a reload → after signing in, a session is created and the prompt is sent straight to the agent (**auto-resume prompt**).
 
-### 2. Alur cerdas 3 tahap (Pure AI Document Agent)
-1. **Tahap 1 — pilih format wajib.** Tiga kartu pilihan (`POST /api/chat` → `phase: "choose_format"` + `format_choices`). AI tidak menebak format berkas.
-2. **Tahap 2 — 6 pertanyaan dinamis.** `POST /api/chat/plan` menggabungkan prompt + format terpilih + profil skill template, lalu menghasilkan **tepat 6 pertanyaan** yang menyebut topik nyata Anda (selalu divalidasi 6/6). Rencana disimpan di sesi (`document_json.plan`) sehingga wizard tetap muncul setelah reload.
-3. **Tahap 3 — dokumen final 100% lengkap.** `POST /api/chat/generate` mewajibkan 6/6 jawaban (kurang satu → `422`), lalu memetakannya ke generator deterministik + LLM live. Hasilnya **tanpa placeholder merah dan tanpa bagian kosong**.
+### 2. Smart 3-stage flow (Pure AI Document Agent)
+1. **Stage 1 — mandatory format choice.** Three choice cards (`POST /api/chat` → `phase: "choose_format"` + `format_choices`). The AI never guesses the file format.
+2. **Stage 2 — 6 dynamic questions.** `POST /api/chat/plan` combines the prompt + chosen format + template skill profile and produces **exactly 6 questions** that mention your real topic (always validated 6/6). The plan is stored in the session (`document_json.plan`) so the wizard survives a reload.
+3. **Stage 3 — 100% complete final document.** `POST /api/chat/generate` requires 6/6 answers (one missing → `422`), then maps them to a deterministic generator + live LLM. The result has **no red placeholders and no empty sections**.
 
 ### 3. Full Inline Rich Editor
-- **`DocxLiveEditor`** — sunting teks, tabel, kop surat, dan blok tanda tangan langsung di halaman (mirip Word).
-- **`PptxLiveEditor`** — ubah layout, transisi, dan animasi tiap slide, plus **Slideshow** interaktif untuk mencoba perpindahan slide seperti presentasi sungguhan.
-- **`XlsxLiveEditor`** — edit sel dan rumus; nilai formula dievaluasi langsung di browser.
-- Semua edit manual disinkronkan balik ke backend (checklist & progress ikut menyesuaikan).
+- **`DocxLiveEditor`** — edit text, tables, letterhead, and the signature block directly in the page (like Word).
+- **`PptxLiveEditor`** — change each slide's layout, transition, and animation, plus an interactive **Slideshow** to preview slide changes like a real presentation.
+- **`XlsxLiveEditor`** — edit cells and formulas; formula values are evaluated right in the browser.
+- Every manual edit syncs back to the backend (checklist & progress follow along).
 
 ### 4. Strict Guardrails (anti out-of-topic & anti prompt-injection)
-- **Lapis 1 — pre-filter** (`backend/src/lib/guardrails.js`) berjalan **sebelum** LLM dipanggil (hemat token): menolak permintaan coding/script, permintaan berbahaya, dan upaya jailbreak/prompt injection.
-- **Lapis 2 — `guardrail_status`** pada system prompt: LLM menilai sendiri saat mode live.
-- Setiap pelanggaran otomatis dicatat ke `guardrail_logs`, membuat **peringatan otomatis** di `user_warnings`, dan tampil sebagai banner di layar user. State dokumen tidak diubah; **ban hanya manual oleh admin**.
+- **Layer 1 — pre-filter** (`backend/src/lib/guardrails.js`) runs **before** the LLM is called (saves tokens): declines coding/script requests, unsafe requests, and jailbreak/prompt-injection attempts.
+- **Layer 2 — `guardrail_status`** inside the system prompt: the LLM judges for itself in live mode.
+- Every violation is automatically logged to `guardrail_logs`, creates an **automatic warning** in `user_warnings`, and shows as a banner on the user's screen. Document state is not modified; **bans are manual, by an admin only**.
 
 ### 5. Admin Dashboard (`/admin` & `/stats`)
-- **Manajemen User** — CRUD user, pencarian, filter role/status, **ban/unban** dengan alasan, kirim & riwayat peringatan.
-- **Usage AI Statistic** — 4 KPI, grafik harian 7/30 hari, top user, breakdown per model (token & latensi).
-- **Log Guardrail / Pelanggaran** — daftar pelanggaran (`out_of_topic` / `unsafe_command` / `prompt_injection`, lapis deteksi, isi prompt, penolakan AI) + tombol cepat **Ban User**.
-- **Server Stats** (`/stats`) — status layanan, CPU/RAM/Disk, uptime, metrik AI, dan 10 log terakhir (polling otomatis).
+- **User Management** — user CRUD, search, role/status filters, **ban/unban** with a reason, send warnings & view history.
+- **AI Usage Statistics** — 4 KPIs, 7/30-day daily chart, top users, per-model breakdown (tokens & latency).
+- **Guardrail / Violation Log** — list of violations (`out_of_topic` / `unsafe_command` / `prompt_injection`, detection layer, prompt content, AI refusal) + a quick **Ban User** button.
+- **Server Stats** (`/stats`) — service status, CPU/RAM/Disk, uptime, AI metrics, and the last 10 logs (auto polling).
 
 ### 6. Midcentury Touch Design System
-- Palet: `#E8C9CF` (dusty blush) · `#063737` (deep teal) · `#A25524` (burnt sienna) · `#808000` (olive).
-- **Light / Dark Mode** tersimpan di `localStorage`.
-- Tipografi: **`Shippori Antique B1`** untuk display/heading, **`Lexend`** untuk seluruh teks UI.
+- Palette: `#E8C9CF` (dusty blush) · `#063737` (deep teal) · `#A25524` (burnt sienna) · `#808000` (olive).
+- **Light / Dark Mode** persisted in `localStorage`.
+- Typography: **`Shippori Antique B1`** for display/headings, **`Lexend`** for all UI text.
 
 ---
 
-## Teknologi
+## Tech Stack
 
-| Bagian | Stack |
+| Part | Stack |
 | :--- | :--- |
 | **Frontend** | React 19 · Vite 7 · Tailwind CSS 4 · Framer Motion 15 · React Router 7 |
 | **Backend** | Node.js ≥ 20.19 · Express 5 (ESM) · `docx` 9 · `pptxgenjs` 4 · `exceljs` 4 · `bcryptjs` · `jsonwebtoken` |
-| **Database** | **SQLite demo** (`better-sqlite3`, berkas `backend/data/demo.sqlite`) · opsional **MySQL 8+/9** (`mysql2`) untuk environment live |
-| **AI** | Endpoint apa pun yang kompatibel OpenAI Chat Completions · **simulator dokumen lokal** otomatis aktif bila `AI_API_KEY` kosong |
+| **Desktop** | Electron 33 + `electron-builder` (macOS `.dmg`, Apple Silicon) |
+| **Database** | **SQLite demo** (`better-sqlite3`, file `backend/data/demo.sqlite`) · optional **MySQL 8+/9** (`mysql2`) for live environments |
+| **AI** | Any OpenAI Chat Completions-compatible endpoint · a **local document simulator** activates automatically when `AI_API_KEY` is empty |
 
 ---
 
-## Quick Start (langsung jalan, tanpa MySQL)
+## Quick Start (runs immediately, no MySQL)
 
-Butuh **Node.js ≥ 20.19**.
+Requires **Node.js ≥ 20.19**.
 
 ```bash
-# 1) Clone & pasang dependensi
+# 1) Clone & install dependencies
 git clone https://github.com/Ayalna-Inovasi-Group/HelpurWork.git
 cd HelpurWork
 npm install            # concurrently (root)
-npm run install:all    # dependensi backend + frontend
+npm run install:all    # backend + frontend dependencies
 
-# 2) Siapkan konfigurasi backend
+# 2) Prepare the backend configuration
 cp backend/.env.example backend/.env
-#    Default di file contoh sudah:  DB_DRIVER=sqlite  +  SQLITE_PATH=./data/demo.sqlite
-#    jadi tidak perlu mengubah apa pun untuk mencoba demo.
+#    The example file already defaults to:  DB_DRIVER=sqlite  +  SQLITE_PATH=./data/demo.sqlite
+#    so nothing needs to change to try the demo.
 
-# 3) Jalankan aplikasi (API + web sekaligus)
+# 3) Run the app (API + web together)
 npm run dev
 ```
 
-| Layanan | Alamat |
+| Service | Address |
 | :--- | :--- |
 | Web (Vite) | http://localhost:5173 |
 | API (Express) | http://localhost:8787/api |
-| Database | `backend/data/demo.sqlite` (SQLite, sudah terisi data dummy) |
+| Database | `backend/data/demo.sqlite` (SQLite, already seeded with dummy data) |
 
-Buka **http://localhost:5173** lalu masuk memakai salah satu akun demo di bawah ini.
+Open **http://localhost:5173** and sign in with one of the demo accounts below.
 
-### Reset database demo
+### Reset the demo database
 
 ```bash
 npm run db:seed:demo
 ```
 
-Perintah ini **membuat ulang** `backend/data/demo.sqlite` dari nol (menghapus berkas lama lalu mengisi ulang
-data dummy: user, sesi, dokumen DOCX/PPTX/XLSX, log AI, guardrail, dan warning).
-Skrip ini **tidak pernah menyentuh database MySQL** — ia hanya menulis berkas `.sqlite`.
+This command **rebuilds** `backend/data/demo.sqlite` from scratch (removes the old file, then refills it
+with dummy data: users, sessions, DOCX/PPTX/XLSX documents, AI logs, guardrails, and warnings).
+The script **never touches a MySQL database** — it only writes the `.sqlite` file.
 
-Verifikasi isi database demo kapan pun:
+Verify the demo database content at any time:
 
 ```bash
 cd backend && node src/scripts/checkDemoDatabase.js
 ```
 
-> ℹ️ `backend/data/demo.sqlite` ikut ter-commit, jadi berkas ini **berubah** bila Anda memakai aplikasi
-> (mendaftar akun, membuat dokumen, dsb.). Sebelum membuat Pull Request, kembalikan ke kondisi bersih dengan
-> `npm run db:seed:demo` agar diff hanya berisi perubahan kode Anda.
+> ℹ️ `backend/data/demo.sqlite` is committed, so the file **changes** when you use the app
+> (registering accounts, creating documents, etc.). Before opening a Pull Request, restore it with
+> `npm run db:seed:demo` so the diff only contains your code changes.
 
 ---
 
-## Akun Demo
+## Desktop App (macOS `.dmg`)
 
-| Peran | Email | Password | Status |
+HelpurWork can be packaged as a standalone macOS desktop app with **Electron + `electron-builder`**.
+The desktop build bundles the Express backend, the built React frontend, and the SQLite demo database,
+so you can double-click an app icon instead of running a terminal.
+
+### How it works (`electron/main.js`)
+
+1. On launch the app starts the bundled Express backend (`backend/src/server.js`) as a child process in
+   **SQLite demo mode**, using a **writable copy** of `demo.sqlite` inside
+   `~/Library/Application Support/HelpurWork/` (copied from the bundle on first launch) — the `.app`
+   bundle itself is read-only on macOS.
+2. It waits for `http://127.0.0.1:<port>/api/health` to respond, then opens a `1400×900`
+   (`min 1024×680`) window with native macOS chrome that loads the SPA served by that same Express
+   process, so `/api/*` routes and client-side routing work with zero CORS or path issues.
+3. On quit (`before-quit` / `window-all-closed`) the backend child process is shut down gracefully so no
+   orphan Node process is left running.
+
+### Run in development mode
+
+```bash
+npm install                 # root deps (electron, electron-builder, concurrently)
+npm run install:all         # backend + frontend deps
+npm run electron:dev        # builds the frontend, then opens the Electron window
+```
+
+### Build the `.dmg` installer
+
+```bash
+npm run build:mac           # builds the frontend + packages the macOS .dmg (arm64 / Apple Silicon)
+```
+
+The installer is written to `release/`, for example:
+`release/HelpurWork-1.1.0-arm64.dmg`.
+
+- `appId`: `com.ayalnainovasi.helpurwork` · `productName`: `HelpurWork`
+- `mac.identity: null` — the build is ad-hoc/unsigned, so it builds on any Mac without a paid Apple
+  Developer certificate. On first open macOS may ask you to confirm the app; use
+  **Right-click → Open** (or *System Settings → Privacy & Security → Open Anyway*).
+- `release/` is listed in `.gitignore`: large `.dmg` binaries are **not** committed to Git. Attach them to a
+  GitHub Release instead (see the release command below).
+
+```bash
+# Optional: publish the installer as a GitHub Release (requires the GitHub CLI)
+gh release create v1.1.0 release/HelpurWork-1.1.0-arm64.dmg --title "HelpurWork v1.1.0 (macOS)"
+```
+
+> The packaged app spawns the backend with your local Node.js runtime (`node`, Node ≥ 20.19) because the
+> bundled SQLite driver is a native module. In development the normal web workflow
+> (`npm run dev` / `npm run build`) is completely unaffected by the Electron wrapper.
+
+---
+
+## Demo Accounts
+
+| Role | Email | Password | Status |
 | :--- | :--- | :--- | :--- |
 | **Admin** | `admin@demo.helpurwork.local` | `DemoAdmin123!` | active |
-| User | `budi.santoso@demo.local` | `DemoUser123!` | active (punya 2 dokumen demo) |
-| User | `siti.rahma@demo.local` | `DemoUser123!` | active (punya 1 dokumen demo) |
-| User | `andi.pratama@demo.local` | `DemoUser123!` | banned — contoh alur ban & warning |
+| User | `budi.santoso@demo.local` | `DemoUser123!` | active (owns 2 demo documents) |
+| User | `siti.rahma@demo.local` | `DemoUser123!` | active (owns 1 demo document) |
+| User | `andi.pratama@demo.local` | `DemoUser123!` | banned — example of the ban & warning flow |
 
-> Kredensial di atas **hanya untuk database demo lokal**. Jangan pernah memakai password contoh ini di server produksi.
+> The credentials above are **for the local demo database only**. Never reuse these sample passwords on a production server.
 
-### Yang sudah tersedia di database demo
+### What is already inside the demo database
 
-- **1 dokumen DOCX selesai (100%)** — *Proposal Pengajuan Dana Kegiatan Pelatihan Digital 2026*: kop surat + garis ganda, 5 bab bernomor, tabel anggaran Rp 21.500.000 + terbilang, blok tanda tangan dan ruang stempel.
-- **1 dokumen PPTX selesai (100%)** — *Pitch Deck Profil Perusahaan Ayalna Inovasi Group*: 7 slide dengan layout `cover`, `kpi`, `split`, `cards`, `content`, `timeline`, `closing` beserta transisi & animasi.
-- **1 dokumen XLSX selesai (100%)** — *Laporan Keuangan & Arus Kas Operasional 2026*: 3 sheet (`Ringkasan`, `Arus Kas`, `Realisasi`), header berwarna, 21 sel rumus (`=SUM`, `=AVERAGE`, `=COUNT`, `=C5-D5`), format Rupiah, dan blok pengesahan.
-- **20 baris log pemakaian AI** tersebar di 7 hari terakhir → grafik **Usage AI Statistic** di `/admin` langsung terlihat hidup.
-- **5 log guardrail** (`out_of_topic` dan `prompt_injection`) + **5 peringatan user** → tab **Log Guardrail / Pelanggaran** terisi rapi.
+- **1 completed DOCX document (100%)** — *2026 Digital Training Funding Proposal*: letterhead + double rule, 5 numbered chapters, a Rp 21,500,000 budget table + amount in words, signature block and stamp space.
+- **1 completed PPTX document (100%)** — *Ayalna Inovasi Group Company Profile Pitch Deck*: 7 slides with `cover`, `kpi`, `split`, `cards`, `content`, `timeline`, `closing` layouts plus transitions & animations.
+- **1 completed XLSX document (100%)** — *2026 Financial Report & Operating Cash Flow*: 3 sheets (`Summary`, `Cash Flow`, `Realization`), colored headers, 21 formula cells (`=SUM`, `=AVERAGE`, `=COUNT`, `=C5-D5`), currency formatting, and an approval block.
+- **20 AI usage log rows** spread over the last 7 days → the **AI Usage Statistics** chart on `/admin` looks alive immediately.
+- **5 guardrail logs** (`out_of_topic` and `prompt_injection`) + **5 user warnings** → the **Guardrail / Violation Log** tab is neatly populated.
 
 
 ---
 
-## Database: SQLite demo vs MySQL live
+## Database: SQLite demo vs live MySQL
 
-Backend memilih driver lewat variabel `DB_DRIVER`:
+The backend picks the driver through the `DB_DRIVER` variable:
 
-| `DB_DRIVER` | Keterangan |
+| `DB_DRIVER` | Description |
 | :--- | :--- |
-| `sqlite` *(default di `.env.example`)* | Memakai berkas `SQLITE_PATH` (default `./data/demo.sqlite`). Tanpa server database, cocok untuk demo, review kode, dan kontribusi. Jika berkas masih kosong, backend otomatis mengisi data dummy saat pertama dijalankan. |
-| `mysql` | Untuk environment live/produksi. Jalankan `npm run db:setup` di folder `backend` (membuat database + user + migrasi + admin default). |
+| `sqlite` *(default in `.env.example`)* | Uses the `SQLITE_PATH` file (default `./data/demo.sqlite`). No database server needed — ideal for demos, code review, and contributions. If the file is still empty, the backend seeds dummy data automatically on first run. |
+| `mysql` | For live/production environments. Run `npm run db:setup` inside `backend` (creates the database + user + migrations + default admin). |
 
-Tabel yang dipakai (skema MySQL: `backend/migrations/001..003`, skema demo SQLite: `backend/migrations/sqlite_demo_schema.sql`):
+Tables in use (MySQL schema: `backend/migrations/001..003`, SQLite demo schema: `backend/migrations/sqlite_demo_schema.sql`):
 
-| Tabel | Isi |
+| Table | Contents |
 | :--- | :--- |
-| `users` | `id`, `name`, `email` (unik), `password_hash` (bcrypt), `role` (`user`/`admin`), `status` (`active`/`banned`), `ban_reason`, `banned_at`, `created_at` |
-| `chat_sessions` | Sesi dokumen: `skill_id` (`document-agent`), `title`, `checklist_json`, `document_json`, `progress_percent`, `created_at`, `updated_at` |
-| `chat_messages` | Riwayat percakapan: `role` (`user`/`assistant`), `content`, urutan stabil lewat kolom `seq` |
-| `user_warnings` | Peringatan admin **dan** peringatan otomatis guardrail (`is_read`) |
-| `ai_usage_logs` | Token & latensi per panggilan AI (dasar grafik Usage AI Statistic) |
-| `guardrail_logs` | Pelanggaran guardrail: jenis, lapis deteksi (`prefilter`/`llm`), prompt user, penolakan AI |
+| `users` | `id`, `name`, `email` (unique), `password_hash` (bcrypt), `role` (`user`/`admin`), `status` (`active`/`banned`), `ban_reason`, `banned_at`, `created_at` |
+| `chat_sessions` | Document sessions: `skill_id` (`document-agent`), `title`, `checklist_json`, `document_json`, `progress_percent`, `created_at`, `updated_at` |
+| `chat_messages` | Conversation history: `role` (`user`/`assistant`), `content`, stable ordering via the `seq` column |
+| `user_warnings` | Admin warnings **and** automatic guardrail warnings (`is_read`) |
+| `ai_usage_logs` | Tokens & latency per AI call (basis for the AI Usage Statistics chart) |
+| `guardrail_logs` | Guardrail violations: type, detection layer (`prefilter`/`llm`), user prompt, AI refusal |
 
-> **Catatan penting untuk kolaborator:** berkas `backend/data/store.json`, `backend/.env`, dan seluruh data live **tidak pernah** ikut ter-commit (lihat `.gitignore`). Yang sengaja di-commit hanyalah `backend/data/demo.sqlite` — database dummy yang aman dipakai bersama.
+> **Important note for collaborators:** `backend/data/store.json`, `backend/.env`, and all live data are **never** committed (see `.gitignore`). Only `backend/data/demo.sqlite` is intentionally committed — a dummy database that is safe to share.
 
-### Beralih ke MySQL
+### Switching to MySQL
 
 ```bash
 # backend/.env
@@ -185,127 +239,129 @@ DB_USER=your_mysql_user
 DB_PASSWORD=your_mysql_password
 DB_NAME=helpurwork
 
-cd backend && npm run db:setup   # buat database + user + migrasi + admin default
+cd backend && npm run db:setup   # creates database + user + migrations + default admin
 ```
 
 ---
 
-## Struktur proyek
+## Project structure
 
 ```
-backend/src           API Express: auth JWT, chat/agen dokumen, admin, stats, exporter DOCX/PPTX/XLSX
-backend/src/ai        documentAgentPrompt.js — system prompt global + strict guardrails
-backend/src/ai/template  berkas referensi tata naskah & palet (dibaca sebagai skill template, tidak pernah diubah)
-backend/src/lib       db.js (driver MySQL/SQLite), guardrails, formatFlow (6 pertanyaan), finalDocument, simulator, telemetri
-backend/src/lib/dbDrivers  adapter SQLite (better-sqlite3) untuk database demo
-backend/src/scripts   dbSetup.js (MySQL), seedDemoSqlite.js, checkDemoDatabase.js, skrip pemeriksaan lain
-backend/migrations    skema SQL MySQL (001..003) + sqlite_demo_schema.sql
-backend/data          demo.sqlite (di-commit) · store.json (lokal, di-ignore)
-frontend/src          React: Landing, Auth, Workspace + Live Editor, Admin, Stats, tema Light/Dark
-docs/                 catatan arsitektur, changelog, panduan menjalankan (vault Obsidian)
+backend/src           Express API: JWT auth, document chat/agent, admin, stats, DOCX/PPTX/XLSX exporters
+backend/src/ai        documentAgentPrompt.js — global system prompt + strict guardrails
+backend/src/ai/template  reference files for layout & palette (read as template skills, never modified)
+backend/src/lib       db.js (MySQL/SQLite driver), guardrails, formatFlow (6 questions), finalDocument, simulator, telemetry
+backend/src/lib/dbDrivers  SQLite adapter (better-sqlite3) for the demo database
+backend/src/scripts   dbSetup.js (MySQL), seedDemoSqlite.js, checkDemoDatabase.js, other check scripts
+backend/migrations    MySQL SQL schema (001..003) + sqlite_demo_schema.sql
+backend/data          demo.sqlite (committed) · store.json (local, ignored)
+frontend/src          React: Landing, Auth, Workspace + Live Editor, Admin, Stats, Light/Dark theme
+electron/             Electron main process (desktop wrapper: starts the backend + opens the app window)
+release/              electron-builder output (.dmg installers — git-ignored)
+docs/                 architecture notes, changelog, run guide (Obsidian vault)
 ```
 
 ---
 
-## Ringkasan API
+## API Summary
 
-| Method | Endpoint | Fungsi |
+| Method | Endpoint | Purpose |
 | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` · `/api/auth/login` | Daftar / masuk → `{ token, user }` (login akun banned → `403` + `ban_reason`) |
-| `GET` | `/api/auth/me` | Profil user yang sedang login |
-| `GET` | `/api/sessions` · `/api/sessions/:id` | Daftar & detail dokumen milik user (pesan, checklist, dokumen, progress) |
-| `POST` | `/api/sessions` | Buat sesi dokumen baru (`{ title? }`) |
-| `PATCH` | `/api/sessions/:id` · `/api/sessions/:id/document` | Ganti judul · simpan hasil edit manual dari Live Editor |
-| `DELETE` | `/api/sessions/:id` | Hapus sesi beserta pesannya |
-| `POST` | `/api/chat` | Guardrails → agen AI → simpan pesan/checklist/dokumen. Mengembalikan `phase: "choose_format"` + `format_choices` bila dokumen final belum ada |
-| `POST` | `/api/chat/plan` | `{ session_id, doc_type }` → `phase: "questions_ready"` + **tepat 6 pertanyaan dinamis** |
-| `POST` | `/api/chat/generate` | `{ session_id, doc_type, questions?, answers }` → dokumen final 100% lengkap (6/6 jawaban wajib) |
-| `POST` | `/api/export/docx` · `/pptx` · `/xlsx` | Unduh berkas dari `{ document }` atau `{ sessionId }` milik user |
-| `GET` | `/api/me/warnings` · `PATCH /api/me/warnings/:id/read` | Peringatan untuk user & tandai sudah dibaca |
-| `GET` | `/api/admin/users` (+ CRUD, `/ban`, `/unban`, `/warn`) | Manajemen user (khusus admin) |
-| `GET` | `/api/admin/ai-usage?days=7\|30` | Ringkasan + harian + top user + per model |
-| `GET` | `/api/admin/guardrail-logs` | Log pelanggaran guardrail + jumlah per jenis |
-| `GET` | `/api/stats` · `/api/health` | Metrik server (admin) · health check publik |
+| `POST` | `/api/auth/register` · `/api/auth/login` | Sign up / sign in → `{ token, user }` (banned login → `403` + `ban_reason`) |
+| `GET` | `/api/auth/me` | Profile of the signed-in user |
+| `GET` | `/api/sessions` · `/api/sessions/:id` | List & detail of the user's documents (messages, checklist, document, progress) |
+| `POST` | `/api/sessions` | Create a new document session (`{ title? }`) |
+| `PATCH` | `/api/sessions/:id` · `/api/sessions/:id/document` | Rename · save manual edits from the Live Editor |
+| `DELETE` | `/api/sessions/:id` | Delete a session together with its messages |
+| `POST` | `/api/chat` | Guardrails → AI agent → save messages/checklist/document. Returns `phase: "choose_format"` + `format_choices` when no final document exists yet |
+| `POST` | `/api/chat/plan` | `{ session_id, doc_type }` → `phase: "questions_ready"` + **exactly 6 dynamic questions** |
+| `POST` | `/api/chat/generate` | `{ session_id, doc_type, questions?, answers }` → 100% complete final document (6/6 answers required) |
+| `POST` | `/api/export/docx` · `/pptx` · `/xlsx` | Download the file from the user's `{ document }` or `{ sessionId }` |
+| `GET` | `/api/me/warnings` · `PATCH /api/me/warnings/:id/read` | Warnings for the user & mark as read |
+| `GET` | `/api/admin/users` (+ CRUD, `/ban`, `/unban`, `/warn`) | User management (admin only) |
+| `GET` | `/api/admin/ai-usage?days=7\|30` | Summary + daily + top users + per model |
+| `GET` | `/api/admin/guardrail-logs` | Guardrail violation logs + counts per type |
+| `GET` | `/api/stats` · `/api/health` | Server metrics (admin) · public health check |
 
 
 ---
 
-## Mode AI live (opsional)
+## Live AI mode (optional)
 
-Tanpa `AI_API_KEY`, aplikasi berjalan dalam **mode simulasi** (simulator dokumen lokal) — semua fitur UI, guardrail,
-export, dan database tetap bisa dicoba gratis.
+Without an `AI_API_KEY`, the app runs in **simulation mode** (local document simulator) — every UI feature,
+guardrail, export, and the database still work, completely free.
 
-Untuk memakai LLM sungguhan, isi di `backend/.env`:
+To use a real LLM, fill in `backend/.env`:
 
 ```bash
-AI_API_BASE_URL=https://api.openai.com/v1   # atau endpoint lain yang kompatibel OpenAI
+AI_API_BASE_URL=https://api.openai.com/v1   # or any OpenAI-compatible endpoint
 AI_API_KEY=your_api_key_here
 AI_MODEL=gpt-4o-mini
-# AI_MODEL_FALLBACKS=model-cadangan-1,model-cadangan-2
+# AI_MODEL_FALLBACKS=fallback-model-1,fallback-model-2
 ```
 
-Lalu restart `npm run dev`. Cek koneksi provider lewat tombol **Tes koneksi AI** di `/stats` atau:
+Then restart `npm run dev`. Check the provider connection with the **Test AI connection** button on `/stats` or:
 
 ```bash
 curl http://localhost:8787/api/ai/ping
 ```
 
-**Mode live tidak pernah diam-diam memakai data dummy.** Bila provider gagal (timeout, `429/5xx`, JSON terpotong,
-output tidak lolos validator), backend mengulang dengan instruksi perbaikan lalu membalas `502`/`504` berisi alasan
-aslinya — dokumen palsu tidak disimpan dan jawaban 6/6 Anda tetap utuh untuk diulang.
+**Live mode never silently falls back to dummy data.** If the provider fails (timeout, `429/5xx`, truncated JSON,
+output failing validation), the backend retries with a repair instruction and then replies `502`/`504` with the real
+reason — no fake document is stored and your 6/6 answers stay intact so you can retry.
 
 ---
 
-## Mode satu port (setelah build)
+## Single-port mode (after building)
 
 ```bash
-npm run build   # build frontend ke frontend/dist
-npm start       # backend menyajikan dist + API di http://localhost:8787
+npm run build   # build the frontend into frontend/dist
+npm start       # the backend serves dist + API at http://localhost:8787
 ```
 
 ---
 
-## Mengubah perilaku agen
+## Changing the agent behaviour
 
-Tidak ada berkas template per-dokumen. Seluruh aturan agen terpusat:
+There are no per-document template files. All agent rules live in one place:
 
-- `backend/src/ai/documentAgentPrompt.js` — `AGENT_PROMPT_CORE` + `buildSystemPrompt` (gaya dokumen, fase, aturan visual).
+- `backend/src/ai/documentAgentPrompt.js` — `AGENT_PROMPT_CORE` + `buildSystemPrompt` (document style, phases, visual rules).
 - `backend/src/lib/guardrails.js` — `INJECTION_RULES`, `UNSAFE_HARD_RULES`, `CODING_RULES`, `REFUSAL_MESSAGES`, `AUTO_WARNING_MESSAGES`.
-- `backend/src/lib/formatFlow.js` — 6 pertanyaan dinamis, validasi jawaban, pemetaan jawaban → generator.
-- `backend/src/lib/documentFormats.js` — normalisasi & sanitasi payload dokumen DOCX/PPTX/XLSX.
-- `backend/src/lib/finalDocument.js` — generator dokumen deterministik (naskah resmi Indonesia, slide, spreadsheet).
+- `backend/src/lib/formatFlow.js` — the 6 dynamic questions, answer validation, mapping answers → generator.
+- `backend/src/lib/documentFormats.js` — normalization & sanitization of DOCX/PPTX/XLSX document payloads.
+- `backend/src/lib/finalDocument.js` — deterministic document generator (formal documents, slides, spreadsheets).
 
 ---
 
 ## Contributing
 
-Kontribusi sangat diterima — issue, ide fitur, perbaikan bug, maupun dokumentasi.
+Contributions are very welcome — issues, feature ideas, bug fixes, and documentation alike.
 
-1. **Fork** repository ini lalu clone hasil fork Anda.
-2. Buat branch baru dengan nama yang jelas:
+1. **Fork** this repository and clone your fork.
+2. Create a new branch with a clear name:
    ```bash
-   git checkout -b feat/nama-fitur-anda
+   git checkout -b feat/your-feature-name
    ```
-3. Jalankan aplikasi dengan database demo (`npm run db:seed:demo` bila perlu reset) dan pastikan tidak ada error di console.
-4. Jaga agar berkas rahasia tetap rahasia: **jangan commit** `backend/.env`, `backend/data/store.json`, atau data pribadi apa pun.
-5. Commit dengan pesan yang deskriptif, lalu push dan buka **Pull Request**:
+3. Run the app with the demo database (`npm run db:seed:demo` if you need a reset) and make sure there are no console errors.
+4. Keep secrets secret: **never commit** `backend/.env`, `backend/data/store.json`, or any personal data.
+5. Commit with a descriptive message, then push and open a **Pull Request**:
    ```bash
-   git commit -m "feat: tambah dukungan format PDF"
-   git push origin feat/nama-fitur-anda
+   git commit -m "feat: add PDF format support"
+   git push origin feat/your-feature-name
    ```
-6. Jelaskan di PR: masalah yang diselesaikan, pendekatan yang dipakai, dan cara mengujinya.
+6. In the PR description, explain the problem solved, the approach used, and how to test it.
 
-Butuh bantuan menentukan mulai dari mana? Buka **Issue** dengan label pertanyaan — kami senang membantu.
+Need help deciding where to start? Open an **Issue** with the question label — we are happy to help.
 
 ---
 
-## Lisensi & hak cipta
+## License & copyright
 
-Dirilis sebagai demo portofolio publik untuk keperluan review, pembelajaran, dan kolaborasi.
-Kode boleh dipelajari dan di-fork untuk eksperimen; lihat catatan di bawah untuk penggunaan komersial.
+Released as a public portfolio demo for review, learning, and collaboration.
+The code may be studied and forked for experiments; see the note below regarding commercial use.
 
 **© 2026 Ayalna Inovasi Group. All rights reserved.**
 
-Nama, logo, dan identitas visual Ayalna Inovasi Group tidak boleh dipakai untuk mengesankan afiliasi atau
-endorsement tanpa izin tertulis.
+The names, logos, and visual identity of Ayalna Inovasi Group may not be used to imply affiliation or
+endorsement without written permission.
 

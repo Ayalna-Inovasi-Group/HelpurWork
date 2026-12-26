@@ -14,15 +14,15 @@ import { useAuth } from '../../context/AuthContext.jsx';
 const PAGE_SIZE = 10;
 
 const TYPE_LABEL = {
-  out_of_topic: 'Di Luar Topik',
-  unsafe_command: 'Perintah Berbahaya',
+  out_of_topic: 'Out of Topic',
+  unsafe_command: 'Unsafe Command',
   prompt_injection: 'Prompt Injection',
 };
 
 const TYPE_FILTERS = [
-  { value: '', label: 'Semua jenis pelanggaran' },
-  { value: 'out_of_topic', label: 'Di Luar Topik (out_of_topic)' },
-  { value: 'unsafe_command', label: 'Perintah Berbahaya (unsafe_command)' },
+  { value: '', label: 'All violation types' },
+  { value: 'out_of_topic', label: 'Out of Topic (out_of_topic)' },
+  { value: 'unsafe_command', label: 'Unsafe Command (unsafe_command)' },
   { value: 'prompt_injection', label: 'Prompt Injection (prompt_injection)' },
 ];
 
@@ -48,7 +48,7 @@ function TypeBadge({ type, label }) {
 function formatDateTime(iso) {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+    return new Date(iso).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' });
   } catch {
     return iso;
   }
@@ -65,7 +65,7 @@ function BanModal({ log, onClose, onSaved }) {
     if (saving) return;
     const text = reason.trim();
     if (text.length < 3) {
-      setFieldError('Alasan ban minimal 3 karakter agar user tahu penyebabnya.');
+      setFieldError('The ban reason must be at least 3 characters so the user understands why.');
       return;
     }
     setSaving(true);
@@ -73,7 +73,7 @@ function BanModal({ log, onClose, onSaved }) {
     setFieldError(null);
     try {
       await api.admin.users.ban(log.user_id, text);
-      onSaved(`${log.user_name || log.user_email} diblokir.`);
+      onSaved(`${log.user_name || log.user_email} was banned.`);
     } catch (err) {
       if (err.fields?.reason) setFieldError(err.fields.reason);
       setFormError(err.message);
@@ -90,21 +90,21 @@ function BanModal({ log, onClose, onSaved }) {
       subtitle={`${log.user_name || 'User'} · ${log.user_email || log.user_id}`}
       footer={(
         <>
-          <button type="button" onClick={onClose} className={BTN.ghost}>Batal</button>
+          <button type="button" onClick={onClose} className={BTN.ghost}>Cancel</button>
           <button type="submit" form="guardrail-ban-form" disabled={saving} className={BTN.danger}>
-            {saving ? 'Memblokir…' : 'Ban user'}
+            {saving ? 'Banning…' : 'Ban user'}
           </button>
         </>
       )}
     >
       <form id="guardrail-ban-form" onSubmit={submit} className="space-y-3.5" noValidate>
         <p className="rounded-xl border border-line bg-surface2 px-3 py-2 text-[0.76rem] leading-relaxed text-muted">
-          Pelanggaran: <strong className="text-fg">{TYPE_LABEL[log.violation_type] || log.violation_type}</strong>.
-          User yang diblokir tidak bisa login dan token lamanya langsung ditolak.
+          Violation: <strong className="text-fg">{TYPE_LABEL[log.violation_type] || log.violation_type}</strong>.
+          A banned user cannot sign in and their existing token is rejected immediately.
         </p>
         <div>
           <label htmlFor="guardrail-ban-reason" className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-muted">
-            Alasan ban
+            Ban reason
           </label>
           <textarea
             id="guardrail-ban-reason"
@@ -118,7 +118,7 @@ function BanModal({ log, onClose, onSaved }) {
             className={`mt-1.5 w-full resize-none rounded-xl border bg-bg px-3 py-2 text-[0.84rem] text-fg outline-none transition focus:border-accent ${
               fieldError ? 'border-danger' : 'border-line'
             }`}
-            placeholder="Contoh: Pelanggaran berulang di luar topik dokumen."
+            placeholder="Example: Repeated violations outside the document scope."
           />
           {fieldError && <p className="mt-1.5 text-[0.7rem] font-medium text-danger">{fieldError}</p>}
         </div>
@@ -151,9 +151,9 @@ function UserModal({ log, onClose }) {
       open
       onClose={onClose}
       size="lg"
-      title="Detail User"
+      title="User Details"
       subtitle={`${log.user_name || 'User'} · ${log.user_email || '—'}`}
-      footer={<button type="button" onClick={onClose} className={BTN.ghost}>Tutup</button>}
+      footer={<button type="button" onClick={onClose} className={BTN.ghost}>Close</button>}
     >
       <dl className="grid gap-2 text-[0.78rem] sm:grid-cols-2">
         <div className="rounded-xl border border-line bg-surface2 px-3 py-2">
@@ -161,25 +161,25 @@ function UserModal({ log, onClose }) {
           <dd className="mt-0.5 break-all text-fg">{log.user_id || '—'}</dd>
         </div>
         <div className="rounded-xl border border-line bg-surface2 px-3 py-2">
-          <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted">Pelanggaran</dt>
+          <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted">Violation</dt>
           <dd className="mt-1"><TypeBadge type={log.violation_type} label={log.violation_label} /></dd>
         </div>
       </dl>
 
       <div className="mt-4 rounded-xl border border-line bg-surface2 px-3 py-2.5">
-        <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted">Isi prompt user</p>
+        <p className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-muted">User prompt content</p>
         <p className="mt-1 whitespace-pre-wrap text-[0.78rem] leading-relaxed text-fg">{log.user_prompt || '—'}</p>
         <p className="mt-2 text-[0.62rem] text-muted">{formatDateTime(log.created_at)} · {timeAgo(log.created_at)}</p>
       </div>
 
       <div className="mt-4">
         <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-muted">
-          Riwayat peringatan {!loading && !error && <span className="text-fg">({warnings.length})</span>}
+          Warning history {!loading && !error && <span className="text-fg">({warnings.length})</span>}
         </p>
-        {loading && <p className="mt-2 text-[0.74rem] text-muted">Memuat riwayat…</p>}
+        {loading && <p className="mt-2 text-[0.74rem] text-muted">Loading history…</p>}
         {!loading && error && <p className="mt-2 text-[0.74rem] text-danger">{error}</p>}
         {!loading && !error && !warnings.length && (
-          <p className="mt-2 text-[0.74rem] text-muted">Belum ada peringatan untuk user ini.</p>
+          <p className="mt-2 text-[0.74rem] text-muted">No warnings have been sent to this user yet.</p>
         )}
         {!loading && !error && warnings.length > 0 && (
           <ul className="mt-2 max-h-56 space-y-2 overflow-y-auto pr-1">
@@ -187,7 +187,7 @@ function UserModal({ log, onClose }) {
               <li key={item.id} className="rounded-xl border border-line bg-surface2 px-3 py-2">
                 <p className="whitespace-pre-wrap text-[0.76rem] leading-relaxed text-fg">{item.message}</p>
                 <p className="mt-1 text-[0.62rem] text-muted">
-                  {item.admin_name || 'Sistem otomatis'} · {timeAgo(item.created_at)} · {item.is_read ? 'sudah dibaca' : 'belum dibaca'}
+                  {item.admin_name || 'Automatic system'} · {timeAgo(item.created_at)} · {item.is_read ? 'read' : 'unread'}
                 </p>
               </li>
             ))}
@@ -199,9 +199,9 @@ function UserModal({ log, onClose }) {
 }
 
 const COUNT_CHIPS = [
-  { value: '', label: 'Semua' },
-  { value: 'out_of_topic', label: 'Di Luar Topik' },
-  { value: 'unsafe_command', label: 'Perintah Berbahaya' },
+  { value: '', label: 'All' },
+  { value: 'out_of_topic', label: 'Out of Topic' },
+  { value: 'unsafe_command', label: 'Unsafe Command' },
   { value: 'prompt_injection', label: 'Prompt Injection' },
 ];
 
@@ -282,16 +282,16 @@ export default function GuardrailTab() {
       <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1 sm:max-w-xs">
-            <label className="sr-only" htmlFor="guardrail-search">Cari user atau isi prompt</label>
+            <label className="sr-only" htmlFor="guardrail-search">Search user or prompt content</label>
             <input
               id="guardrail-search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari nama, email, atau prompt…"
+              placeholder="Search name, email, or prompt…"
               className="w-full rounded-pill border border-line bg-bg px-4 py-2 text-[0.82rem] text-fg outline-none transition placeholder:text-muted/60 focus:border-accent"
             />
           </div>
-          <label className="sr-only" htmlFor="guardrail-type">Filter jenis pelanggaran</label>
+          <label className="sr-only" htmlFor="guardrail-type">Filter violation type</label>
           <select
             id="guardrail-type"
             value={violationType}
@@ -304,7 +304,7 @@ export default function GuardrailTab() {
           </select>
         </div>
         <p className="text-[0.7rem] leading-relaxed text-muted">
-          Pelanggaran otomatis dicatat dari guardrail AI Document Agent dan memicu peringatan user.
+          Violations are recorded automatically by the AI Document Agent guardrails and trigger a user warning.
         </p>
       </div>
 
@@ -337,7 +337,7 @@ export default function GuardrailTab() {
       {error && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-danger/40 bg-surface px-4 py-3 text-[0.78rem] text-danger">
           <span>{error}</span>
-          <button type="button" onClick={load} className={BTN.ghost}>Coba lagi</button>
+          <button type="button" onClick={load} className={BTN.ghost}>Try again</button>
         </div>
       )}
 
@@ -346,11 +346,11 @@ export default function GuardrailTab() {
           <table className="w-full min-w-[58rem] border-collapse text-left">
             <thead>
               <tr className="border-b border-line bg-surface2 text-[0.6rem] uppercase tracking-[0.16em] text-muted">
-                <th className="px-4 py-3 font-semibold">Waktu</th>
-                <th className="px-4 py-3 font-semibold">Nama / Email User</th>
-                <th className="px-4 py-3 font-semibold">Jenis Pelanggaran</th>
-                <th className="px-4 py-3 font-semibold">Isi Prompt User</th>
-                <th className="px-4 py-3 text-right font-semibold">Aksi</th>
+                <th className="px-4 py-3 font-semibold">Time</th>
+                <th className="px-4 py-3 font-semibold">User Name / Email</th>
+                <th className="px-4 py-3 font-semibold">Violation Type</th>
+                <th className="px-4 py-3 font-semibold">User Prompt Content</th>
+                <th className="px-4 py-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -365,7 +365,7 @@ export default function GuardrailTab() {
               {!loading && !logs.length && (
                 <tr>
                   <td colSpan={5} className="px-4 py-10 text-center text-[0.82rem] text-muted">
-                    Belum ada pelanggaran guardrail yang tercatat.
+                    No guardrail violations have been recorded yet.
                   </td>
                 </tr>
               )}
@@ -385,13 +385,13 @@ export default function GuardrailTab() {
                           <p className="text-[0.7rem] text-muted">{item.user_email || item.user_id}</p>
                         </>
                       ) : (
-                        <p className="text-[0.76rem] text-muted">User sudah dihapus</p>
+                        <p className="text-[0.76rem] text-muted">User has been deleted</p>
                       )}
                     </td>
                     <td className="px-4 py-3">
                       <TypeBadge type={item.violation_type} label={item.violation_label} />
                       <p className="mt-1 text-[0.62rem] uppercase tracking-[0.08em] text-muted">
-                        lapis {item.layer === 'llm' ? 'LLM' : 'pre-filter'}
+                        layer {item.layer === 'llm' ? 'LLM' : 'pre-filter'}
                       </p>
                     </td>
                     <td className="max-w-[22rem] px-4 py-3">
@@ -407,13 +407,13 @@ export default function GuardrailTab() {
                           disabled={!item.user_id}
                           onClick={() => setModal({ type: 'user', log: item })}
                         >
-                          Lihat User
+                          View User
                         </button>
                         <button
                           type="button"
                           className={`${BTN.ghost} hover:border-danger hover:text-danger`}
                           disabled={!item.user_id || isSelf}
-                          title={isSelf ? 'Tidak bisa mem-ban diri sendiri' : 'Blokir akun user ini'}
+                          title={isSelf ? 'You cannot ban yourself' : 'Block this user account'}
                           onClick={() => setModal({ type: 'ban', log: item })}
                         >
                           Ban User
@@ -428,7 +428,7 @@ export default function GuardrailTab() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[0.72rem] text-muted">
-          <span>{loading ? 'Memuat…' : `Menampilkan ${from}–${to} dari ${data.total} pelanggaran`}</span>
+          <span>{loading ? 'Loading…' : `Showing ${from}–${to} of ${data.total} violations`}</span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -436,16 +436,16 @@ export default function GuardrailTab() {
               disabled={data.page <= 1 || loading}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
             >
-              ← Sebelumnya
+              ← Previous
             </button>
-            <span className="px-1 tabular-nums">Hal {data.page} / {data.totalPages}</span>
+            <span className="px-1 tabular-nums">Page {data.page} / {data.totalPages}</span>
             <button
               type="button"
               className={BTN.ghost}
               disabled={data.page >= data.totalPages || loading}
               onClick={() => setPage((value) => Math.min(data.totalPages, value + 1))}
             >
-              Berikutnya →
+              Next →
             </button>
           </div>
         </div>

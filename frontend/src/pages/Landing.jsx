@@ -13,37 +13,37 @@ const INSPIRATIONS = [
     format: 'DOCX',
     label: 'Word · .docx',
     dot: '#063737',
-    prompt: 'Buat proposal penawaran jasa pembuatan website',
+    prompt: 'Create a website development service proposal',
   },
   {
     format: 'PPTX',
     label: 'PowerPoint · .pptx',
     dot: '#A25524',
-    prompt: 'Buat presentasi pitch deck startup teknologi 8 slide',
+    prompt: 'Create an 8-slide tech startup pitch deck',
   },
   {
     format: 'XLSX',
     label: 'Excel · .xlsx',
     dot: '#808000',
-    prompt: 'Buat RAB pembangunan rumah dengan rumus otomatis',
+    prompt: 'Create a house construction budget with live formulas',
   },
 ];
 
 const STEPS = [
   {
     no: '01',
-    title: 'Ceritakan Kebutuhanmu',
-    body: 'AI memahami maksudmu dalam satu kalimat dan menanyakan format yang paling cocok: Word, PowerPoint, atau Excel.',
+    title: 'Describe What You Need',
+    body: 'The AI understands your intent from a single sentence and asks which format fits best: Word, PowerPoint, or Excel.',
   },
   {
     no: '02',
-    title: 'Draft Otomatis & Tanya Bagian Kurang',
-    body: 'Dokumen dirancang dari nol — bukan template kaku. Data yang belum kamu berikan ditandai merah agar tidak ada angka atau nama yang dikarang.',
+    title: 'Automatic Draft & Follow-Up Questions',
+    body: 'The document is designed from scratch — not a rigid template. Any data you have not provided yet is flagged in red so nothing is fabricated.',
   },
   {
     no: '03',
-    title: 'Edit Langsung & Export',
-    body: 'Edit teks, font, warna, slide, hingga rumus langsung di browser, lalu unduh sebagai .docx, .pptx, atau .xlsx.',
+    title: 'Edit Inline & Export',
+    body: 'Edit text, fonts, colors, slides, and even formulas right in the browser, then download as .docx, .pptx, or .xlsx.',
   },
 ];
 
@@ -99,22 +99,22 @@ const FEATURES = [
   {
     icon: <SparkIcon />,
     title: 'Pure AI Generation',
-    body: 'Tanpa template kaku. AI merancang struktur, isi, dan gaya dokumen sesuai kebutuhanmu.',
+    body: 'No rigid templates. The AI designs the structure, content, and style of each document around your needs.',
   },
   {
     icon: <PenIcon />,
     title: 'Full Inline Rich Editor',
-    body: 'Rasakan mengedit seperti Word, PowerPoint, dan Excel — teks, slide, gaya, sampai rumus hidup.',
+    body: 'Edit text, slides, styles, and even live formulas like you would in Word, PowerPoint, or Excel.',
   },
   {
     icon: <ClockIcon />,
-    title: 'Auto-Save & Riwayat Dokumen',
-    body: 'Setiap perubahan tersimpan otomatis dan rapi di /workspace, siap dilanjutkan kapan saja.',
+    title: 'Auto-Save & Document History',
+    body: 'Every change is saved automatically and organized in /workspace, ready to continue anytime.',
   },
   {
     icon: <ShieldIcon />,
-    title: 'Fokus Dokumen & Guardrails',
-    body: 'Hanya melayani DOCX, PPTX, dan XLSX. Permintaan di luar topik ditolak sopan dan tercatat.',
+    title: 'Document-Focused Guardrails',
+    body: 'Only serves DOCX, PPTX, and XLSX. Off-topic requests are politely declined and logged.',
   },
 ];
 
@@ -165,12 +165,12 @@ function DocxMock() {
           Proposal
         </span>
         <span className="text-[0.55rem] font-semibold uppercase tracking-[0.12em] text-[#4A5D5D]">
-          Halaman 1 / 4
+          Page 1 / 4
         </span>
       </div>
 
       <p className="mt-3 font-display text-[0.98rem] leading-snug">
-        Proposal Penawaran Jasa Pembuatan Website
+        Website Development Service Proposal
       </p>
       <div className="mt-2 space-y-1.5" aria-hidden="true">
         <span className="block h-1.5 w-full rounded-full bg-[#063737]/10" />
@@ -180,11 +180,11 @@ function DocxMock() {
 
       <div className="mt-3 rounded-r-lg border-l-4 border-[#A25524] bg-[#F7F5F2] px-3 py-2">
         <p className="text-[0.56rem] font-bold uppercase tracking-[0.12em] text-[#A25524]">
-          Ringkasan eksekutif
+          Executive summary
         </p>
         <p className="mt-1 text-[0.62rem] leading-relaxed text-[#4A5D5D]">
-          Lingkup: desain, pengembangan, dan pelatihan. Klien:{' '}
-          <span className="font-semibold text-[#063737]">PT Sinar Abadi</span> · Kendari, 26 Desember 2026
+          Scope: design, development, and training. Client:{' '}
+          <span className="font-semibold text-[#063737]">PT Sinar Abadi</span> · Kendari, 26 December 2026
         </p>
       </div>
 
@@ -192,25 +192,25 @@ function DocxMock() {
         <thead>
           <tr>
             <th className="border border-[#E8C9CF] bg-[#063737] px-1.5 py-1 text-left font-semibold text-white">
-              Tahap
+              Phase
             </th>
             <th className="border border-[#E8C9CF] bg-[#063737] px-1.5 py-1 text-right font-semibold text-white">
-              Biaya
+              Cost
             </th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td className="border border-[#E8C9CF] px-1.5 py-1">Discovery &amp; desain</td>
-            <td className="border border-[#E8C9CF] px-1.5 py-1 text-right">Rp 6.500.000</td>
+            <td className="border border-[#E8C9CF] px-1.5 py-1">Discovery &amp; design</td>
+            <td className="border border-[#E8C9CF] px-1.5 py-1 text-right">Rp 6,500,000</td>
           </tr>
           <tr className="bg-[#FBF9F6]">
             <td className="border border-[#E8C9CF] px-1.5 py-1">Build &amp; QA</td>
-            <td className="border border-[#E8C9CF] px-1.5 py-1 text-right">Rp 9.750.000</td>
+            <td className="border border-[#E8C9CF] px-1.5 py-1 text-right">Rp 9,750,000</td>
           </tr>
           <tr>
-            <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 font-bold">Total anggaran</td>
-            <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 text-right font-bold">Rp 16.250.000</td>
+            <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 font-bold">Total budget</td>
+            <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 text-right font-bold">Rp 16,250,000</td>
           </tr>
         </tbody>
       </table>
@@ -230,10 +230,10 @@ function PptxMock() {
           Pitch Deck · 2026
         </p>
         <p className="mt-1.5 max-w-[85%] font-display text-[0.95rem] leading-snug">
-          Startup Teknologi: Masalah, Solusi, Pasar
+          Tech Startup: Problem, Solution, Market
         </p>
         <div className="mt-3 space-y-1.5">
-          {['Masalah & peluang pasar', 'Solusi produk & demo', 'Model bisnis & proyeksi'].map((line) => (
+          {['Problem & market opportunity', 'Product solution & demo', 'Business model & projections'].map((line) => (
             <p key={line} className="flex items-center gap-1.5 text-[0.58rem] text-[#F7F5F2]/80">
               <span className="h-1 w-1 shrink-0 rounded-full bg-[#E8C9CF]" />
               {line}
@@ -245,9 +245,9 @@ function PptxMock() {
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-pill border border-line bg-surface2 px-3 py-1.5">
         <span className="inline-flex items-center gap-2 text-[0.6rem] font-semibold text-muted">
           <span className="live-dot text-ok" aria-hidden="true" />
-          Transisi &amp; Animasi Slideshow Aktif
+          Slide Transitions &amp; Animations Active
         </span>
-        <span className="text-[0.56rem] font-semibold text-muted">8 slide</span>
+        <span className="text-[0.56rem] font-semibold text-muted">8 slides</span>
       </div>
     </div>
   );
@@ -255,9 +255,9 @@ function PptxMock() {
 
 function XlsxMock() {
   const rows = [
-    ['Pondasi & cor', '12 m³', '1,2 jt', '14,4 jt'],
-    ['Rangka atap', '18 m²', '850 rb', '15,3 jt'],
-    ['Finishing', '1 ls', '22,5 jt', '22,5 jt'],
+    ['Foundation & concrete', '12 m³', '1.2M', '14.4M'],
+    ['Roof frame', '18 m²', '850K', '15.3M'],
+    ['Finishing', '1 lot', '22.5M', '22.5M'],
   ];
 
   return (
@@ -265,17 +265,17 @@ function XlsxMock() {
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[0.56rem] font-bold uppercase tracking-[0.1em] text-[#4A5D5D]">
           <span className="h-2 w-2 rounded-sm bg-[#808000]" />
-          RAB_Proyek.xlsx
+          Project_Budget.xlsx
         </span>
         <span className="rounded-pill bg-[#EDF0D6] px-2 py-0.5 text-[0.5rem] font-bold uppercase tracking-[0.08em] text-[#5C5C00]">
-          Rumus aktif
+          Live formulas
         </span>
       </div>
 
       <table className="mt-2.5 w-full border-collapse text-[0.56rem]">
         <thead>
           <tr>
-            {['Uraian', 'Vol', 'Harga', 'Total'].map((head, index) => (
+            {['Description', 'Vol', 'Price', 'Total'].map((head, index) => (
               <th
                 key={head}
                 className={`border border-[#E8C9CF] bg-[#063737] px-1.5 py-1 font-semibold text-white ${
@@ -308,17 +308,17 @@ function XlsxMock() {
               <span className="font-mono text-[0.52rem] text-[#A25524]">=SUM(D2:D4)</span>
             </td>
             <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 text-right font-bold">
-              52,2 jt
+              52.2M
             </td>
           </tr>
         </tbody>
       </table>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[0.5rem] font-bold">
-        <span className="rounded bg-[#EDF0D6] px-1.5 py-0.5 text-[#5C5C00]">SELESAI</span>
-        <span className="rounded bg-[#F8E7DA] px-1.5 py-0.5 text-[#8A4318]">PROSES</span>
-        <span className="rounded bg-[#FCE4E4] px-1.5 py-0.5 text-[#991B1B]">TERTUNDA</span>
-        <span className="ml-auto font-mono text-[0.52rem] text-[#4A5D5D]">Rp 52.200.000</span>
+        <span className="rounded bg-[#EDF0D6] px-1.5 py-0.5 text-[#5C5C00]">DONE</span>
+        <span className="rounded bg-[#F8E7DA] px-1.5 py-0.5 text-[#8A4318]">IN PROGRESS</span>
+        <span className="rounded bg-[#FCE4E4] px-1.5 py-0.5 text-[#991B1B]">PENDING</span>
+        <span className="ml-auto font-mono text-[0.52rem] text-[#4A5D5D]">Rp 52,200,000</span>
       </div>
     </div>
   );
@@ -329,24 +329,24 @@ const SHOWCASE = [
     key: 'docx',
     label: 'Word · .docx',
     dot: '#063737',
-    status: 'Siap export',
-    caption: 'Dokumen profesional dengan heading, callout box, tabel rapi, dan penanda merah untuk data yang belum ada.',
+    status: 'Ready to export',
+    caption: 'Professional documents with headings, callout boxes, tidy tables, and red markers for data that is still missing.',
     mock: <DocxMock />,
   },
   {
     key: 'pptx',
     label: 'PowerPoint · .pptx',
     dot: '#A25524',
-    status: '16:9 · 8 slide',
-    caption: 'Slide elegan lengkap dengan transisi & animasi slideshow yang ikut ter-export ke .pptx.',
+    status: '16:9 · 8 slides',
+    caption: 'Elegant slides complete with transitions and slideshow animations that are exported into the .pptx file.',
     mock: <PptxMock />,
   },
   {
     key: 'xlsx',
     label: 'Excel · .xlsx',
     dot: '#808000',
-    status: 'Rumus hidup',
-    caption: 'Tabel RAB atau laporan keuangan dengan rumus =SUM, zebra striping, dan badge status pekerjaan.',
+    status: 'Live formulas',
+    caption: 'Budgets or financial reports with =SUM formulas, zebra striping, and task status badges.',
     mock: <XlsxMock />,
   },
 ];
@@ -437,9 +437,9 @@ export default function Landing({ onOpenAuth }) {
           </span>
 
           <h1 className="mt-5 font-display text-[2.15rem] leading-[1.08] sm:text-[2.9rem] lg:text-[3.2rem]">
-            Buat Dokumen, Presentasi, dan Spreadsheet{' '}
+            Create Documents, Presentations, and Spreadsheets{' '}
             <span className="relative inline-block text-accent dark:text-blush">
-              Cukup dari Satu Kalimat.
+              From a Single Sentence.
               <svg
                 className="absolute -bottom-1.5 left-0 h-2.5 w-full text-blush dark:text-blush/50"
                 viewBox="0 0 200 10"
@@ -453,14 +453,14 @@ export default function Landing({ onOpenAuth }) {
           </h1>
 
           <p className="mt-6 max-w-2xl text-[0.95rem] leading-relaxed text-muted sm:text-[1.02rem]">
-            Ceritakan kebutuhanmu dalam satu kalimat. AI memeriksa guardrails lebih dulu, lalu kamu tinggal{' '}
-            <strong className="font-semibold text-fg">memilih format</strong> (Word, PowerPoint, atau Excel) —
-            setelah itu AI merencanakan struktur dan menanyakan{' '}
-            <strong className="font-semibold text-fg">6 pertanyaan dinamis</strong>. Begitu semuanya terjawab,
-            dokumen langsung tersusun <strong className="font-semibold text-fg">100% lengkap</strong> (tanpa
-            kolom merah maupun bagian kosong), bisa diedit seperti Microsoft Office, dan diekspor ke{' '}
+            Describe what you need in one sentence. The AI checks guardrails first, then you simply{' '}
+            <strong className="font-semibold text-fg">choose a format</strong> (Word, PowerPoint, or Excel) —
+            after that the AI plans the structure and asks{' '}
+            <strong className="font-semibold text-fg">6 dynamic questions</strong>. Once everything is answered,
+            the document is assembled <strong className="font-semibold text-fg">100% complete</strong> (no red
+            fields and no empty sections), editable like Microsoft Office, and exportable to{' '}
             <strong className="font-semibold text-fg">.docx</strong>,{' '}
-            <strong className="font-semibold text-fg">.pptx</strong>, atau{' '}
+            <strong className="font-semibold text-fg">.pptx</strong>, or{' '}
             <strong className="font-semibold text-fg">.xlsx</strong>.
           </p>
 
@@ -471,7 +471,7 @@ export default function Landing({ onOpenAuth }) {
           >
             <div ref={composerRef}>
               <label htmlFor="landing-prompt" className="sr-only">
-                Permintaan dokumen
+                Document request
               </label>
               <textarea
                 ref={textareaRef}
@@ -481,20 +481,20 @@ export default function Landing({ onOpenAuth }) {
                 onKeyDown={handleKeyDown}
                 rows={3}
                 maxLength={4000}
-                placeholder="Mau buat dokumen apa hari ini? Misal: Buat proposal pengajuan dana kegiatan, deck presentasi bisnis, atau RAB proyek..."
+                placeholder="What document should we create today? For example: Create an event funding proposal, a business presentation deck, or a project budget..."
                 className="max-h-[280px] w-full resize-none bg-transparent px-2.5 py-2.5 text-[0.98rem] leading-relaxed outline-none placeholder:text-muted/70"
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-line/70 px-2 pb-1 pt-2.5 sm:px-2.5">
               <span className="text-[0.7rem] leading-snug text-muted">
-                Mendukung Word (.docx), PowerPoint (.pptx), Excel (.xlsx)
+                Supports Word (.docx), PowerPoint (.pptx), Excel (.xlsx)
               </span>
               <button
                 type="submit"
                 disabled={!prompt.trim()}
                 className="inline-flex items-center gap-2 rounded-pill bg-primary px-4 py-2 text-[0.82rem] font-semibold text-primaryfg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Buat Dokumen
+                Create Document
                 <ArrowIcon className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -503,7 +503,7 @@ export default function Landing({ onOpenAuth }) {
           {/* ---------------------- Chip inspirasi ---------------------- */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-muted">
-              Inspirasi
+              Inspiration
             </span>
             {INSPIRATIONS.map((item) => (
               <button
@@ -531,11 +531,11 @@ export default function Landing({ onOpenAuth }) {
             <kbd className="rounded border border-line bg-surface2 px-1.5 py-0.5 text-[0.64rem] font-semibold text-fg">
               Enter
             </kbd>{' '}
-            kirim ·{' '}
+            to send ·{' '}
             <kbd className="rounded border border-line bg-surface2 px-1.5 py-0.5 text-[0.64rem] font-semibold text-fg">
               Shift + Enter
             </kbd>{' '}
-            baris baru
+            for a new line
           </p>
         </div>
       </section>
@@ -544,9 +544,9 @@ export default function Landing({ onOpenAuth }) {
       <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
           <SectionHead
-            eyebrow="Hasil nyata"
-            title="Satu prompt, tiga format dokumen siap kirim."
-            body="Pratinjau di bawah menggambarkan hasil yang kamu dapat di workspace — bisa langsung diedit seperti aplikasi Office lalu di-export tanpa aplikasi tambahan."
+            eyebrow="Real results"
+            title="One prompt, three document formats ready to send."
+            body="The previews below show what you get inside the workspace — edit them like an Office app and export without any extra software."
           />
         </Reveal>
 
@@ -576,9 +576,9 @@ export default function Landing({ onOpenAuth }) {
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <Reveal>
             <SectionHead
-              eyebrow="Cara kerja"
-              title="Tiga langkah dari ide ke dokumen final."
-              body="Kamu tetap memegang kendali — AI hanya mempercepat bagian yang melelahkan."
+              eyebrow="How it works"
+              title="Three steps from idea to final document."
+              body="You stay in control — the AI only speeds up the tedious parts."
             />
           </Reveal>
 
@@ -593,7 +593,7 @@ export default function Landing({ onOpenAuth }) {
                     {step.no}
                   </span>
                   <p className="relative text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent dark:text-blush">
-                    Langkah {step.no}
+                    Step {step.no}
                   </p>
                   <h3 className="relative mt-3 text-[1.1rem] leading-snug">{step.title}</h3>
                   <p className="relative mt-2 text-[0.84rem] leading-relaxed text-muted">{step.body}</p>
@@ -608,9 +608,9 @@ export default function Landing({ onOpenAuth }) {
       <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
           <SectionHead
-            eyebrow="Kenapa HelpurWork"
-            title="Dibuat untuk dokumen yang benar-benar jadi."
-            body="Bukan sekadar generator teks — hasilnya bisa kamu edit detail sampai siap dikirim ke klien, dosen, atau atasan."
+            eyebrow="Why HelpurWork"
+            title="Built for documents that actually get finished."
+            body="More than a text generator — you can edit every detail until it is ready to send to a client, lecturer, or manager."
           />
         </Reveal>
 
@@ -639,14 +639,14 @@ export default function Landing({ onOpenAuth }) {
             <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="max-w-xl">
                 <p className="text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-[#E8C9CF]">
-                  Siap mulai?
+                  Ready to start?
                 </p>
                 <h2 className="mt-2.5 text-[1.65rem] leading-tight sm:text-[2rem]">
-                  Satu kalimat, satu dokumen siap kirim.
+                  One sentence, one document ready to send.
                 </h2>
                 <p className="mt-3 text-[0.86rem] leading-relaxed text-[#E8C9CF]">
-                  Tulis prompt pertamamu di atas — bila belum punya akun, cukup masuk atau daftar dan
-                  promptmu langsung diproses otomatis.
+                  Write your first prompt above — if you do not have an account yet, simply sign in or register and
+                  your prompt will be processed automatically.
                 </p>
               </div>
 
@@ -656,7 +656,7 @@ export default function Landing({ onOpenAuth }) {
                     to="/workspace"
                     className="inline-flex items-center gap-2 rounded-pill bg-[#E8C9CF] px-5 py-2.5 text-[0.84rem] font-semibold text-[#063737] transition hover:bg-white"
                   >
-                    Buka Workspace
+                    Open Workspace
                     <ArrowIcon className="h-3.5 w-3.5" />
                   </Link>
                 ) : (
@@ -666,7 +666,7 @@ export default function Landing({ onOpenAuth }) {
                       onClick={focusComposer}
                       className="inline-flex items-center gap-2 rounded-pill bg-[#E8C9CF] px-5 py-2.5 text-[0.84rem] font-semibold text-[#063737] transition hover:bg-white"
                     >
-                      Tulis Prompt Sekarang
+                      Write a Prompt Now
                       <ArrowIcon className="h-3.5 w-3.5" />
                     </button>
                     <button
@@ -674,7 +674,7 @@ export default function Landing({ onOpenAuth }) {
                       onClick={() => (onOpenAuth ? onOpenAuth('register') : navigate('/register'))}
                       className="rounded-pill border border-[#E8C9CF]/50 px-5 py-2.5 text-[0.84rem] font-medium text-[#F7F5F2] transition hover:border-[#E8C9CF] hover:bg-[#E8C9CF] hover:text-[#063737]"
                     >
-                      Daftar Gratis
+                      Sign Up Free
                     </button>
                   </>
                 )}

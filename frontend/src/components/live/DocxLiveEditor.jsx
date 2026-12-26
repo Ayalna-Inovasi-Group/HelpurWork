@@ -163,8 +163,8 @@ export default function DocxLiveEditor({ html = '', onChange }) {
           <ToolButton title="Redo (Ctrl+Shift+Z)" onClick={() => run(() => execCommand('redo'), false)}>↷</ToolButton>
           <Divider />
           <ToolSelect
-            label="Gaya paragraf"
-            title="Heading / Paragraf"
+            label="Paragraph style"
+            title="Heading / Paragraph"
             value={block}
             onChange={(value) => {
               setBlock(value);
@@ -174,7 +174,7 @@ export default function DocxLiveEditor({ html = '', onChange }) {
           />
           <ToolFontSelect
             label="Font"
-            title="Font family (font standar Microsoft Word / Office)"
+            title="Font family (standard Microsoft Word / Office fonts)"
             value={font}
             onChange={(value) => {
               setFont(value);
@@ -182,7 +182,7 @@ export default function DocxLiveEditor({ html = '', onChange }) {
             }}
           />
           <ToolSelect
-            label="Ukuran font"
+            label="Font size"
             title="Font size"
             value={String(size)}
             onChange={(value) => {
@@ -207,7 +207,7 @@ export default function DocxLiveEditor({ html = '', onChange }) {
           </ToolButton>
           <Divider />
           <ToolColor
-            label="Warna teks"
+            label="Text color"
             value={color}
             onChange={(value) => {
               setColor(value);
@@ -215,7 +215,7 @@ export default function DocxLiveEditor({ html = '', onChange }) {
             }}
           />
           <ToolColor
-            label="Warna highlight"
+            label="Highlight color"
             icon="▨"
             value={highlight}
             onChange={(value) => {
@@ -224,21 +224,21 @@ export default function DocxLiveEditor({ html = '', onChange }) {
             }}
           />
           <Divider />
-          <ToolButton title="Rata kiri" onClick={() => run(() => execCommand('justifyLeft'))}>⯇</ToolButton>
-          <ToolButton title="Rata tengah" onClick={() => run(() => execCommand('justifyCenter'))}>≡</ToolButton>
-          <ToolButton title="Rata kanan" onClick={() => run(() => execCommand('justifyRight'))}>⯈</ToolButton>
-          <ToolButton title="Rata kanan-kiri (justify)" onClick={() => run(() => execCommand('justifyFull'))}>☰</ToolButton>
+          <ToolButton title="Align left" onClick={() => run(() => execCommand('justifyLeft'))}>⯇</ToolButton>
+          <ToolButton title="Align center" onClick={() => run(() => execCommand('justifyCenter'))}>≡</ToolButton>
+          <ToolButton title="Align right" onClick={() => run(() => execCommand('justifyRight'))}>⯈</ToolButton>
+          <ToolButton title="Justify" onClick={() => run(() => execCommand('justifyFull'))}>☰</ToolButton>
           <Divider />
           <ToolButton title="Bullet list" onClick={() => run(() => execCommand('insertUnorderedList'))}>•≡</ToolButton>
           <ToolButton title="Numbered list" onClick={() => run(() => execCommand('insertOrderedList'))}>1≡</ToolButton>
           <Divider />
           {placeholderCount > 0 && (
             <ToolButton
-              title="Lompat ke placeholder merah berikutnya"
+              title="Jump to the next red placeholder"
               onClick={findNextPlaceholder}
               keepSelection={false}
             >
-              <span className="text-phfg">Cari Placeholder Merah</span>
+              <span className="text-phfg">Find Red Placeholder</span>
               <span className="ml-1 rounded-full px-1.5 text-[0.62rem] font-bold" style={{ background: 'var(--ph-bg)', color: 'var(--ph-fg)' }}>
                 {placeholderCount}
               </span>
@@ -258,14 +258,14 @@ export default function DocxLiveEditor({ html = '', onChange }) {
               spellCheck
               role="textbox"
               aria-multiline="true"
-              aria-label="Isi dokumen Word"
+              aria-label="Word document content"
               onInput={handleInput}
               onBlur={() => sync({ repaint: true })}
               onPaste={handlePaste}
             />
           </div>
           <p className="mt-3 text-center text-[0.68rem] text-muted">
-            A4 · Klik teks untuk mengedit langsung. Badge merah wajib diganti manual sebelum dikirim.
+            A4 · Click the text to edit it inline. Red badges must be replaced manually before sending.
           </p>
         </div>
       </div>

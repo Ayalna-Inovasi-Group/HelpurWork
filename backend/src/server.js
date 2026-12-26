@@ -70,7 +70,7 @@ app.use('/api/export', exportRouter);
 app.use('/api/stats', statsRouter);
 
 app.use('/api', (req, res) => {
-  res.status(404).json({ error: 'Endpoint API tidak ditemukan.', path: `/api${req.path}` });
+  res.status(404).json({ error: 'API endpoint not found.', path: `/api${req.path}` });
 });
 
 // Sajikan hasil build frontend (jika sudah ada) agar bisa diakses dari satu port.
@@ -86,7 +86,7 @@ app.use((err, req, res, next) => {
   log('error', `Unhandled error: ${err.message}`);
   if (res.headersSent) return next(err);
   return res.status(err.status || 500).json({
-    error: 'Terjadi kesalahan pada server.',
+    error: 'An internal server error occurred.',
     detail: err.message,
   });
 });
@@ -104,17 +104,17 @@ const adminSeed = await (async () => {
     await initDatabase();
   } catch (err) {
     if (config.db.driver === 'sqlite') {
-      console.error(`\n  ✗ Gagal membuka database demo SQLite (${config.db.sqlitePath}).`);
+      console.error(`\n  ✗ Failed to open the SQLite demo database (${config.db.sqlitePath}).`);
       console.error(`    ${err.message}`);
-      console.error('    Buat ulang database demo dengan: `npm run db:seed:demo` (di folder backend).\n');
+      console.error('    Rebuild the demo database with: `npm run db:seed:demo` (inside the backend folder).\n');
       process.exit(1);
     }
-    console.error(`\n  ✗ Gagal terhubung ke MySQL (${config.db.host}:${config.db.port}/${config.db.name}).`);
+    console.error(`\n  ✗ Failed to connect to MySQL (${config.db.host}:${config.db.port}/${config.db.name}).`);
     console.error(`    ${err.code || ''} ${err.message}`.trim());
-    console.error('    Pastikan MySQL menyala (mis. `brew services start mysql`) dan kredensial DB_* di backend/.env benar.');
-    console.error('    Untuk membuat database + user otomatis: `npm run db:setup` di folder backend.');
-    console.error('    Ingin mencoba tanpa MySQL? Set DB_DRIVER=sqlite + SQLITE_PATH=./data/demo.sqlite di backend/.env,');
-    console.error('    lalu jalankan `npm run db:seed:demo`.\n');
+    console.error('    Make sure MySQL is running (e.g. `brew services start mysql`) and the DB_* credentials in backend/.env are correct.');
+    console.error('    To create the database + user automatically: `npm run db:setup` in the backend folder.');
+    console.error('    Want to try without MySQL? Set DB_DRIVER=sqlite + SQLITE_PATH=./data/demo.sqlite in backend/.env,');
+    console.error('    then run `npm run db:seed:demo`.\n');
     process.exit(1);
   }
   // Database demo sudah punya akun admin sendiri (admin@demo.helpurwork.local),
@@ -129,30 +129,30 @@ const dbLabel = databaseLabel();
 
 const server = app.listen(config.port, config.host, () => {
   const provider = providerInfo();
-  log('info', `Server HelpurWork aktif di http://localhost:${config.port} (mode AI: ${provider.mode}).`);
-  console.log(`\n  HelpurWork backend siap`);
+  log('info', `HelpurWork server is live at http://localhost:${config.port} (AI mode: ${provider.mode}).`);
+  console.log(`\n  HelpurWork backend is ready`);
   console.log(`  ➜  API      : http://localhost:${config.port}/api`);
   console.log('  ➜  Agent    : AI Document Agent (DOCX · PPTX · XLSX) — guardrails aktif');
-  console.log(`  ➜  Mode AI  : ${provider.mode}${provider.mode === 'simulate' ? ' (simulator dokumen lokal)' : ` (${provider.model})`}`);
+  console.log(`  ➜  Mode AI  : ${provider.mode}${provider.mode === 'simulate' ? ' (local document simulator)' : ` (${provider.model})`}`);
   console.log(`  ➜  Database : ${dbLabel.engine} — ${dbLabel.target}`);
   console.log(`  ➜  Data     : ${path.join(config.dataDir, 'store.json')}`);
   if (config.db.driver === 'sqlite') {
-    console.log(`  ➜  Akun demo: ${DEMO_ACCOUNTS.admin.email} / ${DEMO_ACCOUNTS.admin.password} (admin)`);
+    console.log(`  ➜  Demo acct: ${DEMO_ACCOUNTS.admin.email} / ${DEMO_ACCOUNTS.admin.password} (admin)`);
   } else if (adminSeed.seeded) {
-    console.log(`  ➜  Admin    : ${config.admin.email} (dibuat dari ADMIN_EMAIL/ADMIN_PASSWORD)`);
+    console.log(`  ➜  Admin    : ${config.admin.email} (created from ADMIN_EMAIL/ADMIN_PASSWORD)`);
   } else if (config.admin.email) {
     console.log(`  ➜  Admin    : ${config.admin.email} (${adminSeed.reason})`);
   } else {
-    console.log('  ➜  Admin    : ADMIN_EMAIL/ADMIN_PASSWORD belum diisi di backend/.env');
+    console.log('  ➜  Admin    : ADMIN_EMAIL/ADMIN_PASSWORD are not set in backend/.env');
   }
   console.log('');
   if (!config.auth.hasCustomSecret) {
-    log('warn', 'JWT_SECRET belum diisi di backend/.env — memakai dev secret. Isi sebelum dipakai publik.');
+    log('warn', 'JWT_SECRET is not set in backend/.env — using the dev secret. Set it before public use.');
   }
 });
 
 async function shutdown(signal) {
-  log('info', `Menerima ${signal}, mematikan server...`);
+  log('info', `Received ${signal}, shutting down the server...`);
   store.flush();
   server.close(() => {});
   await closeDatabase();

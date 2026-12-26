@@ -6,8 +6,8 @@ import { peekPendingPrompt } from '../lib/promptHandoff.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TABS = [
-  { key: 'login', label: 'Masuk' },
-  { key: 'register', label: 'Daftar' },
+  { key: 'login', label: 'Sign In' },
+  { key: 'register', label: 'Sign Up' },
 ];
 
 function CloseIcon() {
@@ -119,11 +119,11 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
 
   const validate = () => {
     const next = {};
-    if (isRegister && form.name.trim().length < 2) next.name = 'Nama minimal 2 karakter.';
-    if (!form.email.trim()) next.email = 'Email wajib diisi.';
-    else if (!EMAIL_RE.test(form.email.trim())) next.email = 'Format email belum benar.';
-    if (!form.password) next.password = 'Password wajib diisi.';
-    else if (form.password.length < 6) next.password = 'Password minimal 6 karakter.';
+    if (isRegister && form.name.trim().length < 2) next.name = 'Name must be at least 2 characters.';
+    if (!form.email.trim()) next.email = 'Email is required.';
+    else if (!EMAIL_RE.test(form.email.trim())) next.email = 'The email format is not valid.';
+    if (!form.password) next.password = 'Password is required.';
+    else if (form.password.length < 6) next.password = 'Password must be at least 6 characters.';
     return next;
   };
 
@@ -152,17 +152,17 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
         return;
       }
       if (err.fields) setErrors((prev) => ({ ...prev, ...err.fields }));
-      setFormError(err.message || 'Permintaan gagal. Coba lagi sebentar.');
+      setFormError(err.message || 'Request failed. Please try again shortly.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const submitLabel = isRegister
-    ? (pendingPrompt ? 'Daftar & Lanjutkan Prompt' : 'Daftar')
-    : (pendingPrompt ? 'Masuk & Lanjutkan Prompt' : 'Masuk');
+    ? (pendingPrompt ? 'Sign Up & Continue Prompt' : 'Sign Up')
+    : (pendingPrompt ? 'Sign In & Continue Prompt' : 'Sign In');
 
-  const submittingLabel = isRegister ? 'Membuat akun…' : 'Memeriksa kredensial…';
+  const submittingLabel = isRegister ? 'Creating account…' : 'Checking credentials…';
 
   return (
     <AnimatePresence>
@@ -175,7 +175,7 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
         >
           <motion.button
             type="button"
-            aria-label="Tutup dialog"
+            aria-label="Close dialog"
             onClick={() => onClose?.()}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -195,17 +195,17 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
                 <BrandMark className="h-9 w-9 shrink-0 text-fg" />
                 <div className="min-w-0">
                   <p className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-accent">
-                    {isRegister ? 'Akun baru' : 'Selamat datang kembali'}
+                    {isRegister ? 'New account' : 'Welcome back'}
                   </p>
                   <h2 id="auth-modal-title" className="font-display text-[1.3rem] leading-tight">
-                    {isRegister ? 'Daftar HelpurWork' : 'Masuk ke studio'}
+                    {isRegister ? 'Sign up for HelpurWork' : 'Sign in to the studio'}
                   </h2>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onClose?.()}
-                aria-label="Tutup"
+                aria-label="Close"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line text-muted transition hover:border-accent hover:text-accent"
               >
                 <CloseIcon />
@@ -216,18 +216,18 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
               <div className="mt-4 rounded-xl border border-blush bg-blush/30 px-3.5 py-3 dark:border-blush/30 dark:bg-blush/10">
                 <p className="inline-flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-accent dark:text-blush">
                   <LockIcon />
-                  Permintaanmu tersimpan
+                  Your request is saved
                 </p>
                 <p className="mt-1.5 line-clamp-2 text-[0.78rem] leading-relaxed text-fg">“{pendingPrompt}”</p>
                 <p className="mt-1.5 text-[0.72rem] leading-relaxed text-muted">
-                  Masuk dulu sebentar — permintaan dokumenmu akan langsung diproses otomatis.
+                  Sign in for a moment — your document request will be processed automatically.
                 </p>
               </div>
             )}
 
             <div
               role="tablist"
-              aria-label="Pilih masuk atau daftar"
+              aria-label="Choose sign in or sign up"
               className="mt-4 grid grid-cols-2 gap-1 rounded-pill border border-line bg-surface2 p-1"
             >
               {TABS.map((item) => {
@@ -252,18 +252,18 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
 
             {banReason !== null && (
               <div role="alert" className="mt-4 rounded-xl border border-danger/50 bg-phbg px-3.5 py-3 text-[0.78rem] leading-relaxed text-phfg">
-                <p className="font-semibold">Akun diblokir</p>
+                <p className="font-semibold">Account blocked</p>
                 <p className="mt-1">
                   {banReason
-                    ? <>Alasan dari admin: {banReason}</>
-                    : 'Hubungi admin untuk membuka blokir akun ini.'}
+                    ? <>Reason from admin: {banReason}</>
+                    : 'Contact an admin to unblock this account.'}
                 </p>
               </div>
             )}
 
             <form onSubmit={submit} className="mt-5 space-y-3.5" noValidate>
               {isRegister && (
-                <Field id="auth-name" label="Nama lengkap" error={errors.name}>
+                <Field id="auth-name" label="Full name" error={errors.name}>
                   <input
                     id="auth-name"
                     name="name"
@@ -273,7 +273,7 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
                     onChange={update('name')}
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? 'auth-name-error' : undefined}
-                    placeholder="Nama yang tampil di navbar"
+                    placeholder="The name shown in the navbar"
                     className={inputClass(Boolean(errors.name))}
                   />
                 </Field>
@@ -290,7 +290,7 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
                   onChange={update('email')}
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? 'auth-email-error' : undefined}
-                  placeholder="nama@email.com"
+                  placeholder="name@email.com"
                   className={inputClass(Boolean(errors.email))}
                 />
               </Field>
@@ -299,7 +299,7 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
                 id="auth-password"
                 label="Password"
                 error={errors.password}
-                hint={isRegister ? 'Minimal 6 karakter.' : undefined}
+                hint={isRegister ? 'At least 6 characters.' : undefined}
               >
                 <div className="relative">
                   <input
@@ -317,10 +317,10 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
                   <button
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute inset-y-1 right-1 rounded-lg px-2.5 text-[0.68rem] font-semibold text-muted transition hover:text-accent"
                   >
-                    {showPassword ? 'Sembunyi' : 'Lihat'}
+                    {showPassword ? 'Hide' : 'Show'}
                   </button>
                 </div>
               </Field>
@@ -342,18 +342,18 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
 
             {pendingPrompt && (
               <p className="mt-3 text-center text-[0.7rem] leading-relaxed text-muted">
-                Setelah masuk, kamu langsung dibawa ke workspace dan prompt tadi diproses otomatis.
+                After signing in, you will be taken straight to the workspace and your prompt will be processed automatically.
               </p>
             )}
 
             <p className="mt-4 text-center text-[0.78rem] text-muted">
-              {isRegister ? 'Sudah punya akun?' : 'Belum punya akun?'}{' '}
+              {isRegister ? 'Already have an account?' : 'Do not have an account yet?'}{' '}
               <button
                 type="button"
                 onClick={() => switchTab(isRegister ? 'login' : 'register')}
                 className="font-semibold text-accent underline-offset-4 transition hover:underline dark:text-blush"
               >
-                {isRegister ? 'Masuk di sini' : 'Daftar gratis'}
+                {isRegister ? 'Sign in here' : 'Sign up free'}
               </button>
             </p>
           </motion.div>

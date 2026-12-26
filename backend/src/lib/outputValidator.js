@@ -45,7 +45,7 @@ export function structuralErrors(document, docType) {
   }
   const type = normalizeDocType(docType) || normalizeDocType(document.doc_type);
   if (!type) {
-    return [{ code: 'unknown_doc_type', message: 'Format dokumen (doc_type) tidak dikenali.' }];
+    return [{ code: 'unknown_doc_type', message: 'Unrecognized document format (doc_type).' }];
   }
   const declared = normalizeDocType(document.doc_type);
   if (declared && declared !== type) {
@@ -68,11 +68,11 @@ export function structuralErrors(document, docType) {
   if (type === 'xlsx') {
     const sheets = document?.xlsx?.sheets;
     if (!Array.isArray(sheets) || sheets.length === 0) {
-      errors.push({ code: 'missing_sheets', message: 'Dokumen XLSX tidak memuat sheet apa pun.' });
+      errors.push({ code: 'missing_sheets', message: 'The XLSX document contains no sheets.' });
     } else {
       const empty = sheets.findIndex((sheet) => !Array.isArray(sheet?.rows) || sheet.rows.length === 0);
       if (empty !== -1) {
-        errors.push({ code: 'empty_sheet', message: `Sheet ke-${empty + 1} tidak memiliki baris data.` });
+        errors.push({ code: 'empty_sheet', message: `Sheet ${empty + 1} has no data rows.` });
       }
       const cells = sheets.reduce((sum, sheet) => sum + (sheet?.rows || []).reduce((acc, row) => acc + (Array.isArray(row) ? row.length : 0), 0), 0);
       if (!cells) errors.push({ code: 'empty_sheets', message: 'Seluruh sel XLSX kosong.' });
@@ -80,7 +80,7 @@ export function structuralErrors(document, docType) {
   } else if (type === 'pptx') {
     const slides = document?.pptx?.slides;
     if (!Array.isArray(slides) || slides.length === 0) {
-      errors.push({ code: 'missing_slides', message: 'Dokumen PPTX tidak memuat slide apa pun.' });
+      errors.push({ code: 'missing_slides', message: 'The PPTX document contains no slides.' });
     } else {
       const blank = slides.findIndex((slide) => !String(slide?.title || '').trim() && !String(slide?.content || '').trim());
       if (blank !== -1) {
@@ -90,9 +90,9 @@ export function structuralErrors(document, docType) {
   } else if (type === 'docx') {
     const html = document?.docx?.html;
     if (typeof html !== 'string' || !html.trim()) {
-      errors.push({ code: 'missing_docx_html', message: 'Dokumen DOCX tidak memuat isi HTML.' });
+      errors.push({ code: 'missing_docx_html', message: 'The DOCX document contains no HTML content.' });
     } else if (html.replace(/<[^>]+>/g, '').trim().length < 40) {
-      errors.push({ code: 'docx_too_short', message: 'Isi dokumen DOCX terlalu pendek untuk disebut lengkap.' });
+      errors.push({ code: 'docx_too_short', message: 'The DOCX content is too short to be considered complete.' });
     }
   }
   return errors;
@@ -192,7 +192,7 @@ export function stripSignatureArtifacts(document, docType, ctx = null, patterns 
       const instansi = ctx?.instansi?.nama || next?.title || 'instansi';
       const kota = ctx?.waktu?.kota || '';
       const tanggal = ctx?.waktu?.tanggalLabel || '';
-      const statement = `<p style="text-align:justify">Dokumen ini diterbitkan secara elektronik oleh <strong>${escapeHtml(instansi)}</strong>${kota ? ` di ${escapeHtml(kota)}` : ''}${tanggal ? ` pada ${escapeHtml(tanggal)}` : ''} dan sah digunakan tanpa tanda tangan basah.</p>`;
+      const statement = `<p style="text-align:justify">This document was issued electronically by <strong>${escapeHtml(instansi)}</strong>${kota ? ` in ${escapeHtml(kota)}` : ''}${tanggal ? ` on ${escapeHtml(tanggal)}` : ''} and is valid without a wet signature.</p>`;
       next.docx.html = `${stripped.html}\n${statement}`;
     }
   } else if (type === 'xlsx' && Array.isArray(next?.xlsx?.sheets)) {
@@ -256,7 +256,7 @@ export function validateGeneratedOutput({ document, docType, ctx = null, plan = 
     if (after > 0) {
       errors.push({
         code: 'signature_not_requested',
-        message: 'Dokumen memuat blok tanda tangan/NIP/stempel padahal user memilih "Tanpa Status dan Pengesahan".',
+        message: 'The document contains a signature/ID/stamp block even though the user chose "No status and endorsement".',
       });
     }
   }
@@ -269,7 +269,7 @@ export function validateGeneratedOutput({ document, docType, ctx = null, plan = 
   if (plan?.hasNumbers && total > 0 && working && !documentMentionsTotal(working, total)) {
     errors.push({
       code: 'amount_mismatch',
-      message: `Nominal ${total.toLocaleString('id-ID')} dari jawaban user tidak ditemukan di dokumen AI.`,
+      message: `The amount ${total.toLocaleString('en-US')} from the user answers was not found in the AI document.`,
     });
   }
 
@@ -311,7 +311,7 @@ export function evaluateReplyMessage({ reply, docType, title = '', ctx = null, d
       errors.push({ code: 'reply_placeholder', message: 'reply_message memuat placeholder merah.' });
     }
     if (!words.must.test(text)) {
-      errors.push({ code: 'reply_format_missing', message: `reply_message tidak menyebut format ${words.label}.` });
+      errors.push({ code: 'reply_format_missing', message: `reply_message does not mention the ${words.label} format.` });
     }
     if (words.forbid.test(text)) {
       errors.push({ code: 'reply_format_conflict', message: `reply_message menyebut struktur format lain (${words.label}).` });
@@ -322,7 +322,7 @@ export function evaluateReplyMessage({ reply, docType, title = '', ctx = null, d
     if (titleWords.length) {
       const present = titleWords.filter((word) => replyLower.includes(word)).length;
       if (present < Math.ceil(titleWords.length / 2)) {
-        errors.push({ code: 'reply_title_missing', message: 'reply_message tidak menyebut judul dokumen yang dihasilkan.' });
+        errors.push({ code: 'reply_title_missing', message: 'reply_message does not mention the generated document title.' });
       }
     }
     // Frasa "tanpa blok pengesahan" bukan klaim tanda tangan — abaikan sebelum menilai.

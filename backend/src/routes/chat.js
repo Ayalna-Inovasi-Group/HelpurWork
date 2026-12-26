@@ -65,7 +65,7 @@ import { log, recordAi, recordAiFailure, recordDocument } from '../lib/telemetry
 
 export const chatRouter = Router();
 
-const STARTER_TEXT = 'Saya ingin membuat dokumen baru.';
+const STARTER_TEXT = 'I want to create a new document.';
 
 /** Checklist dinamis dari dokumen; fallback ke checklist lama (sesi sebelum refactor). */
 function checklistFor(document, row) {
@@ -277,7 +277,7 @@ async function runLiveTurn({ session, userText, history, onFailure }) {
     completion: result.completion,
     result: {
       replyMessage: result.replyMessage
-        || 'Dokumen sudah diperbarui sesuai permintaan Anda. Silakan periksa Live Preview lalu ekspor ulang bila perlu.',
+        || 'The document has been updated as requested. Please review the Live Preview and export again if needed.',
       document,
       topic: session.topic || null,
       phase,
@@ -289,9 +289,9 @@ async function runLiveTurn({ session, userText, history, onFailure }) {
 }
 
 const REVISION_HINT = [
-  'Saya belum menemukan perubahan yang bisa diterapkan otomatis dari pesan itu.',
-  'Contoh revisi yang bisa diproses langsung: "ubah anggaran jadi 2x lipat", "tambahkan slide kesimpulan", "tambahkan bab risiko", atau "ganti judul menjadi ...".',
-  'Anda juga bisa mengedit teks apa pun langsung di Live Preview seperti Microsoft Office, lalu klik Export.',
+  'I could not find a change I can apply automatically from that message.',
+  'Examples of revisions that can be processed directly: "double the budget", "add a conclusion slide", "add a risk chapter", or "change the title to ...".',
+  'You can also edit any text directly in the Live Preview like Microsoft Office, then click Export.',
 ].join('\n\n');
 
 /**
@@ -349,7 +349,7 @@ chatRouter.post('/', requireAuth, async (req, res) => {
 
     const row = await getSessionForUser(sessionId, req.user.id);
     if (!row) {
-      return res.status(404).json({ error: 'Sesi tidak ditemukan atau bukan milik akun Anda.' });
+      return res.status(404).json({ error: 'Session not found or does not belong to your account.' });
     }
 
     const profile = getAgentProfile();
@@ -357,10 +357,10 @@ chatRouter.post('/', requireAuth, async (req, res) => {
     const isStarter = Boolean(body.starter);
     const isRetry = Boolean(body.retry);
     if (!message && !isStarter && !isRetry) {
-      return res.status(400).json({ error: 'Pesan tidak boleh kosong.' });
+      return res.status(400).json({ error: 'The message cannot be empty.' });
     }
     if (isRetry && !isLive()) {
-      return res.status(409).json({ error: 'Mode AI live tidak aktif (AI_API_KEY kosong atau AI_MODE=simulate).' });
+      return res.status(409).json({ error: 'Live AI mode is not active (AI_API_KEY is empty or AI_MODE=simulate).' });
     }
 
     let rows = await listMessages(sessionId);
@@ -666,9 +666,9 @@ chatRouter.post('/', requireAuth, async (req, res) => {
         log('error', `Revisi via AI gagal untuk ${req.user.email}: ${detail}`);
         return res.status(status).json({
           error: status === 504
-            ? 'AI timeout saat memproses revisi — dokumen Anda tidak diubah. Silakan kirim ulang pesan Anda.'
-            : 'AI gagal memproses revisi Anda (output tidak valid). Dokumen lama tetap utuh — silakan kirim ulang pesan Anda.',
-          detail: detail || 'Provider AI tidak mengembalikan dokumen yang valid.',
+            ? 'The AI timed out while processing the revision — your document was not changed. Please send your message again.'
+            : 'The AI failed to process your revision (invalid output). The previous document is intact — please send your message again.',
+          detail: detail || 'The AI provider did not return a valid document.',
           code: err.code || 'ai_revise_failed',
           retry: true,
           is_simulated: false,
@@ -807,13 +807,13 @@ chatRouter.post('/plan', requireAuth, async (req, res) => {
 
     const row = await getSessionForUser(sessionId, req.user.id);
     if (!row) {
-      return res.status(404).json({ error: 'Sesi tidak ditemukan atau bukan milik akun Anda.' });
+      return res.status(404).json({ error: 'Session not found or does not belong to your account.' });
     }
 
     const docType = normalizeDocType(body.doc_type || body.format || body.docType);
     if (!docType) {
       return res.status(422).json({
-        error: 'Pilih salah satu format: docx (Word), pptx (PowerPoint), atau xlsx (Excel).',
+        error: 'Choose one format: docx (Word), pptx (PowerPoint), or xlsx (Excel).',
         format_choices: FORMAT_CHOICES,
       });
     }
@@ -972,9 +972,9 @@ chatRouter.post('/plan', requireAuth, async (req, res) => {
         log('error', `POST /api/chat/plan gagal di provider AI untuk ${req.user.email}: ${detail}`);
         return res.status(status).json({
           error: status === 504
-            ? 'AI timeout saat menyusun 6 pertanyaan dinamis. Silakan pilih ulang format untuk mencoba lagi.'
-            : 'AI gagal menyusun 6 pertanyaan dinamis yang valid. Silakan pilih ulang format untuk mencoba lagi.',
-          detail: detail || 'Provider AI tidak mengembalikan rencana yang valid.',
+            ? 'The AI timed out while composing the 6 dynamic questions. Please choose the format again to retry.'
+            : 'The AI failed to compose 6 valid dynamic questions. Please choose the format again to retry.',
+          detail: detail || 'The AI provider did not return a valid plan.',
           code: 'ai_plan_failed',
           retry: true,
           is_simulated: false,
@@ -1022,7 +1022,7 @@ chatRouter.post('/plan', requireAuth, async (req, res) => {
     });
   } catch (err) {
     log('error', `POST /api/chat/plan gagal: ${err.message}`);
-    return res.status(500).json({ error: 'Gagal merencanakan pertanyaan dinamis.', detail: err.message });
+    return res.status(500).json({ error: 'Failed to plan the dynamic questions.', detail: err.message });
   }
 });
 
@@ -1049,7 +1049,7 @@ chatRouter.post('/generate', requireAuth, async (req, res) => {
 
     const row = await getSessionForUser(sessionId, req.user.id);
     if (!row) {
-      return res.status(404).json({ error: 'Sesi tidak ditemukan atau bukan milik akun Anda.' });
+      return res.status(404).json({ error: 'Session not found or does not belong to your account.' });
     }
 
     const profile = getAgentProfile();
@@ -1209,9 +1209,9 @@ chatRouter.post('/generate', requireAuth, async (req, res) => {
         log('error', `POST /api/chat/generate gagal di provider AI untuk ${req.user.email}: ${detail}`);
         return res.status(status).json({
           error: status === 504
-            ? 'AI timeout / output terlalu panjang dan terputus. Jawaban 6/6 kamu tetap aman — silakan klik Coba Lagi.'
-            : 'AI sedang sibuk atau output tidak lolos validasi. Jawaban 6/6 kamu tetap aman — silakan klik Coba Lagi.',
-          detail: detail || 'Provider AI tidak mengembalikan dokumen yang valid.',
+            ? 'The AI timed out or the output was too long and got truncated. Your 6/6 answers are safe — please click Try Again.'
+            : 'The AI is busy or the output failed validation. Your 6/6 answers are safe — please click Try Again.',
+          detail: detail || 'The AI provider did not return a valid document.',
           code: result.failures[0]?.code || 'ai_generate_failed',
           retry: true,
           is_simulated: false,
@@ -1322,7 +1322,7 @@ chatRouter.post('/generate', requireAuth, async (req, res) => {
       }
     }
     log('error', `POST /api/chat/generate gagal: ${err.message}`);
-    return res.status(500).json({ error: 'Gagal menyusun dokumen final.', detail: err.message });
+    return res.status(500).json({ error: 'Failed to assemble the final document.', detail: err.message });
   }
 });
 

@@ -103,7 +103,7 @@ export function ToolFontSelect({ label = 'Font', title, value = 'Lexend', onChan
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={`${label}: ${value || 'pilih font'}`}
+        aria-label={`${label}: ${value || 'choose font'}`}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => setOpen((prev) => !prev)}
         className="inline-flex h-7 max-w-[10rem] items-center gap-1 rounded-lg border border-line bg-surface px-1.5 text-[0.7rem] text-fg outline-none transition hover:border-accent focus:border-accent"

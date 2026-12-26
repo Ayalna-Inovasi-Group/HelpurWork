@@ -200,7 +200,7 @@ export default function SlideStage({ slide, accent = '#A25524', eyebrow = '' }) 
                 {stats[0]?.stat || String(items.length || parsed.table?.rows?.length || 0)}
               </span>
               <span className="mt-3 text-[15px]" style={{ color: soft }}>
-                {stats[0]?.label || (items.length ? 'Poin utama' : 'Tabel data')}
+                {stats[0]?.label || (items.length ? 'Key points' : 'Data table')}
               </span>
             </motion.div>
           </div>

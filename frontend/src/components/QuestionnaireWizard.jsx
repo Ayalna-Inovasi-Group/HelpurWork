@@ -53,10 +53,10 @@ function CustomField({ question, value, onChange, disabled = false }) {
   const shared = 'w-full rounded-xl border border-line bg-surface px-3 py-2 text-[0.82rem] leading-relaxed text-fg outline-none transition focus:border-accent placeholder:text-muted/60 disabled:cursor-not-allowed disabled:bg-surface2 disabled:text-muted disabled:opacity-70';
   const label = (
     <span className="text-[0.7rem] font-medium text-muted">
-      {question.customLabel || 'Jawaban Anda'}
+      {question.customLabel || 'Your answer'}
       {question.customRequired
         ? <span className="text-accent"> *</span>
-        : <span className="text-muted/70"> (opsional)</span>}
+        : <span className="text-muted/70"> (optional)</span>}
     </span>
   );
   const maxLength = question.maxLength || 400;
@@ -150,7 +150,7 @@ export default function QuestionnaireWizard({
   return (
     <section
       className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card"
-      aria-label="Enam pertanyaan dinamis sebelum dokumen dibuat"
+      aria-label="Six dynamic questions before the document is generated"
       aria-busy={submitting}
     >
       {/* Header + progress bar tipis */}
@@ -158,10 +158,10 @@ export default function QuestionnaireWizard({
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-accent">
-              Pertanyaan Dinamis{formatLabel ? ` · ${formatLabel}` : ''}
+              Dynamic Questions{formatLabel ? ` · ${formatLabel}` : ''}
             </p>
             <h2 className="mt-0.5 truncate font-display text-[1.02rem] leading-tight">
-              Pertanyaan {safeIndex + 1} dari {total}
+              Question {safeIndex + 1} of {total}
             </h2>
             {onSwitchFormat && (
               <button
@@ -170,7 +170,7 @@ export default function QuestionnaireWizard({
                 disabled={submitting}
                 className="mt-1 text-[0.66rem] font-medium text-muted underline decoration-dotted underline-offset-2 transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none"
               >
-                Ganti format…
+                Switch format…
               </button>
             )}
           </div>
@@ -203,7 +203,7 @@ export default function QuestionnaireWizard({
                 onClick={() => (ok || step <= safeIndex ? setIndex(step) : null)}
                 disabled={submitting || (!ok && step > safeIndex)}
                 title={`${item.number}. ${item.title}`}
-                aria-label={`Pertanyaan ${item.number}`}
+                aria-label={`Question ${item.number}`}
                 className={[
                   'flex h-6 w-6 items-center justify-center rounded-full text-[0.62rem] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none',
                   active
@@ -236,7 +236,7 @@ export default function QuestionnaireWizard({
               <path d="M10 3.2a6.8 6.8 0 1 0 6.8 6.8" />
             </svg>
           </motion.span>
-          <span>Sedang menyusun dokumen — input dikunci sementara agar hasil tetap konsisten.</span>
+          <span>Generating the document — input is temporarily locked to keep the result consistent.</span>
         </div>
       )}
 
@@ -315,7 +315,7 @@ export default function QuestionnaireWizard({
 
             {question.inputType === 'choice' && question.allowCustom && !question.customRequired && (
               <p className="mt-2 text-[0.66rem] leading-relaxed text-muted">
-                Boleh tambah detail sendiri di kolom atas bila pilihan cepat belum mewakili kebutuhan Anda.
+                Feel free to add your own details in the field above if the quick options do not cover your needs.
               </p>
             )}
           </motion.div>
@@ -332,8 +332,8 @@ export default function QuestionnaireWizard({
             <p>{error}</p>
             {failed && (
               <p className="mt-1 text-[0.7rem] text-phfg/90">
-                Jawaban 1–{total} Anda tetap tersimpan di formulir ini. Perbaiki bila perlu, lalu klik
-                <span className="font-semibold"> Coba Generate Ulang</span> — tidak ada dokumen palsu yang disimpan.
+                Your answers 1–{total} are still saved in this form. Fix anything if needed, then click
+                <span className="font-semibold"> Retry Generation</span> — no fake document will be stored.
               </p>
             )}
           </div>
@@ -341,10 +341,10 @@ export default function QuestionnaireWizard({
         {!currentDone && (
           <p className="mb-2 text-[0.68rem] leading-relaxed text-muted">
             {question.inputType === 'choice' && !selectedOption
-              ? 'Pilih salah satu opsi jawaban cepat di atas agar tombol lanjut aktif.'
+              ? 'Select one of the quick answer options above to enable the next button.'
               : question.customRequired
-                ? `Lengkapi isian "${question.customLabel || 'jawaban Anda'}" agar tombol lanjut aktif.`
-                : 'Pertanyaan ini wajib dijawab agar tombol lanjut aktif.'}
+                ? `Complete the "${question.customLabel || 'your answer'}" field to enable the next button.`
+                : 'This question must be answered to enable the next button.'}
           </p>
         )}
         <div className="flex items-center justify-between gap-2">
@@ -354,7 +354,7 @@ export default function QuestionnaireWizard({
             disabled={safeIndex === 0 || submitting}
             className="rounded-pill border border-line bg-surface px-3.5 py-2 text-[0.76rem] font-medium text-fg transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none"
           >
-            ← Sebelumnya
+            ← Previous
           </button>
           <button
             type="button"
@@ -367,7 +367,7 @@ export default function QuestionnaireWizard({
                 : 'bg-primary text-primaryfg hover:opacity-90',
             ].join(' ')}
           >
-            {submitting ? 'Menyusun dokumen…' : (failed && isLast) ? 'Coba Generate Ulang 🔁' : isLast ? 'Generate Dokumen Final ✨' : 'Lanjut →'}
+            {submitting ? 'Generating document…' : (failed && isLast) ? 'Retry Generation 🔁' : isLast ? 'Generate Final Document ✨' : 'Next →'}
           </button>
         </div>
       </div>

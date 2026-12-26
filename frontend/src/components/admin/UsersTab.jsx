@@ -7,12 +7,12 @@ import { useAuth } from '../../context/AuthContext.jsx';
 const PAGE_SIZE = 8;
 
 const STATUS_FILTERS = [
-  { value: '', label: 'Semua status' },
+  { value: '', label: 'All statuses' },
   { value: 'active', label: 'Active' },
   { value: 'banned', label: 'Banned' },
 ];
 const ROLE_FILTERS = [
-  { value: '', label: 'Semua role' },
+  { value: '', label: 'All roles' },
   { value: 'user', label: 'User' },
   { value: 'admin', label: 'Admin' },
 ];
@@ -97,10 +97,10 @@ function UserFormModal({ mode, user, onClose, onSaved }) {
     if (saving) return;
 
     const nextErrors = {};
-    if (form.name.trim().length < 2) nextErrors.name = 'Nama minimal 2 karakter.';
-    if (!EMAIL_RE.test(form.email.trim())) nextErrors.email = 'Format email belum benar.';
-    if (!isEdit && form.password.length < 6) nextErrors.password = 'Password minimal 6 karakter.';
-    if (isEdit && form.password && form.password.length < 6) nextErrors.password = 'Password minimal 6 karakter.';
+    if (form.name.trim().length < 2) nextErrors.name = 'Name must be at least 2 characters.';
+    if (!EMAIL_RE.test(form.email.trim())) nextErrors.email = 'The email format is not valid.';
+    if (!isEdit && form.password.length < 6) nextErrors.password = 'Password must be at least 6 characters.';
+    if (isEdit && form.password && form.password.length < 6) nextErrors.password = 'Password must be at least 6 characters.';
     setErrors(nextErrors);
     setFormError(null);
     if (Object.keys(nextErrors).length) return;
@@ -114,7 +114,7 @@ function UserFormModal({ mode, user, onClose, onSaved }) {
           role: form.role,
           ...(form.password ? { password: form.password } : {}),
         });
-        onSaved(`Data ${form.name.trim()} berhasil diperbarui.`);
+        onSaved(`User ${form.name.trim()} was updated successfully.`);
       } else {
         await api.admin.users.create({
           name: form.name.trim(),
@@ -122,7 +122,7 @@ function UserFormModal({ mode, user, onClose, onSaved }) {
           password: form.password,
           role: form.role,
         });
-        onSaved(`User ${form.name.trim()} berhasil ditambahkan.`);
+        onSaved(`User ${form.name.trim()} was added successfully.`);
       }
     } catch (err) {
       if (err.fields) setErrors((prev) => ({ ...prev, ...err.fields }));
@@ -136,25 +136,25 @@ function UserFormModal({ mode, user, onClose, onSaved }) {
     <Modal
       open
       onClose={onClose}
-      title={isEdit ? 'Edit User' : 'Tambah User'}
-      subtitle={isEdit ? user.email : 'Akun baru langsung bisa dipakai login setelah disimpan.'}
+      title={isEdit ? 'Edit User' : 'Add User'}
+      subtitle={isEdit ? user.email : 'The new account can sign in immediately after it is saved.'}
       footer={(
         <>
-          <button type="button" onClick={onClose} className={BTN.ghost}>Batal</button>
+          <button type="button" onClick={onClose} className={BTN.ghost}>Cancel</button>
           <button type="submit" form="user-form" disabled={saving} className={BTN.primary}>
-            {saving ? 'Menyimpan…' : (isEdit ? 'Simpan perubahan' : 'Tambah user')}
+            {saving ? 'Saving…' : (isEdit ? 'Save changes' : 'Add user')}
           </button>
         </>
       )}
     >
       <form id="user-form" onSubmit={submit} className="space-y-3.5" noValidate>
-        <Field id="user-name" label="Nama lengkap" error={errors.name}>
+        <Field id="user-name" label="Full name" error={errors.name}>
           <input
             id="user-name"
             value={form.name}
             onChange={update('name')}
             className={inputClass(Boolean(errors.name))}
-            placeholder="Nama user"
+            placeholder="User name"
             autoComplete="off"
           />
         </Field>
@@ -166,7 +166,7 @@ function UserFormModal({ mode, user, onClose, onSaved }) {
             value={form.email}
             onChange={update('email')}
             className={inputClass(Boolean(errors.email))}
-            placeholder="nama@email.com"
+            placeholder="name@email.com"
             autoComplete="off"
           />
         </Field>
@@ -175,7 +175,7 @@ function UserFormModal({ mode, user, onClose, onSaved }) {
           id="user-password"
           label="Password"
           error={errors.password}
-          hint={isEdit ? 'Kosongkan bila tidak ingin mengganti password.' : 'Minimal 6 karakter.'}
+          hint={isEdit ? 'Leave it empty if you do not want to change the password.' : 'At least 6 characters.'}
         >
           <input
             id="user-password"
@@ -183,7 +183,7 @@ function UserFormModal({ mode, user, onClose, onSaved }) {
             value={form.password}
             onChange={update('password')}
             className={inputClass(Boolean(errors.password))}
-            placeholder={isEdit ? '••••••••' : 'Minimal 6 karakter'}
+            placeholder={isEdit ? '••••••••' : 'At least 6 characters'}
             autoComplete="new-password"
           />
         </Field>
@@ -195,8 +195,8 @@ function UserFormModal({ mode, user, onClose, onSaved }) {
             onChange={update('role')}
             className={`${inputClass(false)} appearance-none`}
           >
-            <option value="user">User — akses workspace saja</option>
-            <option value="admin">Admin — akses dashboard &amp; stats</option>
+            <option value="user">User — workspace access only</option>
+            <option value="admin">Admin — dashboard &amp; stats access</option>
           </select>
         </Field>
 
@@ -207,7 +207,7 @@ function UserFormModal({ mode, user, onClose, onSaved }) {
 }
 
 
-function ConfirmModal({ title, subtitle, confirmLabel, busyLabel = 'Memproses…', tone = 'danger', onConfirm, onClose }) {
+function ConfirmModal({ title, subtitle, confirmLabel, busyLabel = 'Processing…', tone = 'danger', onConfirm, onClose }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -232,7 +232,7 @@ function ConfirmModal({ title, subtitle, confirmLabel, busyLabel = 'Memproses…
       subtitle={subtitle}
       footer={(
         <>
-          <button type="button" onClick={onClose} className={BTN.ghost}>Batal</button>
+          <button type="button" onClick={onClose} className={BTN.ghost}>Cancel</button>
           <button type="button" onClick={confirm} disabled={saving} className={tone === 'danger' ? BTN.danger : BTN.primary}>
             {saving ? busyLabel : confirmLabel}
           </button>
@@ -255,7 +255,7 @@ function BanModal({ user, onClose, onSaved }) {
     if (saving) return;
     const text = reason.trim();
     if (text.length < 3) {
-      setFieldError('Alasan ban minimal 3 karakter agar user tahu penyebabnya.');
+      setFieldError('The ban reason must be at least 3 characters so the user understands why.');
       return;
     }
     setSaving(true);
@@ -263,7 +263,7 @@ function BanModal({ user, onClose, onSaved }) {
     setFieldError(null);
     try {
       await api.admin.users.ban(user.id, text);
-      onSaved(`${user.name} diblokir.`);
+      onSaved(`${user.name} was banned.`);
     } catch (err) {
       if (err.fields?.reason) setFieldError(err.fields.reason);
       setFormError(err.message);
@@ -280,19 +280,19 @@ function BanModal({ user, onClose, onSaved }) {
       subtitle={`${user.name} · ${user.email}`}
       footer={(
         <>
-          <button type="button" onClick={onClose} className={BTN.ghost}>Batal</button>
+          <button type="button" onClick={onClose} className={BTN.ghost}>Cancel</button>
           <button type="submit" form="ban-form" disabled={saving} className={BTN.danger}>
-            {saving ? 'Memblokir…' : 'Ban user'}
+            {saving ? 'Banning…' : 'Ban user'}
           </button>
         </>
       )}
     >
       <form id="ban-form" onSubmit={submit} className="space-y-3.5" noValidate>
         <p className="rounded-xl border border-line bg-surface2 px-3 py-2 text-[0.76rem] leading-relaxed text-muted">
-          User yang diblokir tidak bisa login, dan token lamanya langsung ditolak. Alasan ban akan
-          ditampilkan ke user saat mencoba masuk.
+          A banned user cannot sign in, and their existing token is rejected immediately. The ban reason will be
+          shown to the user when they try to sign in.
         </p>
-        <Field id="ban-reason" label="Alasan ban" error={fieldError}>
+        <Field id="ban-reason" label="Ban reason" error={fieldError}>
           <textarea
             id="ban-reason"
             rows={3}
@@ -303,7 +303,7 @@ function BanModal({ user, onClose, onSaved }) {
               if (fieldError) setFieldError(null);
             }}
             className={`${inputClass(Boolean(fieldError))} resize-none`}
-            placeholder="Contoh: Spam permintaan berulang / melanggar aturan penggunaan."
+            placeholder="Example: Repeated spam requests / violating the terms of use."
           />
         </Field>
         <FormError message={formError} />
@@ -341,7 +341,7 @@ function WarnModal({ user, onClose, onSaved }) {
     if (saving) return;
     const text = message.trim();
     if (!text) {
-      setFieldError('Pesan peringatan wajib diisi.');
+      setFieldError('The warning message is required.');
       return;
     }
     setSaving(true);
@@ -349,7 +349,7 @@ function WarnModal({ user, onClose, onSaved }) {
     setFieldError(null);
     try {
       await api.admin.users.warn(user.id, text);
-      onSaved(`Peringatan terkirim ke ${user.name}.`);
+      onSaved(`Warning sent to ${user.name}.`);
     } catch (err) {
       if (err.fields?.message) setFieldError(err.fields.message);
       setFormError(err.message);
@@ -363,19 +363,19 @@ function WarnModal({ user, onClose, onSaved }) {
       open
       onClose={onClose}
       size="lg"
-      title="Kirim Peringatan"
+      title="Send Warning"
       subtitle={`${user.name} · ${user.email}`}
       footer={(
         <>
-          <button type="button" onClick={onClose} className={BTN.ghost}>Tutup</button>
+          <button type="button" onClick={onClose} className={BTN.ghost}>Close</button>
           <button type="submit" form="warn-form" disabled={saving} className={BTN.accent}>
-            {saving ? 'Mengirim…' : 'Kirim peringatan'}
+            {saving ? 'Sending…' : 'Send warning'}
           </button>
         </>
       )}
     >
       <form id="warn-form" onSubmit={submit} className="space-y-3" noValidate>
-        <Field id="warn-message" label="Pesan peringatan" error={fieldError}>
+        <Field id="warn-message" label="Warning message" error={fieldError}>
           <textarea
             id="warn-message"
             rows={3}
@@ -386,7 +386,7 @@ function WarnModal({ user, onClose, onSaved }) {
               if (fieldError) setFieldError(null);
             }}
             className={`${inputClass(Boolean(fieldError))} resize-none`}
-            placeholder="Contoh: Mohon tidak mengirim prompt berulang dalam waktu singkat."
+            placeholder="Example: Please avoid sending repeated prompts within a short period."
           />
         </Field>
         <FormError message={formError} />
@@ -394,12 +394,12 @@ function WarnModal({ user, onClose, onSaved }) {
 
       <div className="mt-5 border-t border-line pt-4">
         <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-muted">
-          Riwayat peringatan {history.length > 0 && <span className="text-fg">({history.length})</span>}
+          Warning history {history.length > 0 && <span className="text-fg">({history.length})</span>}
         </p>
-        {historyLoading && <p className="mt-2 text-[0.74rem] text-muted">Memuat riwayat…</p>}
+        {historyLoading && <p className="mt-2 text-[0.74rem] text-muted">Loading history…</p>}
         {!historyLoading && historyError && <p className="mt-2 text-[0.74rem] text-danger">{historyError}</p>}
         {!historyLoading && !historyError && !history.length && (
-          <p className="mt-2 text-[0.74rem] text-muted">Belum ada peringatan untuk user ini.</p>
+          <p className="mt-2 text-[0.74rem] text-muted">No warnings have been sent to this user yet.</p>
         )}
         {!historyLoading && !historyError && history.length > 0 && (
           <ul className="mt-2 max-h-56 space-y-2 overflow-y-auto pr-1">
@@ -408,7 +408,7 @@ function WarnModal({ user, onClose, onSaved }) {
                 <p className="whitespace-pre-wrap text-[0.78rem] leading-relaxed text-fg">{item.message}</p>
                 <p className="mt-1 text-[0.64rem] text-muted">
                   {item.admin_name || 'Admin'} · {timeAgo(item.created_at)} ·{' '}
-                  {item.is_read ? 'sudah dibaca' : 'belum dibaca'}
+                  {item.is_read ? 'read' : 'unread'}
                 </p>
               </li>
             ))}
@@ -498,12 +498,12 @@ export default function UsersTab() {
       <div className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1 sm:max-w-xs">
-            <label className="sr-only" htmlFor="admin-search">Cari nama atau email</label>
+            <label className="sr-only" htmlFor="admin-search">Search name or email</label>
             <input
               id="admin-search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari nama atau email…"
+              placeholder="Search name or email…"
               className="w-full rounded-pill border border-line bg-bg px-4 py-2 text-[0.82rem] text-fg outline-none transition placeholder:text-muted/60 focus:border-accent"
             />
           </div>
@@ -535,7 +535,7 @@ export default function UsersTab() {
           onClick={() => setModal({ type: 'create', user: null })}
           className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-accent px-4 py-2 text-[0.78rem] font-semibold text-white shadow-card transition hover:opacity-90"
         >
-          <span aria-hidden="true">+</span> Tambah User
+          <span aria-hidden="true">+</span> Add User
         </button>
       </div>
 
@@ -548,7 +548,7 @@ export default function UsersTab() {
       {error && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-danger/40 bg-surface px-4 py-3 text-[0.78rem] text-danger">
           <span>{error}</span>
-          <button type="button" onClick={load} className={BTN.ghost}>Coba lagi</button>
+          <button type="button" onClick={load} className={BTN.ghost}>Try again</button>
         </div>
       )}
 
@@ -559,14 +559,14 @@ export default function UsersTab() {
           <table className="w-full min-w-[56rem] border-collapse text-left">
             <thead>
               <tr className="border-b border-line bg-surface2 text-[0.6rem] uppercase tracking-[0.16em] text-muted">
-                <th className="px-4 py-3 font-semibold">Nama</th>
+                <th className="px-4 py-3 font-semibold">Name</th>
                 <th className="px-4 py-3 font-semibold">Email</th>
                 <th className="px-4 py-3 font-semibold">Role</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 text-right font-semibold">Dokumen</th>
-                <th className="px-4 py-3 text-right font-semibold">Token AI</th>
-                <th className="px-4 py-3 text-right font-semibold">Warning</th>
-                <th className="px-4 py-3 text-right font-semibold">Aksi</th>
+                <th className="px-4 py-3 text-right font-semibold">Documents</th>
+                <th className="px-4 py-3 text-right font-semibold">AI Tokens</th>
+                <th className="px-4 py-3 text-right font-semibold">Warnings</th>
+                <th className="px-4 py-3 text-right font-semibold">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -581,7 +581,7 @@ export default function UsersTab() {
               {!loading && !users.length && (
                 <tr>
                   <td colSpan={8} className="px-4 py-10 text-center text-[0.82rem] text-muted">
-                    Tidak ada user yang cocok dengan filter ini.
+                    No users match this filter.
                   </td>
                 </tr>
               )}
@@ -593,7 +593,7 @@ export default function UsersTab() {
                     <td className="px-4 py-3">
                       <p className="text-[0.82rem] font-medium text-fg">
                         {item.name}
-                        {isSelf && <span className="ml-1.5 text-[0.62rem] font-normal text-muted">(Anda)</span>}
+                        {isSelf && <span className="ml-1.5 text-[0.62rem] font-normal text-muted">(you)</span>}
                       </p>
                       {item.status === 'banned' && item.ban_reason && (
                         <p className="mt-1 max-w-[16rem] text-[0.66rem] leading-relaxed text-danger">
@@ -637,7 +637,7 @@ export default function UsersTab() {
                             type="button"
                             className={`${BTN.ghost} hover:border-danger hover:text-danger`}
                             disabled={isSelf}
-                            title={isSelf ? 'Tidak bisa mem-ban diri sendiri' : 'Blokir akun'}
+                            title={isSelf ? 'You cannot ban yourself' : 'Block account'}
                             onClick={() => setModal({ type: 'ban', user: item })}
                           >
                             Ban
@@ -647,10 +647,10 @@ export default function UsersTab() {
                           type="button"
                           className={`${BTN.ghost} hover:border-danger hover:text-danger`}
                           disabled={isSelf}
-                          title={isSelf ? 'Tidak bisa menghapus akun sendiri' : 'Hapus akun'}
+                          title={isSelf ? 'You cannot delete your own account' : 'Delete account'}
                           onClick={() => setModal({ type: 'delete', user: item })}
                         >
-                          Hapus
+                          Delete
                         </button>
                       </div>
                     </td>
@@ -663,7 +663,7 @@ export default function UsersTab() {
 
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 text-[0.72rem] text-muted">
-          <span>{loading ? 'Memuat…' : `Menampilkan ${from}–${to} dari ${data.total} user`}</span>
+          <span>{loading ? 'Loading…' : `Showing ${from}–${to} of ${data.total} users`}</span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -671,16 +671,16 @@ export default function UsersTab() {
               disabled={data.page <= 1 || loading}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
             >
-              ← Sebelumnya
+              ← Previous
             </button>
-            <span className="px-1 tabular-nums">Hal {data.page} / {data.totalPages}</span>
+            <span className="px-1 tabular-nums">Page {data.page} / {data.totalPages}</span>
             <button
               type="button"
               className={BTN.ghost}
               disabled={data.page >= data.totalPages || loading}
               onClick={() => setPage((value) => Math.min(data.totalPages, value + 1))}
             >
-              Berikutnya →
+              Next →
             </button>
           </div>
         </div>
@@ -706,28 +706,28 @@ export default function UsersTab() {
       {modal.type === 'unban' && modal.user && (
         <ConfirmModal
           title="Unban User"
-          subtitle={`${modal.user.name} · ${modal.user.email} — akun akan aktif kembali dan bisa login seperti biasa.`}
-          confirmLabel="Buka blokir"
-          busyLabel="Membuka…"
+          subtitle={`${modal.user.name} · ${modal.user.email} — the account becomes active again and can sign in normally.`}
+          confirmLabel="Unblock account"
+          busyLabel="Unblocking…"
           tone="primary"
           onClose={closeModal}
           onConfirm={async () => {
             await api.admin.users.unban(modal.user.id);
-            handleSaved(`Blokir ${modal.user.name} sudah dibuka.`);
+            handleSaved(`The ban on ${modal.user.name} has been lifted.`);
           }}
         />
       )}
 
       {modal.type === 'delete' && modal.user && (
         <ConfirmModal
-          title="Hapus User"
-          subtitle={`${modal.user.name} · ${modal.user.email}. Riwayat dokumen, sesi, dan peringatan ikut terhapus permanen.`}
-          confirmLabel="Hapus permanen"
-          busyLabel="Menghapus…"
+          title="Delete User"
+          subtitle={`${modal.user.name} · ${modal.user.email}. The document history, sessions, and warnings are permanently deleted too.`}
+          confirmLabel="Delete permanently"
+          busyLabel="Deleting…"
           onClose={closeModal}
           onConfirm={async () => {
             await api.admin.users.remove(modal.user.id);
-            handleSaved(`User ${modal.user.name} sudah dihapus.`);
+            handleSaved(`User ${modal.user.name} has been deleted.`);
           }}
         />
       )}

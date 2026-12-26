@@ -19,10 +19,10 @@ export const SLIDE_LAYOUTS = [
 ];
 
 export const SLIDE_TRANSITIONS = [
-  { value: 'none', label: 'Tanpa' },
+  { value: 'none', label: 'None' },
   { value: 'fade', label: 'Fade' },
-  { value: 'slide-left', label: 'Geser kiri' },
-  { value: 'slide-up', label: 'Geser atas' },
+  { value: 'slide-left', label: 'Slide left' },
+  { value: 'slide-up', label: 'Slide up' },
   { value: 'zoom', label: 'Zoom' },
 ];
 
@@ -43,8 +43,8 @@ export const ANIMATION_LABEL = Object.fromEntries(SLIDE_ANIMATIONS.map((option) 
 export function defaultLayout(index, total, title = '') {
   if (index === 0) return 'cover';
   const plain = String(title || '').toLowerCase();
-  if (/terima kasih|thank you|penutup|closing|kontak|hubungi kami/.test(plain)) return 'closing';
-  if (total > 2 && index === total - 1 && /penutup|aksi|ajakan|cta/.test(plain)) return 'closing';
+  if (/thank you|terima kasih|penutup|closing|kontak|contact|hubungi kami|reach us/.test(plain)) return 'closing';
+  if (total > 2 && index === total - 1 && /penutup|aksi|ajakan|cta|call to action/.test(plain)) return 'closing';
   return 'content';
 }
 
@@ -118,10 +118,11 @@ export function parseSlideContent(html) {
   return { items, table };
 }
 
-const STAT_PATTERNS = [
-  /Rp\.?\s?\d[\d.,]*\s?(?:jt|juta|rb|ribu|m|miliar|k)?/i,
+export const STAT_PATTERNS = [
+  /Rp\.?\s?\d[\d.,]*\s?(?:jt|juta|rb|ribu|m|miliar|k|b|bn|million|billion)?/i,
+  /\$\s?\d[\d.,]*/, 
   /\d+[.,]?\d*\s?%/,
-  /\d+[.,]?\d*\s?(?:bulan|minggu|hari|tahun|jam|menit|orang|peserta|unit|kali|item|poin|produk|klien|proyek)\b/i,
+  /\d+[.,]?\d*\s?(?:bulan|minggu|hari|tahun|jam|menit|orang|peserta|unit|kali|item|poin|produk|klien|proyek|month|week|day|year|hour|minute|people|participants|items|points|products|clients|projects)\b/i,
 ];
 
 /** Ambil pasangan angka besar + label dari satu item teks. */

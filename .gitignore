@@ -8,6 +8,10 @@ frontend/dist/
 *.log
 .DS_Store
 
+# Electron / electron-builder output (large .dmg binaries — publish via GitHub Releases)
+release/
+dist/
+
 # data lokal — JANGAN pernah unggah data live / riwayat pribadi
 # (`backend/data/*` + negasi agar hanya berkas demo yang boleh ikut)
 backend/data/*

@@ -10,8 +10,8 @@ import { clampText } from './text.js';
 export const WIZARD_TOTAL = 10;
 
 const MONTHS_ID = [
-  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
 const ROMAN_MONTHS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -165,14 +165,14 @@ export const WIZARD_QUESTIONS = [
     question: 'Dokumen ini digunakan untuk kebutuhan apa?',
     hint: 'Menentukan struktur bab, gaya naskah, dan kelengkapan isi.',
     options: [
-      { value: 'proposal', label: 'Proposal / Pengajuan Dana' },
-      { value: 'surat', label: 'Surat Resmi / Undangan / Permohonan' },
-      { value: 'laporan', label: 'Laporan / Pertanggungjawaban / Keuangan' },
-      { value: 'presentasi', label: 'Presentasi / Pitch Deck / Materi Ajar' },
-      { value: 'legal', label: 'Kontrak / Perjanjian / Berita Acara / SK' },
+      { value: 'proposal', label: 'Proposal / Funding Request' },
+      { value: 'surat', label: 'Official Letter / Invitation / Request' },
+      { value: 'laporan', label: 'Report / Accountability / Financial' },
+      { value: 'presentasi', label: 'Presentation / Pitch Deck / Teaching Material' },
+      { value: 'legal', label: 'Contract / Agreement / Minutes / Decree' },
       {
         value: 'lainnya',
-        label: 'Lainnya (ketik manual)',
+        label: 'Other (type manually)',
         inputs: [
           {
             key: 'jenis_lain',
@@ -229,10 +229,10 @@ export const WIZARD_QUESTIONS = [
     question: 'Siapa instansi/perusahaan/organisasi pembuat dokumen ini?',
     hint: 'Dipakai untuk kop surat, metadata dokumen, dan nama pengirim.',
     options: [
-      { value: 'perusahaan', label: 'Perusahaan / PT / CV', description: 'Kop surat korporat + kontak resmi', inputs: INSTANSI_INPUTS },
-      { value: 'instansi', label: 'Instansi Pemerintah / Dinas / Sekolah', description: 'Kop naskah dinas resmi', inputs: INSTANSI_INPUTS },
-      { value: 'organisasi', label: 'Organisasi / Panitia / Komunitas', description: 'Kop sekretariat panitia/organisasi', inputs: INSTANSI_INPUTS },
-      { value: 'pribadi', label: 'Pribadi / Individu', description: 'Identitas pengirim perorangan', inputs: INSTANSI_INPUTS },
+      { value: 'perusahaan', label: 'Company / Corporation / LLC', description: 'Corporate letterhead + official contact', inputs: INSTANSI_INPUTS },
+      { value: 'instansi', label: 'Government Agency / Department / School', description: 'Official government letterhead', inputs: INSTANSI_INPUTS },
+      { value: 'organisasi', label: 'Organization / Committee / Community', description: 'Committee/organization secretariat letterhead', inputs: INSTANSI_INPUTS },
+      { value: 'pribadi', label: 'Individual / Personal', description: 'Individual sender identity', inputs: INSTANSI_INPUTS },
     ],
   },
   {
@@ -242,10 +242,10 @@ export const WIZARD_QUESTIONS = [
     question: 'Dokumen ini ditujukan kepada siapa dan di mana?',
     hint: 'Dipakai pada blok "Kepada Yth." serta sapaan pembuka.',
     options: [
-      { value: 'internal', label: 'Pimpinan Internal / Direksi / Atasan', inputs: PENERIMA_INPUTS },
-      { value: 'klien', label: 'Klien / Mitra Bisnis / Sponsor', inputs: PENERIMA_INPUTS },
-      { value: 'pemerintah', label: 'Instansi Pemerintah / Lembaga Publik', inputs: PENERIMA_INPUTS },
-      { value: 'umum', label: 'Umum / Peserta Acara / Investor', inputs: PENERIMA_INPUTS },
+      { value: 'internal', label: 'Internal Leadership / Board / Manager', inputs: PENERIMA_INPUTS },
+      { value: 'klien', label: 'Client / Business Partner / Sponsor', inputs: PENERIMA_INPUTS },
+      { value: 'pemerintah', label: 'Government Agency / Public Institution', inputs: PENERIMA_INPUTS },
+      { value: 'umum', label: 'General Public / Event Participants / Investors', inputs: PENERIMA_INPUTS },
     ],
   },
 
@@ -279,10 +279,10 @@ export const WIZARD_QUESTIONS = [
     question: 'Gaya bahasa dan tampilan visual apa yang kamu inginkan?',
     hint: 'Menentukan diksi naskah sekaligus aksen warna & kepadatan visual.',
     options: [
-      { value: 'formal', label: 'Resmi & Formal Nasional', description: 'Klasik instansi/PT Indonesia — baku, lengkap, berkop.' },
-      { value: 'modern', label: 'Modern & Profesional', description: 'Elegan korporat/agensi — bersih, terstruktur, enak dibaca.' },
-      { value: 'ringkas_eksekutif', label: 'Ringkas & Eksekutif', description: 'To-the-point, siap rapat & keputusan.' },
-      { value: 'kreatif', label: 'Kreatif & Persuasif', description: 'Cocok untuk pitching, sponsor, dan event.' },
+      { value: 'formal', label: 'Formal & Official', description: 'Classic corporate/government style — standard, complete, with letterhead.' },
+      { value: 'modern', label: 'Modern & Professional', description: 'Elegant corporate/agency style — clean, structured, easy to read.' },
+      { value: 'ringkas_eksekutif', label: 'Concise & Executive', description: 'To the point, ready for meetings & decisions.' },
+      { value: 'kreatif', label: 'Creative & Persuasive', description: 'Great for pitching, sponsors, and events.' },
     ],
   },
   {
@@ -325,9 +325,9 @@ export const WIZARD_QUESTIONS = [
     question: 'Seberapa lengkap panjang dokumen yang dibutuhkan?',
     hint: 'Menentukan jumlah bab/slide/sheet dan kedalaman pembahasan.',
     options: [
-      { value: 'ringkas', label: 'Ringkas', description: 'DOCX: 1–2 hal · PPTX: 5–7 slide · XLSX: 1 sheet fokus' },
-      { value: 'standar', label: 'Standar', description: 'DOCX: 3–5 hal · PPTX: 8–12 slide · XLSX: 2–3 sheet + ringkasan KPI' },
-      { value: 'komprehensif', label: 'Komprehensif / Lengkap', description: 'DOCX: 6+ hal · PPTX: 12+ slide · XLSX: multi-sheet lengkap + rumus' },
+      { value: 'ringkas', label: 'Concise', description: 'DOCX: 1–2 pages · PPTX: 5–7 slides · XLSX: 1 focused sheet' },
+      { value: 'standar', label: 'Standard', description: 'DOCX: 3–5 pages · PPTX: 8–12 slides · XLSX: 2–3 sheets + KPI summary' },
+      { value: 'komprehensif', label: 'Comprehensive / Complete', description: 'DOCX: 6+ pages · PPTX: 12+ slides · XLSX: full multi-sheet + formulas' },
     ],
   },
   {
@@ -400,13 +400,13 @@ export function validateAnswers(rawAnswers) {
     const fields = entry?.fields && typeof entry.fields === 'object' ? entry.fields : {};
     const note = clampText(String(entry?.note ?? '').replace(/\r\n/g, '\n').trim(), 400);
     if (!value) {
-      errors[question.id] = 'Pertanyaan ini wajib dijawab.';
+      errors[question.id] = 'This question is required.';
       answers[question.id] = { value: '', fields: {}, note };
       continue;
     }
     const option = optionOf(question, value);
     if (!option) {
-      errors[question.id] = 'Pilihan tidak dikenali. Pilih salah satu opsi yang tersedia.';
+      errors[question.id] = 'Unrecognized option. Please choose one of the available options.';
       answers[question.id] = { value, fields: {}, note };
       continue;
     }
@@ -418,9 +418,9 @@ export function validateAnswers(rawAnswers) {
       cleaned[input.key] = next;
       if (fieldError) continue;
       if (input.required && !next) {
-        fieldError = `${input.label.replace(/\s*\(.*?\)\s*$/, '')} wajib diisi.`;
+        fieldError = `${input.label.replace(/\s*\(.*?\)\s*$/, '')} is required.`;
       } else if (input.type === 'date' && next && !DATE_RE.test(next)) {
-        fieldError = `${input.label} harus berupa tanggal yang valid.`;
+        fieldError = `${input.label} must be a valid date.`;
       }
     }
     if (fieldError) errors[question.id] = fieldError;
@@ -443,8 +443,8 @@ function smartCase(value) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Judul dokumen dari permintaan awal user (dipakai saat opsi "sesuaikan otomatis"). */
-export function deriveTitleFromPrompt(prompt, fallback = 'Dokumen Profesional') {
+/** Document title derived from the user's initial request (used by the "adapt automatically" option). */
+export function deriveTitleFromPrompt(prompt, fallback = 'Professional Document') {
   let text = String(prompt || '').replace(/\s+/g, ' ').trim();
   if (!text) return fallback;
   const quoted = text.match(/["“”'‘’](.{3,120})["“”'‘’]/);
@@ -510,27 +510,27 @@ export function buildWizardContext({ answers = {}, prompt = '', now = new Date()
   const jenis = pick('jenis').value || 'proposal';
   const jenisLain = f('jenis', 'jenis_lain') || String(pick('jenis').note || '').trim();
   const jenisLabel = jenis === 'lainnya'
-    ? (jenisLain || 'Dokumen')
-    : (labelOf('jenis', jenis) || 'Proposal / Pengajuan Dana');
+    ? (jenisLain || 'Document')
+    : (labelOf('jenis', jenis) || 'Proposal / Funding Request');
 
   const judulCustom = pick('judul').value === 'custom' ? f('judul', 'judul') : '';
   const temaCustom = pick('judul').value === 'custom' ? f('judul', 'tema') : '';
   const derived = deriveTitleFromPrompt(prompt, '');
-  const judul = judulCustom || derived || 'Dokumen Profesional';
+  const judul = judulCustom || derived || 'Professional Document';
   const tema = temaCustom || derived || judul;
 
   const instansi = {
     jenis: pick('instansi').value || 'perusahaan',
-    jenisLabel: labelOf('instansi', pick('instansi').value) || 'Perusahaan / PT / CV',
-    nama: f('instansi', 'nama') || 'Instansi',
+    jenisLabel: labelOf('instansi', pick('instansi').value) || 'Company / Corporation',
+    nama: f('instansi', 'nama') || 'Organization',
     alamat: f('instansi', 'alamat') || '',
     kontak: f('instansi', 'kontak') || '',
   };
 
   const penerima = {
     jenis: pick('penerima').value || 'klien',
-    jenisLabel: labelOf('penerima', pick('penerima').value) || 'Klien / Mitra Bisnis / Sponsor',
-    tujuan: f('penerima', 'tujuan') || 'Pihak yang Berkepentingan',
+    jenisLabel: labelOf('penerima', pick('penerima').value) || 'Client / Business Partner',
+    tujuan: f('penerima', 'tujuan') || 'Stakeholders',
     lokasi: f('penerima', 'lokasi') || '',
   };
 
@@ -553,23 +553,23 @@ export function buildWizardContext({ answers = {}, prompt = '', now = new Date()
   const fieldsTtd = pick('penandatangan').fields || {};
   let parties = [];
   if (modeTtd === '1') {
-    parties = [partyFromFields(fieldsTtd, '', 'Hormat kami,', true)];
+    parties = [partyFromFields(fieldsTtd, '', 'Sincerely,', true)];
   } else if (modeTtd === '2') {
     parties = [
-      partyFromFields(fieldsTtd, '', 'Hormat kami,', false),
-      partyFromFields(fieldsTtd, 'dua_', 'Menyetujui,', true),
+      partyFromFields(fieldsTtd, '', 'Sincerely,', false),
+      partyFromFields(fieldsTtd, 'dua_', 'Approved by,', true),
     ];
   } else if (modeTtd === '3') {
     parties = [
-      partyFromFields(fieldsTtd, '', 'Pemohon,', false),
-      partyFromFields(fieldsTtd, 'dua_', 'Ketua,', false),
-      partyFromFields(fieldsTtd, 'tiga_', 'Mengetahui / Menyetujui,', true),
+      partyFromFields(fieldsTtd, '', 'Applicant,', false),
+      partyFromFields(fieldsTtd, 'dua_', 'Chairperson,', false),
+      partyFromFields(fieldsTtd, 'tiga_', 'Acknowledged / Approved,', true),
     ];
   }
   parties = parties.map((party) => ({
     ...party,
     nama: party.nama || instansi.nama,
-    jabatan: party.jabatan || 'Pimpinan',
+    jabatan: party.jabatan || 'Director',
   }));
 
   return {
@@ -598,29 +598,29 @@ export function buildWizardContext({ answers = {}, prompt = '', now = new Date()
 export function summarizeAnswers(answers = {}, { prompt = '', now = new Date() } = {}) {
   const ctx = buildWizardContext({ answers, prompt, now });
   const lines = [
-    'PAKET JAWABAN WAJIB (10/10) — SEMUA DATA DI BAWAH WAJIB DIPAKAI:',
-    `1. Format file: ${labelOf('format', ctx.docType) || ctx.docType}`,
-    `2. Jenis & tujuan: ${ctx.jenisLabel}`,
-    `3. Judul & tema: "${ctx.judul}" — tema: ${ctx.tema}`,
-    `4. Instansi (${ctx.instansi.jenisLabel}): ${ctx.instansi.nama} · ${ctx.instansi.alamat} · ${ctx.instansi.kontak}`,
-    `5. Penerima (${ctx.penerima.jenisLabel}): ${ctx.penerima.tujuan} · di ${ctx.penerima.lokasi}`,
-    `6. Kota & tanggal: ${ctx.waktu.kota}, ${ctx.waktu.tanggalLabel} · Nomor: ${ctx.waktu.nomor}`,
-    `7. Gaya bahasa & visual: ${ctx.gayaLabel}`,
-    `8. Data kunci (mode ${ctx.data.mode}): ${ctx.data.rincian ? ctx.data.rincian.replace(/\n+/g, ' | ') : '(tanpa angka spesifik — susun narasi lengkap)'}`,
-    `9. Panjang: ${ctx.panjangLabel}`,
-    `10. Penanda tangan (${ctx.penandatangan.mode === 'none' ? 'tanpa blok tanda tangan' : `${ctx.penandatangan.mode} pihak`}):`,
+    'MANDATORY ANSWER PACK (10/10) — ALL DATA BELOW MUST BE USED:',
+    `1. File format: ${labelOf('format', ctx.docType) || ctx.docType}`,
+    `2. Type & purpose: ${ctx.jenisLabel}`,
+    `3. Title & theme: "${ctx.judul}" — theme: ${ctx.tema}`,
+    `4. Organization (${ctx.instansi.jenisLabel}): ${ctx.instansi.nama} · ${ctx.instansi.alamat} · ${ctx.instansi.kontak}`,
+    `5. Recipient (${ctx.penerima.jenisLabel}): ${ctx.penerima.tujuan} · in ${ctx.penerima.lokasi}`,
+    `6. City & date: ${ctx.waktu.kota}, ${ctx.waktu.tanggalLabel} · Number: ${ctx.waktu.nomor}`,
+    `7. Language & visual style: ${ctx.gayaLabel}`,
+    `8. Key data (mode ${ctx.data.mode}): ${ctx.data.rincian ? ctx.data.rincian.replace(/\n+/g, ' | ') : '(no specific figures — write the full narrative)'}`,
+    `9. Length: ${ctx.panjangLabel}`,
+    `10. Signer (${ctx.penandatangan.mode === 'none' ? 'no signature block' : `${ctx.penandatangan.mode} parties`}):`,
   ];
   ctx.penandatangan.parties.forEach((party, index) => {
-    lines.push(`    - Pihak ${index + 1} (${party.label.replace(/,$/, '')}): ${party.nama} · ${party.jabatan}${party.nip ? ` · NIP/NIK ${party.nip}` : ''}`);
+    lines.push(`    - Party ${index + 1} (${party.label.replace(/,$/, '')}): ${party.nama} · ${party.jabatan}${party.nip ? ` · ID No. ${party.nip}` : ''}`);
   });
   const notes = WIZARD_QUESTIONS
     .map((question) => ({ number: question.number, note: String(answers[question.id]?.note || '').trim() }))
     .filter((item) => item.note);
   if (notes.length) {
-    lines.push('Catatan tambahan dari user (wajib dipatuhi):');
-    notes.forEach((item) => lines.push(`    - Pertanyaan ${item.number}: ${item.note}`));
+    lines.push('Additional notes from the user (must be followed):');
+    notes.forEach((item) => lines.push(`    - Question ${item.number}: ${item.note}`));
   }
-  if (ctx.prompt) lines.push(`Permintaan awal user: ${ctx.prompt}`);
+  if (ctx.prompt) lines.push(`User's initial request: ${ctx.prompt}`);
   return { text: lines.join('\n'), ctx };
 }
 

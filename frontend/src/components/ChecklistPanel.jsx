@@ -77,12 +77,12 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
   return (
     <section
       className="shrink-0 rounded-card border border-line bg-surface px-3 py-2 shadow-card"
-      aria-label="Progres kelengkapan dokumen"
+      aria-label="Document completeness progress"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <p className="truncate text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-muted">
-            Kelengkapan Draf
+            Draft Completeness
           </p>
           {isFinal ? (
             <motion.span
@@ -91,7 +91,7 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
               className="whitespace-nowrap font-display text-[0.78rem] leading-none"
               style={{ color: 'var(--ok)' }}
             >
-              100% Final • Siap Export
+              100% Final • Ready to Export
             </motion.span>
           ) : (
             <motion.span
@@ -103,7 +103,7 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
               {percent}%
             </motion.span>
           )}
-          {loading && <span className="text-[0.6rem] text-muted">memperbarui…</span>}
+          {loading && <span className="text-[0.6rem] text-muted">updating…</span>}
         </div>
 
         <button
@@ -113,7 +113,7 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
           aria-controls="checklist-detail"
           className="inline-flex shrink-0 items-center gap-1 rounded-pill border border-line bg-surface2 px-2 py-0.5 text-[0.62rem] font-semibold text-muted transition hover:border-accent hover:text-accent"
         >
-          {expanded ? 'Tutup' : 'Detail'}
+          {expanded ? 'Close' : 'Details'}
           <ChevronIcon open={expanded} />
         </button>
       </div>
@@ -121,7 +121,7 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
       <div
         className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-line/70"
         role="progressbar"
-        aria-label="Kelengkapan draf"
+        aria-label="Draft completeness"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={isFinal ? 100 : percent}
@@ -147,13 +147,13 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
       {isFinal ? (
         <p className="mt-1.5 flex items-center gap-1.5 text-[0.62rem] leading-none" style={{ color: 'var(--ok)' }}>
           <span aria-hidden="true">●</span>
-          <span className="font-semibold">100% Final • Siap Export</span>
-          <span className="text-muted">— {total} bagian terisi lengkap, tanpa placeholder merah</span>
+          <span className="font-semibold">100% Final • Ready to Export</span>
+          <span className="text-muted">— {total} sections fully filled, no red placeholders</span>
         </p>
       ) : (
         <p className="mt-1.5 flex items-center gap-1 text-[0.62rem] leading-none text-muted">
           <span className="tabular-nums">
-            <span className="font-semibold text-ok">{done}</span> terisi
+            <span className="font-semibold text-ok">{done}</span> filled
           </span>
           <span aria-hidden="true" className="text-muted/50">•</span>
           <span className="tabular-nums">
@@ -161,10 +161,10 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
           </span>
           <span aria-hidden="true" className="text-muted/50">•</span>
           <span className="tabular-nums">
-            <span className="font-semibold text-fg">{pending}</span> menunggu
+            <span className="font-semibold text-fg">{pending}</span> pending
           </span>
           {total > 0 && (
-            <span className="ml-auto text-[0.58rem] tabular-nums text-muted/80">{total} slot</span>
+            <span className="ml-auto text-[0.58rem] tabular-nums text-muted/80">{total} slots</span>
           )}
         </p>
       )}
@@ -185,12 +185,12 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
                       {item.label}
                     </p>
                     {item.status === 'manual_red' && (
-                      <p className="text-[0.68rem] text-phfg">placeholder merah — ganti manual sebelum dikirim</p>
+                      <p className="text-[0.68rem] text-phfg">red placeholder — replace it manually before sending</p>
                     )}
                   </div>
                   {item.required && item.status === 'pending' && (
                     <span className="mt-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-accent">
-                      wajib
+                      required
                     </span>
                   )}
                 </motion.li>
@@ -198,7 +198,7 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
             </ul>
           ) : (
             <p className="px-1 py-1 text-[0.74rem] text-muted">
-              {loading ? 'Memuat slot…' : 'Belum ada slot yang dimuat.'}
+              {loading ? 'Loading slots…' : 'No slots have been loaded yet.'}
             </p>
           )}
         </div>

@@ -39,30 +39,46 @@ export function parseNumberLoose(raw) {
   return Number.isFinite(num) ? num : null;
 }
 
-const ANGKA = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 
-function terbilangValue(n) {
-  if (n < 12) return ANGKA[n];
-  if (n < 20) return `${terbilangValue(n - 10)} belas`;
-  if (n < 100) return `${terbilangValue(Math.floor(n / 10))} puluh ${terbilangValue(n % 10)}`.trim();
-  if (n < 200) return `seratus ${terbilangValue(n - 100)}`.trim();
-  if (n < 1000) return `${terbilangValue(Math.floor(n / 100))} ratus ${terbilangValue(n % 100)}`.trim();
-  if (n < 2000) return `seribu ${terbilangValue(n - 1000)}`.trim();
-  if (n < 1_000_000) return `${terbilangValue(Math.floor(n / 1000))} ribu ${terbilangValue(n % 1000)}`.trim();
-  if (n < 1_000_000_000) return `${terbilangValue(Math.floor(n / 1_000_000))} juta ${terbilangValue(n % 1_000_000)}`.trim();
-  if (n < 1_000_000_000_000) return `${terbilangValue(Math.floor(n / 1_000_000_000))} miliar ${terbilangValue(n % 1_000_000_000)}`.trim();
-  return `${terbilangValue(Math.floor(n / 1_000_000_000_000))} triliun ${terbilangValue(n % 1_000_000_000_000)}`.trim();
+function wordsUnder1000(n) {
+  if (n < 20) return ONES[n];
+  if (n < 100) {
+    const rest = n % 10;
+    return `${TENS[Math.floor(n / 10)]}${rest ? `-${ONES[rest]}` : ''}`;
+  }
+  const rest = n % 100;
+  return `${ONES[Math.floor(n / 100)]} hundred${rest ? ` ${wordsUnder1000(rest)}` : ''}`;
 }
 
-/** `1500000` → `satu juta lima ratus ribu rupiah`. */
+function terbilangValue(n) {
+  if (n < 1000) return wordsUnder1000(n);
+  const scales = [
+    [1_000_000_000_000, 'trillion'],
+    [1_000_000_000, 'billion'],
+    [1_000_000, 'million'],
+    [1_000, 'thousand'],
+  ];
+  for (const [unit, name] of scales) {
+    if (n >= unit) {
+      const rest = n % unit;
+      const head = `${terbilangValue(Math.floor(n / unit))} ${name}`;
+      return rest ? `${head} ${terbilangValue(rest)}` : head;
+    }
+  }
+  return wordsUnder1000(n);
+}
+
+/** `1500000` → `one million five hundred thousand rupiah`. */
 export function terbilang(value) {
   const num = Math.floor(Math.abs(Number(value) || 0));
-  if (!num) return 'nol rupiah';
+  if (!num) return 'zero rupiah';
   return `${terbilangValue(num).replace(/\s+/g, ' ').trim()} rupiah`;
 }
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function romanOf(n) {
   return ROMAN[n] || String(n);
@@ -154,7 +170,7 @@ export function parseRincian(text) {
       if (price && price > 0 && looksMoney) {
         const label = capitalize(labelMatch[1].replace(/[\s,:;-]+$/, ''));
         if (TOTAL_LABEL_RE.test(label)) totals.push({ label, amount: Math.round(price) });
-        else items.push({ name: label, qty: 1, unit: 'paket', price });
+        else items.push({ name: label, qty: 1, unit: 'packages', price });
         continue;
       }
     }
@@ -162,7 +178,7 @@ export function parseRincian(text) {
     if (amountMatch) {
       const price = parseNumberLoose(amountMatch[2]);
       if (price && price > 0) {
-        items.push({ name: capitalize(amountMatch[1].replace(/[\s,:;-]+$/, '')), qty: 1, unit: 'paket', price });
+        items.push({ name: capitalize(amountMatch[1].replace(/[\s,:;-]+$/, '')), qty: 1, unit: 'packages', price });
         continue;
       }
     }
@@ -228,42 +244,42 @@ function scaleItemsToTotal(items, target) {
 /** Bank item estimasi realistis per jenis dokumen (dipakai mode "estimasi"). */
 const ESTIMASI_BANK = {
   proposal: [
-    { name: 'Konsumsi peserta dan narasumber', qty: 50, unit: 'porsi', price: 35_000 },
-    { name: 'Honor narasumber', qty: 2, unit: 'orang', price: 750_000 },
-    { name: 'Sewa venue dan perlengkapan', qty: 1, unit: 'paket', price: 2_500_000 },
-    { name: 'Publikasi dan dokumentasi kegiatan', qty: 1, unit: 'paket', price: 1_250_000 },
-    { name: 'ATK dan materi cetak peserta', qty: 50, unit: 'paket', price: 25_000 },
-    { name: 'Transportasi tim pelaksana', qty: 5, unit: 'hari', price: 200_000 },
-    { name: 'Moderator dan pembawa acara', qty: 2, unit: 'orang', price: 300_000 },
+    { name: 'Participant & speaker meals', qty: 50, unit: 'portions', price: 35_000 },
+    { name: 'Speaker honorarium', qty: 2, unit: 'people', price: 750_000 },
+    { name: 'Venue & equipment rental', qty: 1, unit: 'packages', price: 2_500_000 },
+    { name: 'Event publication & documentation', qty: 1, unit: 'packages', price: 1_250_000 },
+    { name: 'Stationery & printed participant materials', qty: 50, unit: 'packages', price: 25_000 },
+    { name: 'Implementation team transport', qty: 5, unit: 'days', price: 200_000 },
+    { name: 'Moderator & host', qty: 2, unit: 'people', price: 300_000 },
   ],
   laporan: [
-    { name: 'Gaji dan tunjangan tim pelaksana', qty: 3, unit: 'orang', price: 4_500_000 },
-    { name: 'Sewa kantor dan utilitas', qty: 1, unit: 'bulan', price: 3_200_000 },
-    { name: 'Operasional kendaraan', qty: 1, unit: 'bulan', price: 1_800_000 },
-    { name: 'Pemasaran dan iklan digital', qty: 1, unit: 'paket', price: 2_400_000 },
-    { name: 'Perangkat dan lisensi perangkat lunak', qty: 1, unit: 'paket', price: 1_750_000 },
-    { name: 'Pelatihan dan pengembangan staf', qty: 4, unit: 'orang', price: 650_000 },
+    { name: 'Implementation team salaries & benefits', qty: 3, unit: 'people', price: 4_500_000 },
+    { name: 'Office rent & utilities', qty: 1, unit: 'months', price: 3_200_000 },
+    { name: 'Vehicle operations', qty: 1, unit: 'months', price: 1_800_000 },
+    { name: 'Marketing & digital advertising', qty: 1, unit: 'packages', price: 2_400_000 },
+    { name: 'Hardware & software licenses', qty: 1, unit: 'packages', price: 1_750_000 },
+    { name: 'Staff training & development', qty: 4, unit: 'people', price: 650_000 },
   ],
   presentasi: [
-    { name: 'Produksi materi presentasi dan video', qty: 1, unit: 'paket', price: 3_500_000 },
-    { name: 'Lisensi aset visual dan fotografi', qty: 1, unit: 'paket', price: 1_200_000 },
-    { name: 'Sewa perangkat presentasi', qty: 1, unit: 'paket', price: 1_800_000 },
-    { name: 'Honor desainer dan copywriter', qty: 2, unit: 'orang', price: 900_000 },
+    { name: 'Presentation material & video production', qty: 1, unit: 'packages', price: 3_500_000 },
+    { name: 'Visual asset & photography licenses', qty: 1, unit: 'packages', price: 1_200_000 },
+    { name: 'Presentation equipment rental', qty: 1, unit: 'packages', price: 1_800_000 },
+    { name: 'Designer & copywriter fees', qty: 2, unit: 'people', price: 900_000 },
   ],
   legal: [
-    { name: 'Penyusunan dan reviu dokumen hukum', qty: 1, unit: 'paket', price: 3_000_000 },
-    { name: 'Bea materai dan legalisasi', qty: 4, unit: 'dokumen', price: 25_000 },
-    { name: 'Administrasi dan penggandaan', qty: 1, unit: 'paket', price: 350_000 },
+    { name: 'Legal document drafting & review', qty: 1, unit: 'packages', price: 3_000_000 },
+    { name: 'Stamp duty & legalization', qty: 4, unit: 'documents', price: 25_000 },
+    { name: 'Administration & duplication', qty: 1, unit: 'packages', price: 350_000 },
   ],
   surat: [
-    { name: 'Penggandaan dan distribusi surat', qty: 1, unit: 'paket', price: 300_000 },
-    { name: 'Materai dan administrasi korespondensi', qty: 4, unit: 'dokumen', price: 25_000 },
+    { name: 'Letter duplication & distribution', qty: 1, unit: 'packages', price: 300_000 },
+    { name: 'Stamp duty & correspondence administration', qty: 4, unit: 'documents', price: 25_000 },
   ],
   lainnya: [
-    { name: 'Operasional utama kegiatan', qty: 1, unit: 'paket', price: 4_500_000 },
-    { name: 'Materi, cetak, dan perlengkapan', qty: 1, unit: 'paket', price: 1_250_000 },
-    { name: 'Dokumentasi dan publikasi', qty: 1, unit: 'paket', price: 900_000 },
-    { name: 'Cadangan operasional (5%)', qty: 1, unit: 'paket', price: 350_000 },
+    { name: 'Main event operations', qty: 1, unit: 'packages', price: 4_500_000 },
+    { name: 'Materials, printing & supplies', qty: 1, unit: 'packages', price: 1_250_000 },
+    { name: 'Documentation & publication', qty: 1, unit: 'packages', price: 900_000 },
+    { name: 'Operational contingency (5%)', qty: 1, unit: 'packages', price: 350_000 },
   ],
 };
 
@@ -277,7 +293,7 @@ function estimatedItems(ctx, count) {
   for (let i = 0; i < count; i += 1) {
     const base = pool[i % pool.length];
     const round = Math.floor(i / pool.length);
-    items.push({ ...base, name: round > 0 ? `${base.name} (tahap ${round + 1})` : base.name });
+    items.push({ ...base, name: round > 0 ? `${base.name} (phase ${round + 1})` : base.name });
   }
   return items;
 }
@@ -285,12 +301,12 @@ function estimatedItems(ctx, count) {
 function defaultPoints(ctx) {
   const subject = ctx.tema || ctx.judul;
   const base = [
-    `Kebutuhan ${subject} diselesaikan secara terukur dan terdokumentasi.`,
-    `Alur kerja ${ctx.instansi.nama} menjadi lebih efisien dan mudah diaudit.`,
-    `Progres dilaporkan berkala kepada ${ctx.penerima.tujuan}.`,
-    `Kualitas hasil akhir dijaga sesuai standar mutu internal organisasi.`,
-    `Dampak kegiatan dievaluasi memakai indikator yang jelas dan terukur.`,
-    `Risiko utama dimitigasi lewat rencana cadangan yang sudah disiapkan.`,
+    `The need for ${subject} is fulfilled in a measurable, well-documented way.`,
+    `${ctx.instansi.nama} workflows become more efficient and easier to audit.`,
+    `Progress is reported regularly to ${ctx.penerima.tujuan}.`,
+    `Final quality is maintained to the organization's internal standards.`,
+    `The impact is evaluated using clear, measurable indicators.`,
+    `Key risks are mitigated through a prepared contingency plan.`,
   ];
   const count = ctx.panjang === 'ringkas' ? 3 : (ctx.panjang === 'standar' ? 4 : 6);
   return base.slice(0, count);
@@ -298,26 +314,26 @@ function defaultPoints(ctx) {
 
 function defaultSchedule(ctx) {
   const steps = [
-    { kegiatan: 'Koordinasi awal & penetapan ruang lingkup', durasi: 3 },
-    { kegiatan: 'Penyusunan rencana kerja rinci & pembagian tugas', durasi: 4 },
-    { kegiatan: 'Pelaksanaan utama sesuai ruang lingkup', durasi: 10 },
-    { kegiatan: 'Evaluasi hasil & penyusunan laporan', durasi: 3 },
-    { kegiatan: 'Presentasi hasil kepada pemberi tugas', durasi: 2 },
-    { kegiatan: 'Serah terima dokumen & penutupan', durasi: 2 },
+    { kegiatan: 'Kickoff coordination & scope definition', durasi: 3 },
+    { kegiatan: 'Detailed work plan & task assignment', durasi: 4 },
+    { kegiatan: 'Main execution per the agreed scope', durasi: 10 },
+    { kegiatan: 'Outcome evaluation & report preparation', durasi: 3 },
+    { kegiatan: 'Results presentation to the requester', durasi: 2 },
+    { kegiatan: 'Document handover & closing', durasi: 2 },
   ];
   const count = SCHEDULE_COUNT[ctx.panjang] || 4;
-  const statuses = ['Selesai', 'Selesai', 'Proses', 'Belum', 'Belum', 'Belum'];
+  const statuses = ['DONE', 'DONE', 'IN PROGRESS', 'PENDING', 'PENDING', 'PENDING'];
   let cursor = 0;
   return steps.slice(0, count).map((step, index) => {
     const mulai = addDays(ctx.waktu.tanggalIso, cursor);
     cursor += step.durasi;
     const selesai = addDays(ctx.waktu.tanggalIso, cursor);
     return {
-      tahap: `Tahap ${index + 1}`,
+      tahap: `Phase ${index + 1}`,
       kegiatan: step.kegiatan,
       mulai,
       selesai,
-      status: statuses[index] || 'Belum',
+      status: statuses[index] || 'PENDING',
     };
   });
 }
@@ -410,9 +426,9 @@ function budgetTable(plan) {
     `<td style="text-align:right">${rupiah(row.total)}</td></tr>`,
   ].join('')).join('');
   return [
-    '<table><thead><tr><th>No</th><th>Uraian</th><th>Volume</th><th>Satuan</th><th>Harga Satuan</th><th>Jumlah</th></tr></thead>',
-    `<tbody>${rows}</tbody><tfoot><tr><td colspan="5">Total Anggaran</td><td>${rupiah(plan.total)}</td></tr></tfoot></table>`,
-    `${P_JUST}<strong>Terbilang:</strong> ${esc(capitalize(terbilang(plan.total)))}.</p>`,
+    '<table><thead><tr><th>No</th><th>Description</th><th>Volume</th><th>Unit</th><th>Unit Price</th><th>Amount</th></tr></thead>',
+    `<tbody>${rows}</tbody><tfoot><tr><td colspan="5">Total Budget</td><td>${rupiah(plan.total)}</td></tr></tfoot></table>`,
+    `${P_JUST}<strong>In words:</strong> ${esc(capitalize(terbilang(plan.total)))}.</p>`,
   ].join('');
 }
 
@@ -424,7 +440,7 @@ function scheduleTable(schedule) {
     `<td style="text-align:center">${esc(formatTanggalSingkat(step.selesai))}</td>`,
     `<td style="text-align:center">${esc(step.status)}</td></tr>`,
   ].join('')).join('');
-  return `<table><thead><tr><th>Tahap</th><th>Kegiatan</th><th>Mulai</th><th>Selesai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table><thead><tr><th>Phase</th><th>Activity</th><th>Start</th><th>End</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function kopSurat(ctx) {
@@ -441,31 +457,31 @@ function kopSurat(ctx) {
 }
 
 function metadataBlock(ctx) {
-  const lampiran = ctx.panjang === 'ringkas' ? '1 (satu) berkas' : `${ctx.panjang === 'komprehensif' ? 3 : 2} (dua) berkas`;
+  const lampiran = ctx.panjang === 'ringkas' ? '1 (one) file' : `${ctx.panjang === 'komprehensif' ? 3 : 2} (two) files`;
   return [
     '<table class="no-border"><tbody><tr>',
-    `<td style="width:58%;vertical-align:top;text-align:left"><p>Nomor&nbsp;&nbsp;&nbsp;: ${esc(ctx.waktu.nomor)}</p><p>Lampiran: ${esc(lampiran)}</p><p>Perihal&nbsp;&nbsp;: ${esc(ctx.judul)}</p></td>`,
+    `<td style="width:58%;vertical-align:top;text-align:left"><p>Number&nbsp;&nbsp;&nbsp;: ${esc(ctx.waktu.nomor)}</p><p>Attachment: ${esc(lampiran)}</p><p>Subject&nbsp;&nbsp;: ${esc(ctx.judul)}</p></td>`,
     `<td style="width:42%;vertical-align:top;text-align:right"><p>${esc(ctx.waktu.kota)}, ${esc(ctx.waktu.tanggalLabel)}</p></td>`,
     '</tr></tbody></table>',
-    `<p>Kepada Yth.<br><strong>${esc(ctx.penerima.tujuan)}</strong><br>di – ${esc(ctx.penerima.lokasi)}</p>`,
-    '<p>Dengan hormat,</p>',
+    `<p>To:<br><strong>${esc(ctx.penerima.tujuan)}</strong><br>in – ${esc(ctx.penerima.lokasi)}</p>`,
+    '<p>Dear Sir/Madam,</p>',
   ].join('');
 }
 
 function signatureBlock(ctx) {
   const parties = ctx.penandatangan.parties || [];
   if (ctx.penandatangan.mode === 'none' || !parties.length) {
-    return `${P_JUST}Dokumen ini diterbitkan secara elektronik oleh <strong>${esc(ctx.instansi.nama)}</strong> di ${esc(ctx.waktu.kota)} pada ${esc(ctx.waktu.tanggalLabel)} dan sah digunakan tanpa tanda tangan basah.</p>`;
+    return `${P_JUST}This document was issued electronically by <strong>${esc(ctx.instansi.nama)}</strong> in ${esc(ctx.waktu.kota)} on ${esc(ctx.waktu.tanggalLabel)} and is valid without a wet signature.</p>`;
   }
   const column = (party, { withDate = false } = {}) => [
     ...(withDate ? [`<p style="text-align:center">${esc(ctx.waktu.kota)}, ${esc(ctx.waktu.tanggalLabel)}</p>`] : []),
     `<p style="text-align:center">${esc(party.label)}</p>`,
     `<p style="text-align:center">${esc(party.jabatan)}</p>`,
     '<p>&nbsp;</p>',
-    party.stamp ? '<p class="stamp-box"><em>[Tanda Tangan &amp; Stempel]</em></p>' : '<p>&nbsp;</p>',
+    party.stamp ? '<p class="stamp-box"><em>[Signature &amp; Stamp]</em></p>' : '<p>&nbsp;</p>',
     `<p style="text-align:center"><u><strong>${esc(party.nama)}</strong></u></p>`,
     party.nip
-      ? `<p style="text-align:center">NIP/NIK: ${esc(party.nip)}</p>`
+      ? `<p style="text-align:center">ID No.: ${esc(party.nip)}</p>`
       : `<p style="text-align:center">${esc(ctx.instansi.nama)}</p>`,
   ].join('');
 
@@ -499,207 +515,207 @@ function docxSections(ctx, plan) {
   const add = (title, blocks) => sections.push({ title, blocks: blocks.filter(Boolean) });
 
   const latar = [
-    `${P_JUST}Kebutuhan akan ${esc(tema)} menjadi salah satu prioritas ${esc(instansi.nama)} pada periode berjalan. Perkembangan yang cepat menuntut perencanaan yang rapi, terukur, dan dapat dipertanggungjawabkan kepada ${esc(penerima.tujuan)}.</p>`,
-    brief ? '' : `${P_JUST}Melalui dokumen ${esc(judul)} ini, ${esc(instansi.nama)} memaparkan rancangan kerja secara menyeluruh mulai dari dasar pemikiran, ruang lingkup, tahapan pelaksanaan, hingga kebutuhan anggaran yang disusun secara realistis.</p>`,
-    deep ? `${P_JUST}Penyusunan rancangan ini juga mempertimbangkan pembelajaran dari pelaksanaan sebelumnya, masukan pemangku kepentingan, serta ketersediaan sumber daya yang dimiliki organisasi.</p>` : '',
+    `${P_JUST}The need for ${esc(tema)} is one of ${esc(instansi.nama)}'s priorities for the current period. Rapid developments demand planning that is tidy, measurable, and accountable to ${esc(penerima.tujuan)}.</p>`,
+    brief ? '' : `${P_JUST}Through this ${esc(judul)} document, ${esc(instansi.nama)} presents the work plan in full — from the rationale, scope, and implementation stages to a realistically prepared budget.</p>`,
+    deep ? `${P_JUST}This plan also considers lessons from previous implementation, stakeholder input, and the resources available to the organization.</p>` : '',
   ];
 
   const penutup = [
-    `${P_JUST}Demikian ${esc(String(ctx.jenisLabel).toLowerCase())} ini disampaikan. Kami berharap dokumen ini dapat menjadi dasar persetujuan dan tindak lanjut bersama ${esc(penerima.tujuan)}.</p>`,
-    brief ? '' : `${P_JUST}Atas perhatian, dukungan, dan kerja sama yang baik, kami sampaikan terima kasih.</p>`,
+    `${P_JUST}Thus this ${esc(String(ctx.jenisLabel).toLowerCase())} is submitted. We hope it can serve as the basis for approval and follow-up together with ${esc(penerima.tujuan)}.</p>`,
+    brief ? '' : `${P_JUST}Thank you for your attention, support, and kind cooperation.</p>`,
   ];
 
   if (ctx.jenis === 'surat') {
-    add('MAKSUD DAN TUJUAN', [
-      `${P_JUST}Sehubungan dengan ${esc(tema)}, kami menyampaikan ${esc(judul)} kepada ${esc(penerima.tujuan)}. Surat ini dibuat sebagai bentuk komunikasi resmi ${esc(instansi.nama)} yang sah dan dapat digunakan sebagaimana mestinya.</p>`,
-      brief ? '' : `${P_JUST}Adapun maksud penyampaian surat ini adalah untuk memperoleh dukungan, persetujuan, serta penetapan jadwal tindak lanjut sesuai kewenangan ${esc(penerima.tujuan)}.</p>`,
+    add('PURPOSE AND OBJECTIVES', [
+      `${P_JUST}With reference to ${esc(tema)}, we submit ${esc(judul)} to ${esc(penerima.tujuan)}. This letter is an official communication from ${esc(instansi.nama)} and is valid for its intended purpose.</p>`,
+      brief ? '' : `${P_JUST}The purpose of this letter is to obtain support, approval, and a follow-up schedule within ${esc(penerima.tujuan)}'s authority.</p>`,
     ]);
-    add('ISI SURAT', [
-      SUB('A', 'Pokok Permohonan', [
-        `${P_JUST}${esc(instansi.nama)} mengajukan ${esc(judul)} dengan ruang lingkup sebagai berikut.</p>`,
+    add('LETTER CONTENT', [
+      SUB('A', 'Request Details', [
+        `${P_JUST}${esc(instansi.nama)} submits ${esc(judul)} with the following scope.</p>`,
         NUM_LIST(plan.points),
       ]),
-      SUB('B', 'Ketentuan Pelaksanaan', [
-        brief ? '' : `${P_JUST}Seluruh kegiatan dilaksanakan sesuai ketentuan yang berlaku di ${esc(instansi.nama)}, dengan koordinasi berkelanjutan bersama ${esc(penerima.tujuan)}.</p>`,
+      SUB('B', 'Implementation Terms', [
+        brief ? '' : `${P_JUST}All activities are carried out under the rules applicable at ${esc(instansi.nama)}, with continuous coordination with ${esc(penerima.tujuan)}.</p>`,
         LIST([
-          `Pelaksanaan kegiatan dimulai setelah surat ini memperoleh persetujuan ${penerima.tujuan}.`,
-          `Penanggung jawab kegiatan adalah ${ctx.penandatangan.parties[0]?.nama || instansi.nama}.`,
-          'Perubahan ruang lingkup disepakati bersama secara tertulis.',
+          `Implementation starts once this letter is approved by ${penerima.tujuan}.`,
+          `The person in charge is ${ctx.penandatangan.parties[0]?.nama || instansi.nama}.`,
+          'Any scope change is agreed in writing by both sides.',
         ]),
       ]),
     ]);
-    add('PENUTUP', penutup);
+    add('CLOSING', penutup);
     return sections;
   }
 
   if (ctx.jenis === 'laporan') {
-    add('PENDAHULUAN', [
-      SUB('A', 'Dasar Pelaksanaan', latar),
-      SUB('B', 'Ruang Lingkup Laporan', [
-        `${P_JUST}Laporan ini memuat pelaksanaan ${esc(tema)}, realisasi penggunaan anggaran, capaian indikator, serta rekomendasi tindak lanjut untuk ${esc(penerima.tujuan)}.</p>`,
+    add('INTRODUCTION', [
+      SUB('A', 'Background', latar),
+      SUB('B', 'Report Scope', [
+        `${P_JUST}This report covers the implementation of ${esc(tema)}, budget realization, indicator achievement, and follow-up recommendations for ${esc(penerima.tujuan)}.</p>`,
       ]),
     ]);
-    add('PELAKSANAAN KEGIATAN', [
-      `${P_JUST}Pelaksanaan kegiatan berjalan sesuai rencana kerja yang telah ditetapkan. Ringkasan capaian utama adalah sebagai berikut.</p>`,
-      SUB('A', 'Capaian Utama', [LIST(plan.points)]),
-      SUB('B', 'Jadwal Pelaksanaan', [scheduleTable(plan.schedule)]),
+    add('IMPLEMENTATION', [
+      `${P_JUST}Implementation ran according to the approved work plan. The summary of key achievements is as follows.</p>`,
+      SUB('A', 'Key Achievements', [LIST(plan.points)]),
+      SUB('B', 'Implementation Schedule', [scheduleTable(plan.schedule)]),
     ]);
     if (plan.hasNumbers) {
-      add('REALISASI ANGGARAN', [
-        `${P_JUST}Realisasi penggunaan anggaran ${esc(judul)} tercatat pada tabel berikut. Seluruh nominal sudah diverifikasi oleh bagian keuangan ${esc(instansi.nama)}.</p>`,
+      add('BUDGET REALIZATION', [
+        `${P_JUST}Budget realization for ${esc(judul)} is recorded in the table below. All amounts have been verified by the finance team of ${esc(instansi.nama)}.</p>`,
         budgetTable(plan),
       ]);
     }
-    add('EVALUASI DAN TINDAK LANJUT', [
-      `${P_JUST}Evaluasi dilakukan terhadap ketepatan waktu, kualitas hasil, dan efisiensi anggaran. Secara umum pelaksanaan berjalan baik dengan beberapa catatan perbaikan.</p>`,
+    add('EVALUATION AND FOLLOW-UP', [
+      `${P_JUST}The evaluation covers timeliness, output quality, and budget efficiency. Overall implementation went well with a few notes for improvement.</p>`,
       brief ? '' : NUM_LIST([
-        'Ketepatan waktu pelaksanaan sesuai jadwal yang ditetapkan.',
-        'Kualitas hasil memenuhi standar mutu internal organisasi.',
-        'Efisiensi anggaran sesuai rencana, dengan sisa saldo dilaporkan transparan.',
-        `Tindak lanjut berupa penyempurnaan koordinasi bersama ${penerima.tujuan}.`,
+        'Implementation was on time per the approved schedule.',
+        'Output quality met the organization\'s internal quality standards.',
+        'Budget efficiency was on plan, with any remaining balance reported transparently.',
+        `Follow-up focuses on improving coordination with ${penerima.tujuan}.`,
       ]),
-      deep ? `${P_JUST}Rekomendasi jangka menengah diarahkan pada penguatan dokumentasi, digitalisasi pelaporan, dan penguatan kapasitas tim pelaksana agar periode berikutnya lebih efektif.</p>` : '',
+      deep ? `${P_JUST}Medium-term recommendations focus on stronger documentation, digital reporting, and building team capacity so the next period is more effective.</p>` : '',
     ]);
-    add('PENUTUP', penutup);
+    add('CLOSING', penutup);
     return sections;
   }
 
 
   if (ctx.jenis === 'legal') {
-    const partiesTable = (ctx.penandatangan.parties.length ? ctx.penandatangan.parties : [{ nama: instansi.nama, jabatan: 'Pimpinan' }])
-      .map((party, index) => `<tr><td style="text-align:center">Pihak ${romanOf(index + 1)}</td><td>${esc(party.nama)}</td><td>${esc(party.jabatan)}</td><td>${esc(instansi.nama)}</td></tr>`)
+    const partiesTable = (ctx.penandatangan.parties.length ? ctx.penandatangan.parties : [{ nama: instansi.nama, jabatan: 'Director' }])
+      .map((party, index) => `<tr><td style="text-align:center">Party ${romanOf(index + 1)}</td><td>${esc(party.nama)}</td><td>${esc(party.jabatan)}</td><td>${esc(instansi.nama)}</td></tr>`)
       .join('');
-    add('PARA PIHAK', [
-      `${P_JUST}Perjanjian kerja sama ini dibuat oleh dan antara pihak-pihak berikut, yang selanjutnya disebut Para Pihak:</p>`,
-      `<table><thead><tr><th>Pihak</th><th>Nama</th><th>Jabatan</th><th>Instansi</th></tr></thead><tbody>${partiesTable}</tbody></table>`,
+    add('THE PARTIES', [
+      `${P_JUST}This cooperation agreement is made by and between the following parties, hereinafter referred to as the Parties:</p>`,
+      `<table><thead><tr><th>Party</th><th>Name</th><th>Position</th><th>Organization</th></tr></thead><tbody>${partiesTable}</tbody></table>`,
     ]);
-    add('RUANG LINGKUP KERJA SAMA', [
-      `${P_JUST}Para Pihak sepakat bekerja sama dalam ${esc(tema)} sebagaimana dituangkan pada dokumen ${esc(judul)}.</p>`,
-      SUB('A', 'Lingkup Pekerjaan', [NUM_LIST(plan.points)]),
+    add('SCOPE OF COOPERATION', [
+      `${P_JUST}The Parties agree to cooperate on ${esc(tema)} as set out in the ${esc(judul)} document.</p>`,
+      SUB('A', 'Scope of Work', [NUM_LIST(plan.points)]),
     ]);
-    add('HAK DAN KEWAJIBAN PARA PIHAK', [
-      SUB('A', 'Kewajiban', [NUM_LIST([
-        'Melaksanakan lingkup pekerjaan sesuai standar mutu yang disepakati.',
-        'Menjaga kerahasiaan informasi yang diperoleh selama kerja sama.',
-        'Menyampaikan laporan progres secara berkala kepada pihak lain.',
+    add('RIGHTS AND OBLIGATIONS', [
+      SUB('A', 'Obligations', [NUM_LIST([
+        'Carry out the scope of work to the agreed quality standards.',
+        'Keep confidential any information obtained during the cooperation.',
+        'Provide periodic progress reports to the other party.',
       ])]),
-      SUB('B', 'Hak', [NUM_LIST([
-        'Memperoleh laporan progres dan hasil pekerjaan sesuai jadwal.',
-        'Memberikan masukan perbaikan atas pelaksanaan pekerjaan.',
-        'Mengakhiri kerja sama sesuai ketentuan pengakhiran yang disepakati.',
+      SUB('B', 'Rights', [NUM_LIST([
+        'Receive progress reports and deliverables on schedule.',
+        'Give improvement input on the work performed.',
+        'Terminate the cooperation per the agreed termination terms.',
       ])]),
     ]);
-    add('JANGKA WAKTU DAN PEMBIAYAAN', [
-      `${P_JUST}Kerja sama berlaku sejak tanggal penandatanganan sampai seluruh kewajiban Para Pihak dinyatakan selesai, yaitu pada ${esc(formatTanggalIndo(plan.schedule.at(-1)?.selesai || waktu.tanggalIso, waktu.tanggalLabel))}.</p>`,
+    add('TERM AND FINANCING', [
+      `${P_JUST}The cooperation is effective from the signing date until all obligations of the Parties are completed, namely on ${esc(formatTanggalIndo(plan.schedule.at(-1)?.selesai || waktu.tanggalIso, waktu.tanggalLabel))}.</p>`,
       plan.hasNumbers
         ? budgetTable(plan)
-        : `${P_JUST}Seluruh pembiayaan bersumber dari anggaran resmi ${esc(instansi.nama)} dengan mekanisme pertanggungjawaban sesuai ketentuan yang berlaku.</p>`,
+        : `${P_JUST}All financing comes from the official budget of ${esc(instansi.nama)} with accountability per the applicable rules.</p>`,
     ]);
     if (deep) {
-      add('PENYELESAIAN PERSELISIHAN', [
-        `${P_JUST}Setiap perselisihan diselesaikan terlebih dahulu secara musyawarah mufakat dalam tenggang waktu tiga puluh hari. Apabila tidak tercapai kesepakatan, Para Pihak menempuh jalur sesuai ketentuan hukum yang berlaku di Indonesia.</p>`,
+      add('DISPUTE RESOLUTION', [
+        `${P_JUST}Any dispute is first settled amicably within thirty days. If no agreement is reached, the Parties proceed under the applicable laws of Indonesia.</p>`,
       ]);
     }
-    add('KETENTUAN PENUTUP', [
-      `${P_JUST}Hal-hal yang belum diatur akan ditetapkan kemudian secara tertulis sebagai bagian tidak terpisahkan dari dokumen ini.</p>`,
+    add('CLOSING PROVISIONS', [
+      `${P_JUST}Matters not yet regulated will be decided later in writing as an inseparable part of this document.</p>`,
       ...penutup,
     ]);
     return sections;
   }
 
   if (ctx.jenis === 'presentasi') {
-    add('RINGKASAN EKSEKUTIF', [
-      `<blockquote class="callout" style="background-color:#F7F5F2;border-left:4px solid #A25524;padding:10px 14px"><p><strong>Inti pesan:</strong> ${esc(judul)} disiapkan untuk ${esc(penerima.tujuan)} sebagai panduan paparan ${esc(tema)}.</p></blockquote>`,
-      `${P_JUST}Materi ini disusun ringkas namun lengkap: menjelaskan kebutuhan, solusi yang ditawarkan ${esc(instansi.nama)}, rencana pelaksanaan, serta kebutuhan dukungan agar tujuan tercapai.</p>`,
+    add('EXECUTIVE SUMMARY', [
+      `<blockquote class="callout" style="background-color:#F7F5F2;border-left:4px solid #A25524;padding:10px 14px"><p><strong>Key message:</strong> ${esc(judul)} is prepared for ${esc(penerima.tujuan)} as a briefing guide for ${esc(tema)}.</p></blockquote>`,
+      `${P_JUST}This material is concise yet complete: it explains the need, the solution offered by ${esc(instansi.nama)}, the implementation plan, and the support required to reach the objectives.</p>`,
     ]);
-    add('LATAR BELAKANG DAN PELUANG', [
-      `${P_JUST}${esc(tema)} membuka peluang perbaikan yang nyata bagi ${esc(instansi.nama)} maupun ${esc(penerima.tujuan)}. Pemaparan ini menunjukkan alasan utama mengapa langkah tersebut perlu segera dilaksanakan.</p>`,
-      SUB('A', 'Poin Kunci', [LIST(plan.points)]),
+    add('BACKGROUND AND OPPORTUNITY', [
+      `${P_JUST}${esc(tema)} opens a real improvement opportunity for both ${esc(instansi.nama)} and ${esc(penerima.tujuan)}. This briefing explains the main reasons the step should be taken soon.</p>`,
+      SUB('A', 'Key Points', [LIST(plan.points)]),
     ]);
-    add('RENCANA TINDAK LANJUT', [
-      `${P_JUST}Implementasi disusun bertahap dengan penanggung jawab yang jelas dan indikator keberhasilan terukur.</p>`,
+    add('ACTION PLAN', [
+      `${P_JUST}Implementation is staged with clear owners and measurable success indicators.</p>`,
       scheduleTable(plan.schedule),
       plan.hasNumbers ? budgetTable(plan) : '',
     ]);
     if (deep) {
-      add('INDIKATOR KEBERHASILAN', [
+      add('SUCCESS INDICATORS', [
         NUM_LIST([
-          'Seluruh keluaran utama selesai sesuai jadwal yang disepakati.',
-          'Tingkat kepuasan pemangku kepentingan mencapai minimal 90%.',
-          'Laporan hasil tersedia lengkap dan dapat diaudit.',
-          'Rekomendasi perbaikan ditindaklanjuti pada siklus berikutnya.',
+          'All key outputs are completed per the agreed schedule.',
+          'Stakeholder satisfaction reaches at least 90%.',
+          'Result reports are complete and auditable.',
+          'Improvement recommendations are followed up in the next cycle.',
         ]),
       ]);
     }
-    add('PENUTUP', penutup);
+    add('CLOSING', penutup);
     return sections;
   }
 
   if (ctx.jenis === 'lainnya') {
     add('PENDAHULUAN', latar);
-    add('ISI DAN RINCIAN', [
-      `${P_JUST}Bagian ini memuat rincian pokok ${esc(judul)} yang disusun berdasarkan kebutuhan ${esc(penerima.tujuan)}.</p>`,
+    add('CONTENT AND DETAILS', [
+      `${P_JUST}This section contains the core details of ${esc(judul)}, prepared based on the needs of ${esc(penerima.tujuan)}.</p>`,
       LIST(plan.points),
       plan.hasNumbers ? budgetTable(plan) : '',
     ]);
-    if (!brief) add('JADWAL PELAKSANAAN', [scheduleTable(plan.schedule)]);
-    add('PENUTUP', penutup);
+    if (!brief) add('IMPLEMENTATION SCHEDULE', [scheduleTable(plan.schedule)]);
+    add('CLOSING', penutup);
     return sections;
   }
 
 
   /* ---- default: PROPOSAL / PENGAJUAN DANA ---- */
-  add('PENDAHULUAN', [
-    SUB('A', 'Latar Belakang', latar),
-    SUB('B', 'Tujuan Pengajuan', [NUM_LIST([
-      `Menyampaikan rancangan ${tema} secara lengkap kepada ${penerima.tujuan}.`,
-      'Memperoleh persetujuan pelaksanaan dan dukungan sumber daya yang diperlukan.',
-      'Menjadi acuan pelaksanaan, pemantauan, dan evaluasi kegiatan.',
+  add('INTRODUCTION', [
+    SUB('A', 'Background', latar),
+    SUB('B', 'Objectives', [NUM_LIST([
+      `Present the full ${tema} plan to ${penerima.tujuan}.`,
+      'Obtain approval to proceed and the necessary resource support.',
+      'Serve as the reference for implementation, monitoring, and evaluation.',
     ])]),
-    brief ? '' : SUB('C', 'Sasaran yang Dituju', [LIST([
-      `${penerima.tujuan} memperoleh gambaran utuh mengenai lingkup, jadwal, dan kebutuhan anggaran.`,
-      `Tim pelaksana ${instansi.nama} memiliki panduan kerja yang jelas.`,
-      'Seluruh keluaran dapat diukur dan dipertanggungjawabkan.',
+    brief ? '' : SUB('C', 'Target Audience', [LIST([
+      `${penerima.tujuan} gets a complete picture of the scope, schedule, and budget needs.`,
+      `The ${instansi.nama} implementation team has a clear work guide.`,
+      'All outputs are measurable and accountable.',
     ])]),
   ]);
-  add('RUANG LINGKUP', [
-    `${P_JUST}Ruang lingkup ${esc(judul)} mencakup kegiatan utama berikut.</p>`,
+  add('SCOPE', [
+    `${P_JUST}The scope of ${esc(judul)} covers the following main activities.</p>`,
     NUM_LIST(plan.points),
-    brief ? '' : `${P_JUST}Kegiatan di luar daftar tersebut dapat ditambahkan melalui persetujuan tertulis dari ${esc(penerima.tujuan)}.</p>`,
+    brief ? '' : `${P_JUST}Activities outside this list may be added with written approval from ${esc(penerima.tujuan)}.</p>`,
   ]);
-  add('RENCANA PELAKSANAAN', [
-    `${P_JUST}Pelaksanaan disusun dalam tahapan berikut dengan rentang waktu yang dapat dipantau bersama.</p>`,
+  add('IMPLEMENTATION PLAN', [
+    `${P_JUST}Implementation is arranged in the following phases with a timeline that can be monitored together.</p>`,
     scheduleTable(plan.schedule),
   ]);
   if (plan.hasNumbers) {
-    add('RINCIAN ANGGARAN', [
-      `${P_JUST}Kebutuhan anggaran ${esc(judul)} disusun berdasarkan harga satuan yang berlaku saat dokumen ini disusun.</p>`,
+    add('BUDGET DETAILS', [
+      `${P_JUST}The budget for ${esc(judul)} is based on unit prices applicable when this document was prepared.</p>`,
       budgetTable(plan),
-      `${P_JUST}Seluruh pembiayaan dipertanggungjawabkan dengan bukti yang sah sesuai ketentuan ${esc(instansi.nama)}.</p>`,
+      `${P_JUST}All spending is accounted for with valid evidence per ${esc(instansi.nama)}'s rules.</p>`,
     ]);
   }
   if (!brief) {
-    add('INDIKATOR KEBERHASILAN', [
-      `${P_JUST}Keberhasilan kegiatan diukur memakai indikator berikut.</p>`,
+    add('SUCCESS INDICATORS', [
+      `${P_JUST}Success is measured using the following indicators.</p>`,
       NUM_LIST([
-        'Keluaran utama selesai 100% sesuai lingkup yang disepakati.',
-        'Pelaksanaan tidak melewati jadwal yang ditetapkan.',
-        'Tingkat kepuasan pemangku kepentingan minimal 90%.',
-        'Laporan hasil disampaikan paling lambat 7 hari setelah kegiatan berakhir.',
+        'Key outputs are 100% complete per the agreed scope.',
+        'Implementation does not exceed the agreed schedule.',
+        'Stakeholder satisfaction is at least 90%.',
+        'The result report is submitted no later than 7 days after the activity ends.',
       ]),
     ]);
   }
   if (deep) {
-    add('RISIKO DAN MITIGASI', [
-      `${P_JUST}Beberapa risiko yang perlu diantisipasi beserta langkah mitigasinya adalah sebagai berikut.</p>`,
-      '<table><thead><tr><th>Risiko</th><th>Dampak</th><th>Mitigasi</th></tr></thead><tbody>',
-      '<tr><td>Perubahan jadwal mendadak</td><td>Keterlambatan keluaran</td><td>Penyesuaian jadwal &amp; penugasan tim cadangan</td></tr>',
-      '<tr><td>Keterbatasan anggaran</td><td>Pengurangan lingkup</td><td>Prioritas kegiatan inti &amp; efisiensi biaya satuan</td></tr>',
-      '<tr><td>Ketersediaan narasumber</td><td>Mutasi materi</td><td>Daftar narasumber pengganti yang sudah disiapkan</td></tr>',
+    add('RISKS AND MITIGATION', [
+      `${P_JUST}The risks to anticipate and their mitigation steps are as follows.</p>`,
+      '<table><thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead><tbody>',
+      '<tr><td>Sudden schedule changes</td><td>Delayed outputs</td><td>Schedule adjustment &amp; backup team assignment</td></tr>',
+      '<tr><td>Limited budget</td><td>Reduced scope</td><td>Prioritize core activities &amp; unit-cost efficiency</td></tr>',
+      '<tr><td>Speaker availability</td><td>Material reassignment</td><td>A prepared list of backup speakers</td></tr>',
       '</tbody></table>',
     ]);
   }
-  add('PENUTUP', penutup);
+  add('CLOSING', penutup);
   return sections;
 }
 
@@ -710,7 +726,7 @@ export function buildDocxHtml(ctx, plan) {
   const html = [
     kopSurat(ctx),
     metadataBlock(ctx),
-    `<blockquote class="callout" style="background-color:#F7F5F2;border-left:4px solid #A25524;padding:10px 14px"><p><strong>Ringkasan Eksekutif:</strong> ${esc(ctx.judul)} — ${esc(firstLine)}</p></blockquote>`,
+    `<blockquote class="callout" style="background-color:#F7F5F2;border-left:4px solid #A25524;padding:10px 14px"><p><strong>Executive Summary:</strong> ${esc(ctx.judul)} — ${esc(firstLine)}</p></blockquote>`,
     ...sections.map((section, index) => [
       `${P_JUST}<strong>${romanOf(index + 1)}. ${esc(section.title)}</strong></p>`,
       ...section.blocks,
@@ -742,7 +758,7 @@ const steps = (items) => `<ol>${items.map((item) => `<li>${esc(item)}</li>`).joi
 
 function slideBudgetTable(plan) {
   const rows = plan.rows.map((row) => `<tr><td>${esc(row.name)}</td><td>${row.qty} ${esc(row.unit)}</td><td>${rupiah(row.total)}</td></tr>`).join('');
-  return `<table><thead><tr><th>Uraian</th><th>Volume</th><th>Jumlah</th></tr></thead><tbody>${rows}<tr><td><strong>Total Anggaran</strong></td><td></td><td><strong>${rupiah(plan.total)}</strong></td></tr></tbody></table>`;
+  return `<table><thead><tr><th>Description</th><th>Volume</th><th>Amount</th></tr></thead><tbody>${rows}<tr><td><strong>Total Budget</strong></td><td></td><td><strong>${rupiah(plan.total)}</strong></td></tr></tbody></table>`;
 }
 
 /** Semua slide dengan penanda `tier` (1=ringkas, 2=standar, 3=komprehensif). */
@@ -759,7 +775,7 @@ function pptxSlidePool(ctx, plan) {
   });
   push(1, {
     layout: 'content', transition: 'slide-left', animation: 'rise-up',
-    title: 'Ringkasan Eksekutif',
+    title: 'Executive Summary',
     content: bullets([
       `Topik: ${tema}`,
       `Disusun oleh ${instansi.nama} untuk ${penerima.tujuan}`,
@@ -797,13 +813,13 @@ function pptxSlidePool(ctx, plan) {
   });
   push(2, {
     layout: 'timeline', transition: 'slide-up', animation: 'slide-in',
-    title: 'Rencana Pelaksanaan',
+    title: 'Implementation Plan',
     content: steps(plan.schedule.slice(0, 4).map((step) => `${step.tahap}: ${step.kegiatan}`)),
   });
   if (plan.hasNumbers) {
     push(2, {
       layout: 'content', transition: 'slide-left', animation: 'rise-up',
-      title: 'Rincian Anggaran',
+      title: 'Budget Details',
       content: slideBudgetTable(plan),
     });
   }
@@ -811,11 +827,11 @@ function pptxSlidePool(ctx, plan) {
 
   push(2, {
     layout: 'cards', transition: 'slide-left', animation: 'pop',
-    title: 'Manfaat & Dampak',
+    title: 'Benefits & Impact',
     content: bullets([
-      'Proses kerja lebih cepat dan terukur',
+      'Faster, measurable work processes',
       'Pelaporan lebih transparan dan mudah diaudit',
-      'Kualitas keluaran lebih konsisten',
+      'More consistent output quality',
       'Kapasitas tim pelaksana meningkat',
     ]),
   });
@@ -830,8 +846,8 @@ function pptxSlidePool(ctx, plan) {
   });
   push(3, {
     layout: 'content', transition: 'slide-left', animation: 'rise-up',
-    title: 'Risiko & Mitigasi',
-    content: '<table><thead><tr><th>Risiko</th><th>Mitigasi</th></tr></thead><tbody>'
+    title: 'Risks & Mitigation',
+    content: '<table><thead><tr><th>Risk</th><th>Mitigation</th></tr></thead><tbody>'
       + '<tr><td>Perubahan jadwal</td><td>Penyesuaian jadwal &amp; tim cadangan</td></tr>'
       + '<tr><td>Keterbatasan anggaran</td><td>Prioritas kegiatan inti &amp; efisiensi</td></tr>'
       + '<tr><td>Ketersediaan narasumber</td><td>Daftar narasumber pengganti</td></tr>'
@@ -845,7 +861,7 @@ function pptxSlidePool(ctx, plan) {
   push(3, {
     layout: 'cards', transition: 'slide-left', animation: 'pop',
     title: 'Tim & Peran',
-    content: bullets((ctx.penandatangan.parties.length ? ctx.penandatangan.parties : [{ nama: instansi.nama, jabatan: 'Pimpinan' }])
+    content: bullets((ctx.penandatangan.parties.length ? ctx.penandatangan.parties : [{ nama: instansi.nama, jabatan: 'Director' }])
       .map((party) => `${party.nama} — ${party.jabatan}`)),
   });
   push(1, {
@@ -907,10 +923,10 @@ function xlsxBanner(ctx, lastCol, subtitle) {
 
 function buildRingkasanSheet(ctx, plan) {
   const anchorMode = Boolean(plan.anchorRowNo && plan.basisTotal);
-  const totalLabel = plan.anchorLabel || 'Total Anggaran';
+  const totalLabel = plan.anchorLabel || 'Total Budget';
   const rows = [
     ...xlsxBanner(ctx, 'G', `${ctx.jenisLabel} · ${ctx.instansi.nama} · ${ctx.waktu.kota}, ${ctx.waktu.tanggalLabel}`).rows,
-    ['No', 'Uraian', 'Volume', 'Satuan', 'Harga Satuan', 'Jumlah', 'Status'].map((head) => CELL(head, XS.head)),
+    ['No', 'Description', 'Volume', 'Unit', 'Unit Price', 'Amount', 'Status'].map((head) => CELL(head, XS.head)),
   ];
   const firstRow = rows.length + 1; // baris Excel data pertama
   plan.rows.forEach((row) => {
@@ -952,15 +968,15 @@ function buildRingkasanSheet(ctx, plan) {
   kpiValues[5] = CELL(totalFormula, XS.kpiValue);
   rows.push(kpiValues);
   rows.push([]);
-  rows.push([CELL('Terbilang', XS.kpiLabel), CELL(capitalize(terbilang(plan.total)))]);
+  rows.push([CELL('In words', XS.kpiLabel), CELL(capitalize(terbilang(plan.total)))]);
   if (anchorMode) {
-    rows.push([CELL(`Basis perhitungan: ${totalLabel}`, XS.kpiLabel), CELL(rupiah(plan.total))]);
+    rows.push([CELL(`Calculation basis: ${totalLabel}`, XS.kpiLabel), CELL(rupiah(plan.total))]);
   }
   rows.push(...xlsxApprovalRows(ctx));
 
   return {
     id: 'sheet-1',
-    name: 'Ringkasan',
+    name: 'Summary',
     rows,
     merges: [`A1:G1`, `A2:G2`],
   };
@@ -997,10 +1013,10 @@ function xlsxApprovalRows(ctx) {
 }
 
 function buildJadwalSheet(ctx, plan) {
-  const banner = xlsxBanner(ctx, 'E', `Jadwal Pelaksanaan · ${ctx.waktu.kota}, ${ctx.waktu.tanggalLabel}`);
+  const banner = xlsxBanner(ctx, 'E', `Implementation Schedule · ${ctx.waktu.kota}, ${ctx.waktu.tanggalLabel}`);
   const rows = [
     ...banner.rows,
-    ['Tahap', 'Kegiatan', 'Mulai', 'Selesai', 'Status'].map((head) => CELL(head, XS.head)),
+    ['Phase', 'Activity', 'Start', 'End', 'Status'].map((head) => CELL(head, XS.head)),
     ...plan.schedule.map((step) => ([
       CELL(step.tahap, XS.center),
       CELL(step.kegiatan),
@@ -1013,15 +1029,15 @@ function buildJadwalSheet(ctx, plan) {
 }
 
 function buildRealisasiSheet(ctx, plan) {
-  const banner = xlsxBanner(ctx, 'F', `Realisasi Anggaran · ${ctx.instansi.nama}`);
+  const banner = xlsxBanner(ctx, 'F', `Budget Realization · ${ctx.instansi.nama}`);
   const rows = [
     ...banner.rows,
-    ['No', 'Uraian', 'Anggaran', 'Realisasi', 'Selisih', 'Status'].map((head) => CELL(head, XS.head)),
+    ['No', 'Description', 'Budget', 'Realization', 'Variance', 'Status'].map((head) => CELL(head, XS.head)),
   ];
   const firstRow = rows.length + 1;
   plan.rows.forEach((row) => {
     const excelRow = rows.length + 1;
-    const ratio = row.status === 'Selesai' ? 1 : (row.status === 'Proses' ? 0.6 : 0);
+    const ratio = row.status === 'DONE' ? 1 : (row.status === 'IN PROGRESS' ? 0.6 : 0);
     rows.push([
       CELL(String(row.no), XS.center),
       CELL(row.name),
@@ -1040,7 +1056,7 @@ function buildRealisasiSheet(ctx, plan) {
     CELL(`=SUM(E${firstRow}:E${lastRow})`, XS.total),
     CELL('', XS.total),
   ]);
-  return { id: 'sheet-3', name: 'Realisasi', rows, merges: banner.merges };
+  return { id: 'sheet-3', name: 'Realization', rows, merges: banner.merges };
 }
 
 export function buildXlsxSheets(ctx, plan) {
@@ -1207,7 +1223,7 @@ function scaleDocxHtml(html, factor) {
   const totalMatch = next.match(/Total Anggaran<\/td><td>(Rp\s?[\d.]+)<\/td>/i);
   const total = totalMatch ? (parseNumberLoose(totalMatch[1]) || 0) : 0;
   if (total) {
-    next = next.replace(/(<strong>Terbilang:<\/strong>\s*)([^<]*)/i, (match, prefix) => `${prefix}${capitalize(terbilang(total))}.`);
+    next = next.replace(/(<strong>In words:<\/strong>\s*)([^<]*)/i, (match, prefix) => `${prefix}${capitalize(terbilang(total))}.`);
   }
   return next;
 }
@@ -1267,7 +1283,7 @@ function scaleSheets(sheets, factor) {
     const total = sheetBudgetTotal({ ...sheet, rows });
     const nextRows = rows.map((row) => {
       const first = String(row?.[0]?.value ?? '').trim();
-      if (!/^terbilang$/i.test(first) || !total) return row;
+      if (!/^(terbilang|in words)$/i.test(first) || !total) return row;
       const clone = [...row];
       clone[1] = { ...(clone[1] || {}), value: capitalize(terbilang(total)) };
       return clone;

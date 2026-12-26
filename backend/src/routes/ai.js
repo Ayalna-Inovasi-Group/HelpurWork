@@ -49,7 +49,7 @@ aiRouter.get('/ping', async (req, res) => {
   } catch (err) {
     const reason = describeAiError(err);
     recordAi({ mode: 'live', model: config.ai.model, ok: false });
-    log('warn', `Tes AI gagal (${err.message}).`);
+    log('warn', `AI test failed (${err.message}).`);
     return res.json({
       ok: false,
       mode: 'live',

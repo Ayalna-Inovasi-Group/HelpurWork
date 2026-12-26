@@ -72,16 +72,16 @@ export default function WarningBanner() {
           <AlertIcon />
           <div className="min-w-0">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em]">
-              {current.admin_name ? 'Peringatan dari admin' : 'Peringatan otomatis sistem'}
+              {current.admin_name ? 'Warning from admin' : 'Automatic system warning'}
               {warnings.length > 1 && (
                 <span className="ml-2 rounded-pill border border-accent/40 px-1.5 py-0.5 text-[0.56rem] tracking-[0.1em] text-accent">
-                  +{warnings.length - 1} lainnya
+                  +{warnings.length - 1} more
                 </span>
               )}
             </p>
             <p className="mt-1 whitespace-pre-wrap text-[0.84rem] leading-relaxed text-fg">{current.message}</p>
             <p className="mt-1 text-[0.66rem] text-muted">
-              {current.admin_name ? `${current.admin_name} · ` : 'Sistem · '}
+              {current.admin_name ? `${current.admin_name} · ` : 'System · '}
               {timeAgo(current.created_at)}
             </p>
           </div>
@@ -92,7 +92,7 @@ export default function WarningBanner() {
           disabled={busy}
           className="shrink-0 self-start rounded-pill bg-accent px-3.5 py-1.5 text-[0.72rem] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
         >
-          {busy ? 'Menyimpan…' : 'Mengerti'}
+          {busy ? 'Saving…' : 'Understood'}
         </button>
       </div>
     </div>

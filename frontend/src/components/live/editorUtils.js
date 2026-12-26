@@ -8,7 +8,7 @@
  */
 export const FONT_GROUPS = [
   {
-    label: 'Aplikasi',
+    label: 'App',
     fonts: ['Lexend', 'Shippori Antique B1'],
   },
   {
@@ -29,7 +29,7 @@ export const FONT_GROUPS = [
     ],
   },
   {
-    label: 'Serif · formal & dokumen resmi',
+    label: 'Serif · formal & official documents',
     fonts: [
       'Times New Roman',
       'Cambria',
@@ -45,7 +45,7 @@ export const FONT_GROUPS = [
     fonts: ['Courier New', 'Consolas', 'Lucida Console'],
   },
   {
-    label: 'Display & lainnya',
+    label: 'Display & others',
     fonts: ['Impact', 'Comic Sans MS'],
   },
 ];
@@ -107,7 +107,7 @@ export function paintPlaceholders(root) {
       const span = doc.createElement('span');
       span.className = 'manual-placeholder';
       span.setAttribute('contenteditable', 'false');
-      span.setAttribute('title', 'Data manual — hapus badge ini lalu tulis isinya');
+      span.setAttribute('title', 'Manual data — delete this badge and type the value');
       span.textContent = match[0];
       fragment.appendChild(span);
       last = match.index + match[0].length;

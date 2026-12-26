@@ -206,8 +206,8 @@ export default function PptxLiveEditor({ slides = [], onChange, accent = '#A2552
   const addSlide = useCallback(() => {
     const newSlide = {
       id: `slide-${Date.now()}`,
-      title: 'Judul Slide Baru',
-      content: '<ul><li>Poin pertama</li><li>Poin kedua</li></ul>',
+      title: 'New Slide Title',
+      content: '<ul><li>First point</li><li>Second point</li></ul>',
       layout: 'content',
       transition: 'slide-left',
       animation: 'rise-up',
@@ -245,13 +245,13 @@ export default function PptxLiveEditor({ slides = [], onChange, accent = '#A2552
     return (
       <div className="canvas-dots flex flex-1 items-center justify-center p-8">
         <div className="rounded-card border border-dashed border-line bg-surface px-6 py-8 text-center text-sm text-muted">
-          <p>Belum ada slide.</p>
+          <p>No slides yet.</p>
           <button
             type="button"
             onClick={addSlide}
             className="mt-3 rounded-pill bg-primary px-4 py-2 text-[0.78rem] font-medium text-primaryfg"
           >
-            + Tambah Slide
+            + Add Slide
           </button>
         </div>
       </div>
@@ -272,12 +272,12 @@ export default function PptxLiveEditor({ slides = [], onChange, accent = '#A2552
           <Divider />
           <ToolFontSelect
             label="Font"
-            title="Font family (font standar Microsoft PowerPoint / Office)"
+            title="Font family (standard Microsoft PowerPoint / Office fonts)"
             value={fieldStyle?.fontFamily || 'Lexend'}
             onChange={(value) => applyToSelectionOrStyle({ fontFamily: value }, () => applyStyle({ fontFamily: value }))}
           />
           <ToolSelect
-            label="Ukuran font"
+            label="Font size"
             title="Font size"
             value={String(fieldStyle?.fontSize || 16)}
             onChange={(value) => {
@@ -287,57 +287,57 @@ export default function PptxLiveEditor({ slides = [], onChange, accent = '#A2552
             options={FONT_SIZES.map((item) => ({ value: String(item), label: `${item}px` }))}
           />
           <ToolColor
-            label="Warna teks"
+            label="Text color"
             value={fieldStyle?.color || '#063737'}
             onChange={(value) => applyToSelectionOrStyle({ color: value }, () => applyStyle({ color: value }))}
           />
           <ToolColor
-            label="Background slide"
+            label="Slide background"
             icon="▤"
             value={styles.bgColor}
             onChange={(value) => updateSlide(index, { styles: { ...styles, bgColor: value } })}
           />
           <Divider />
-          <ToolButton title="Rata kiri" onClick={() => updateStyle({ align: 'left' })}>⯇</ToolButton>
-          <ToolButton title="Rata tengah" onClick={() => updateStyle({ align: 'center' })}>≡</ToolButton>
-          <ToolButton title="Rata kanan" onClick={() => updateStyle({ align: 'right' })}>⯈</ToolButton>
+          <ToolButton title="Align left" onClick={() => updateStyle({ align: 'left' })}>⯇</ToolButton>
+          <ToolButton title="Align center" onClick={() => updateStyle({ align: 'center' })}>≡</ToolButton>
+          <ToolButton title="Align right" onClick={() => updateStyle({ align: 'right' })}>⯈</ToolButton>
           <Divider />
           <ToolSelect
-            label="Layout slide"
-            title="Layout slide (cover / split / cards / kpi / timeline / closing / content)"
+            label="Slide layout"
+            title="Slide layout (cover / split / cards / kpi / timeline / closing / content)"
             value={layout}
             onChange={(value) => updateSlide(index, { layout: value })}
             options={SLIDE_LAYOUTS}
           />
           <ToolSelect
-            label="Transisi slide"
-            title="Transisi antar slide saat slideshow & export .pptx"
+            label="Slide transition"
+            title="Transition between slides during slideshow & .pptx export"
             value={transition}
             onChange={(value) => updateSlide(index, { transition: value })}
             options={SLIDE_TRANSITIONS}
           />
           <ToolSelect
-            label="Animasi elemen"
-            title="Animasi masuk elemen saat slideshow"
+            label="Element animation"
+            title="Element entrance animation during slideshow"
             value={animation}
             onChange={(value) => updateSlide(index, { animation: value })}
             options={SLIDE_ANIMATIONS}
           />
           <ToolButton
-            title="Mulai Slideshow (preview transisi & animasi layar penuh)"
+            title="Start Slideshow (full-screen preview of transitions & animations)"
             onClick={() => {
               commitActive();
               setPlaying(true);
             }}
             keepSelection={false}
           >
-            <span className="inline-flex items-center gap-1 font-semibold text-accent">▶ Mulai Slideshow (Preview Animasi)</span>
+            <span className="inline-flex items-center gap-1 font-semibold text-accent">▶ Start Slideshow (Animation Preview)</span>
           </ToolButton>
           <Divider />
-          <ToolButton title="Tambah slide" onClick={addSlide} keepSelection={false}>+ Slide</ToolButton>
-          <ToolButton title="Duplikat slide" onClick={duplicateSlide} keepSelection={false}>⧉</ToolButton>
-          <ToolButton title="Hapus slide" onClick={deleteSlide} disabled={slides.length <= 1} keepSelection={false}>
-            <span className="text-danger">Hapus</span>
+          <ToolButton title="Add slide" onClick={addSlide} keepSelection={false}>+ Slide</ToolButton>
+          <ToolButton title="Duplicate slide" onClick={duplicateSlide} keepSelection={false}>⧉</ToolButton>
+          <ToolButton title="Delete slide" onClick={deleteSlide} disabled={slides.length <= 1} keepSelection={false}>
+            <span className="text-danger">Delete</span>
           </ToolButton>
         </Toolbar>
       </div>
@@ -346,11 +346,11 @@ export default function PptxLiveEditor({ slides = [], onChange, accent = '#A2552
 
         <aside className="flex w-32 shrink-0 flex-col border-r border-line bg-surface sm:w-44">
           <div className="flex items-center justify-between px-2.5 py-2">
-            <span className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted">{slides.length} slide</span>
+            <span className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted">{slides.length} slides</span>
             <button
               type="button"
               onClick={addSlide}
-              title="Tambah slide"
+              title="Add slide"
               className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[0.8rem] leading-none text-primaryfg transition hover:opacity-90"
             >
               +
@@ -391,7 +391,7 @@ export default function PptxLiveEditor({ slides = [], onChange, accent = '#A2552
                       className="block px-1.5 pb-1.5 pt-1 text-left leading-tight"
                       style={{ color: thumb.bodyStyle.color, fontSize: '7px' }}
                     >
-                      {htmlToPlain(slide.content, 64) || 'Isi slide'}
+                      {htmlToPlain(slide.content, 64) || 'Slide content'}
                     </span>
                   </span>
                 </button>
@@ -420,8 +420,8 @@ export default function PptxLiveEditor({ slides = [], onChange, accent = '#A2552
                   html={current.title}
                   className="pptx-title"
                   style={{ ...cssFromStyle(styles.titleStyle), lineHeight: 1.15 }}
-                  placeholder="Judul slide"
-                  ariaLabel="Judul slide"
+                  placeholder="Slide title"
+                  ariaLabel="Slide title"
                   onCommit={(value) => updateField('title', value)}
                   onActivate={activate}
                   register={registerBlock}
@@ -433,8 +433,8 @@ export default function PptxLiveEditor({ slides = [], onChange, accent = '#A2552
                   html={current.content}
                   className="pptx-content min-h-0 flex-1 overflow-hidden"
                   style={{ ...cssFromStyle(styles.bodyStyle), lineHeight: 1.55 }}
-                  placeholder="Tulis isi slide…"
-                  ariaLabel="Isi slide"
+                  placeholder="Write the slide content…"
+                  ariaLabel="Slide content"
                   onCommit={(value) => updateField('content', value)}
                   onActivate={activate}
                   register={registerBlock}
@@ -446,9 +446,9 @@ export default function PptxLiveEditor({ slides = [], onChange, accent = '#A2552
             </div>
           </div>
           <p className="mt-3 text-center text-[0.68rem] text-muted">
-            16:9 · Klik judul/isi slide untuk mengedit. Layout <strong>{LAYOUT_LABEL[layout] || layout}</strong> ·
-            Transisi <strong>{TRANSITION_LABEL[transition] || transition}</strong> · Animasi <strong>{ANIMATION_LABEL[animation] || animation}</strong>.
-            Tekan ▶ Mulai Slideshow untuk pratinjau animasi layar penuh.
+            16:9 · Click the slide title/content to edit it. Layout <strong>{LAYOUT_LABEL[layout] || layout}</strong> ·
+            Transition <strong>{TRANSITION_LABEL[transition] || transition}</strong> · Animation <strong>{ANIMATION_LABEL[animation] || animation}</strong>.
+            Press ▶ Start Slideshow for a full-screen animation preview.
           </p>
         </div>
       </div>

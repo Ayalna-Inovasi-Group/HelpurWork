@@ -39,20 +39,20 @@ export default function FormatChooser({
   busyFormat = null,
   error = null,
 }) {
-  const busyLabel = choices.find((item) => item.value === busyFormat)?.title || 'dokumen';
+  const busyLabel = choices.find((item) => item.value === busyFormat)?.title || 'document';
 
   return (
     <section
       className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card"
-      aria-label="Pilih format dokumen"
+      aria-label="Choose a document format"
     >
       <div className="border-b border-line px-4 pb-3 pt-3.5">
-        <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-accent">Tahap 1 · Pilih Format</p>
-        <h2 className="mt-0.5 font-display text-[1.05rem] leading-tight">Format apa yang paling pas?</h2>
+        <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-accent">Step 1 · Choose Format</p>
+        <h2 className="mt-0.5 font-display text-[1.05rem] leading-tight">Which format fits best?</h2>
         <p className="mt-1 text-[0.74rem] leading-relaxed text-muted">
           {prompt
-            ? <>Permintaan Anda: <span className="font-medium text-fg">“{prompt.slice(0, 120)}”</span></>
-            : 'Pilih satu format — AI lalu merencanakan struktur dan 6 pertanyaan khusus untuk format itu.'}
+            ? <>Your request: <span className="font-medium text-fg">“{prompt.slice(0, 120)}”</span></>
+            : 'Pick one format — the AI then plans the structure and 6 questions tailored to that format.'}
         </p>
       </div>
 
@@ -80,7 +80,7 @@ export default function FormatChooser({
               </svg>
             </motion.span>
             <p className="min-w-0 text-[0.76rem] leading-relaxed text-fg">
-              AI sedang merencanakan struktur <span className="font-semibold">{busyLabel}</span> terbaik untukmu — menyusun 6 pertanyaan dinamis…
+              The AI is planning the best <span className="font-semibold">{busyLabel}</span> structure for you — composing 6 dynamic questions…
             </p>
           </motion.div>
         )}
@@ -139,9 +139,9 @@ export default function FormatChooser({
 
       <div className="border-t border-line px-4 pb-4 pt-3">
         <p className="text-[0.68rem] leading-relaxed text-muted">
-          Format wajib dipilih user — AI tidak menebak format sendiri. Setelah dipilih, kamu menjawab
-          <span className="font-semibold text-fg"> 6 pertanyaan dinamis </span>
-          agar hasil akhirnya 100% jadi tanpa placeholder merah.
+          The format must be chosen by you — the AI never guesses it. Once chosen, you answer
+          <span className="font-semibold text-fg"> 6 dynamic questions </span>
+          so the final result is 100% complete with no red placeholders.
         </p>
       </div>
     </section>

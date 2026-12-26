@@ -60,7 +60,7 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
   if (confirming) {
     return (
       <li className="rounded-xl border border-danger/40 bg-surface2 px-2.5 py-2">
-        <p className="text-[0.74rem] font-semibold text-fg">Hapus dokumen ini?</p>
+        <p className="text-[0.74rem] font-semibold text-fg">Delete this document?</p>
         <p className="mt-0.5 truncate text-[0.66rem] text-muted">{item.title}</p>
         <div className="mt-2 flex items-center gap-1.5">
           <button
@@ -69,14 +69,14 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
             disabled={saving}
             className="rounded-pill bg-danger px-2.5 py-1 text-[0.66rem] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
           >
-            {saving ? 'Menghapus…' : 'Ya, hapus'}
+            {saving ? 'Deleting…' : 'Yes, delete'}
           </button>
           <button
             type="button"
             onClick={handlers.onCancelDelete}
             className="rounded-pill border border-line px-2.5 py-1 text-[0.66rem] text-muted transition hover:border-accent hover:text-accent"
           >
-            Batal
+            Cancel
           </button>
         </div>
       </li>
@@ -87,7 +87,7 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
     return (
       <li className="rounded-xl border border-accent/60 bg-surface2 px-2 py-2">
         <form onSubmit={handlers.onSaveRename}>
-          <label className="sr-only" htmlFor={`rename-${item.id}`}>Judul dokumen</label>
+          <label className="sr-only" htmlFor={`rename-${item.id}`}>Document title</label>
           <input
             id={`rename-${item.id}`}
             autoFocus
@@ -103,14 +103,14 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
               disabled={saving || !draft.trim()}
               className="rounded-pill bg-primary px-2.5 py-1 text-[0.66rem] font-semibold text-primaryfg transition hover:opacity-90 disabled:opacity-50"
             >
-              {saving ? 'Menyimpan…' : 'Simpan'}
+              {saving ? 'Saving…' : 'Save'}
             </button>
             <button
               type="button"
               onClick={handlers.onCancelRename}
               className="rounded-pill border border-line px-2.5 py-1 text-[0.66rem] text-muted transition hover:border-accent hover:text-accent"
             >
-              Batal
+              Cancel
             </button>
           </div>
         </form>
@@ -148,8 +148,8 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
         <button
           type="button"
           onClick={handlers.onStartRename}
-          title={`Ganti judul “${item.title}”`}
-          aria-label={`Ganti judul ${item.title}`}
+          title={`Rename “${item.title}”`}
+          aria-label={`Rename ${item.title}`}
           className="flex h-6 w-6 items-center justify-center rounded-md bg-surface/90 text-muted shadow-sm transition hover:text-accent"
         >
           <PencilIcon />
@@ -157,8 +157,8 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
         <button
           type="button"
           onClick={handlers.onAskDelete}
-          title={`Hapus “${item.title}”`}
-          aria-label={`Hapus ${item.title}`}
+          title={`Delete “${item.title}”`}
+          aria-label={`Delete ${item.title}`}
           className="flex h-6 w-6 items-center justify-center rounded-md bg-surface/90 text-muted shadow-sm transition hover:text-danger"
         >
           <TrashIcon />
@@ -190,14 +190,14 @@ function SidebarBody({
     <>
       <div className="flex items-start justify-between gap-2 border-b border-line px-3 py-3">
         <div className="min-w-0">
-          <p className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-muted">Riwayat</p>
-          <p className="mt-0.5 font-display text-[0.98rem] leading-tight">Dokumen Saya</p>
+          <p className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-muted">History</p>
+          <p className="mt-0.5 font-display text-[0.98rem] leading-tight">My Documents</p>
         </div>
         <button
           type="button"
           onClick={collapsible ? onToggleCollapsed : onCloseMobile}
-          title={collapsible ? 'Sembunyikan sidebar' : 'Tutup riwayat'}
-          aria-label={collapsible ? 'Sembunyikan sidebar riwayat' : 'Tutup riwayat'}
+          title={collapsible ? 'Hide sidebar' : 'Close history'}
+          aria-label={collapsible ? 'Hide history sidebar' : 'Close history'}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line text-muted transition hover:border-accent hover:text-accent"
         >
           {collapsible ? <PanelIcon flip /> : <CloseIcon />}
@@ -211,7 +211,7 @@ function SidebarBody({
           className="flex w-full items-center justify-center gap-1.5 rounded-pill bg-accent px-3 py-2 text-[0.78rem] font-semibold text-white shadow-card transition hover:opacity-90"
         >
           <PlusIcon />
-          Dokumen Baru
+          New Document
         </button>
       </div>
 
@@ -236,16 +236,16 @@ function SidebarBody({
               onClick={onReload}
               className="mt-1.5 rounded-pill border border-line px-2.5 py-1 text-[0.64rem] text-muted transition hover:border-accent hover:text-accent"
             >
-              Coba lagi
+              Try again
             </button>
           </div>
         )}
 
         {!loading && !error && !sessions.length && (
           <div className="mx-1 mt-2 rounded-xl border border-dashed border-line px-2.5 py-3 text-center">
-            <p className="text-[0.74rem] font-medium">Belum ada dokumen</p>
+            <p className="text-[0.74rem] font-medium">No documents yet</p>
             <p className="mt-1 text-[0.66rem] leading-relaxed text-muted">
-              Tulis permintaan dokumen pertama Anda — riwayat chat &amp; draf akan muncul di sini.
+              Write your first document request — the chat history &amp; drafts will appear here.
             </p>
           </div>
         )}
@@ -272,8 +272,8 @@ function SidebarBody({
       </div>
 
       <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-2 text-[0.6rem] text-muted">
-        <span>{sessions.length} dokumen tersimpan</span>
-        {loading && <span>memuat…</span>}
+        <span>{sessions.length} saved documents</span>
+        {loading && <span>loading…</span>}
       </div>
     </>
   );
@@ -405,7 +405,7 @@ export default function SessionSidebar({
       {!collapsed && (
         <aside
           className="hidden h-full w-[17.5rem] shrink-0 flex-col border-r border-line bg-surface lg:flex"
-          aria-label="Riwayat dokumen"
+          aria-label="Document history"
         >
           <SidebarBody {...sharedProps} collapsible onToggleCollapsed={onToggleCollapsed} />
         </aside>
@@ -414,13 +414,13 @@ export default function SessionSidebar({
       {collapsed && (
         <aside
           className="hidden h-full w-[3.9rem] shrink-0 flex-col items-center gap-2 border-r border-line bg-surface py-3 lg:flex"
-          aria-label="Riwayat dokumen (ringkas)"
+          aria-label="Document history (compact)"
         >
           <button
             type="button"
             onClick={onToggleCollapsed}
-            title="Buka riwayat dokumen"
-            aria-label="Buka riwayat dokumen"
+            title="Open document history"
+            aria-label="Open document history"
             className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition hover:border-accent hover:text-accent"
           >
             <PanelIcon />
@@ -428,8 +428,8 @@ export default function SessionSidebar({
           <button
             type="button"
             onClick={onNew}
-            title="Dokumen baru"
-            aria-label="Dokumen baru"
+            title="New document"
+            aria-label="New document"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white transition hover:opacity-90"
           >
             <PlusIcon className="h-4 w-4" />
@@ -457,10 +457,10 @@ export default function SessionSidebar({
       )}
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Riwayat dokumen">
+        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Document history">
           <button
             type="button"
-            aria-label="Tutup riwayat dokumen"
+            aria-label="Close document history"
             onClick={onCloseMobile}
             className="absolute inset-0 h-full w-full cursor-default bg-teal/50 backdrop-blur-sm"
           />

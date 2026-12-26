@@ -6,9 +6,9 @@ import GuardrailTab from '../components/admin/GuardrailTab.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const TABS = [
-  { key: 'users', label: 'Manajemen User' },
-  { key: 'guardrails', label: 'Log Guardrail / Pelanggaran' },
-  { key: 'usage', label: 'Usage AI Statistic' },
+  { key: 'users', label: 'User Management' },
+  { key: 'guardrails', label: 'Guardrail / Violation Log' },
+  { key: 'usage', label: 'AI Usage Statistics' },
   { key: 'server', label: 'Server Stats' },
 ];
 
@@ -30,22 +30,22 @@ export default function Admin() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-accent">Admin</p>
-          <h1 className="mt-2 text-[2.05rem] leading-tight sm:text-[2.4rem]">Dashboard Admin</h1>
+          <h1 className="mt-2 text-[2.05rem] leading-tight sm:text-[2.4rem]">Admin Dashboard</h1>
           <p className="mt-2 max-w-xl text-[0.86rem] leading-relaxed text-muted">
-            Kelola akun, kirim peringatan atau blokir, dan pantau pemakaian AI. Masuk sebagai{' '}
+            Manage accounts, send warnings or bans, and monitor AI usage. Signed in as{' '}
             <span className="font-medium text-fg">{user?.name}</span>.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-pill border border-line bg-surface px-3 py-1.5 text-[0.68rem] text-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden="true" />
-          role admin aktif
+          admin role active
         </div>
       </div>
 
       <div
         className="mt-7 flex w-fit max-w-full flex-wrap items-center gap-1.5 rounded-card border border-line bg-surface p-1.5 shadow-card sm:rounded-pill"
         role="tablist"
-        aria-label="Bagian dashboard admin"
+        aria-label="Admin dashboard sections"
       >
         {TABS.map((tab) => (
           <button

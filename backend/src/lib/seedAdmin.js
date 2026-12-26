@@ -20,7 +20,7 @@ export async function seedDefaultAdmin() {
   const existing = await findUserByEmail(email);
   if (existing) {
     if (existing.role !== 'admin') {
-      log('warn', `ADMIN_EMAIL (${email}) sudah terdaftar sebagai user biasa — akun tidak dipromosikan otomatis.`);
+      log('warn', `ADMIN_EMAIL (${email}) is already registered as a regular user — the account is not promoted automatically.`);
       return { seeded: false, reason: 'email sudah terdaftar sebagai user biasa' };
     }
     return { seeded: false, reason: 'admin sudah ada', user: existing };
