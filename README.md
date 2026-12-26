@@ -32,6 +32,22 @@ Choose a Format   →   6 Dynamic Questions            →   Generate Final 100%
 Word/PPT/Excel        (quick choices + free input)       (Live Preview + Live Editor + Export)
 ```
 
+### Multilanguage: Indonesian (default) + English toggle
+
+The whole product is bilingual and **Bahasa Indonesia (`id`) is the default language**:
+
+- A compact `ID | EN` pill switch sits next to the light/dark toggle in the navbar, and is also available on
+  the landing page, the sign-in modal, and the `/login` + `/register` pages.
+- The choice is stored in `localStorage` (`helpurwork_lang`) and is sent to the API on every request
+  (`X-HelpUrWork-Lang` header + `lang` field on `/api/chat*`), so **AI replies, the 6 dynamic questions,
+  guardrail refusals, and automatic warnings all follow the active language**.
+- Generated document content follows the active language unless the user explicitly asks for another
+  language inside the prompt.
+- Translation dictionaries live in `frontend/src/i18n/id.js` (default) and `frontend/src/i18n/en.js`,
+  served through `frontend/src/context/LanguageContext.jsx` (`t('key')`, `raw('key')`, `setLang`,
+  `toggleLang`) with automatic fallback to Indonesian. Backend copy lives in
+  `backend/src/lib/lang.js` + `backend/src/lib/localPlansId.js`.
+
 ---
 
 ## Key Features
@@ -256,6 +272,8 @@ backend/src/scripts   dbSetup.js (MySQL), seedDemoSqlite.js, checkDemoDatabase.j
 backend/migrations    MySQL SQL schema (001..003) + sqlite_demo_schema.sql
 backend/data          demo.sqlite (committed) · store.json (local, ignored)
 frontend/src          React: Landing, Auth, Workspace + Live Editor, Admin, Stats, Light/Dark theme
+frontend/src/i18n     Translation dictionaries: id.js (default) · en.js · translate.js — plus scripts/checkI18nKeys.mjs
+frontend/src/context  Auth, Theme, and Language providers (language persisted in localStorage)
 electron/             Electron main process (desktop wrapper: starts the backend + opens the app window)
 release/              electron-builder output (.dmg installers — git-ignored)
 docs/                 architecture notes, changelog, run guide (Obsidian vault)

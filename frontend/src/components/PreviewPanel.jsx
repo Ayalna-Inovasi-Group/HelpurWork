@@ -4,6 +4,7 @@ import GeneratingPreview from './GeneratingPreview.jsx';
 import DocxLiveEditor from './live/DocxLiveEditor.jsx';
 import PptxLiveEditor from './live/PptxLiveEditor.jsx';
 import XlsxLiveEditor from './live/XlsxLiveEditor.jsx';
+import { useLang } from '../context/LanguageContext.jsx';
 
 const TYPE_META = {
   docx: 'Word · .docx',
@@ -11,13 +12,13 @@ const TYPE_META = {
   xlsx: 'Excel · .xlsx',
 };
 
-const PHASE_LABEL = {
-  discovery: 'Choosing Format',
-  choose_format: 'Choosing Format',
-  questions_ready: '6 Dynamic Questions',
-  drafting: 'Drafting',
-  refinement: 'Revision',
-  complete: 'Final · Ready to Export',
+const PHASE_KEYS = {
+  discovery: 'preview.phaseDiscovery',
+  choose_format: 'preview.phaseDiscovery',
+  questions_ready: 'preview.questions6',
+  drafting: 'preview.phaseDrafting',
+  refinement: 'preview.phaseRefinement',
+  complete: 'preview.phaseComplete',
 };
 
 const EXPORTS = [
@@ -27,27 +28,27 @@ const EXPORTS = [
 ];
 
 function SaveIndicator({ status }) {
-  if (status === 'saving') return <span className="text-[0.68rem] font-medium text-muted">Saving…</span>;
-  if (status === 'saved') return <span className="text-[0.68rem] font-medium text-ok">✓ Saved</span>;
-  if (status === 'error') return <span className="text-[0.68rem] font-medium text-danger">Failed to save</span>;
+  const { t } = useLang();
+  if (status === 'saving') return <span className="text-[0.68rem] font-medium text-muted">{t('preview.saving')}</span>;
+  if (status === 'saved') return <span className="text-[0.68rem] font-medium text-ok">{t('preview.saved')}</span>;
+  if (status === 'error') return <span className="text-[0.68rem] font-medium text-danger">{t('preview.saveFailed')}</span>;
   return null;
 }
 
 function DiscoveryCard({ quickOptions = [], loading = false, onQuickOption, hasDocument = false }) {
+  const { t } = useLang();
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">
       <div className="w-full max-w-lg rounded-card border border-line bg-surface p-6 text-center shadow-card">
         <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-blush/70 text-lg font-bold text-teal">
           ?
         </span>
-        <p className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent">Discovery Phase</p>
+        <p className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent">{t('preview.discoveryPhase')}</p>
         <h3 className="mt-2 font-display text-[1.45rem] leading-tight">
-          {loading ? 'The AI is reading your request…' : 'The AI understands the need first before drafting.'}
+          {loading ? t('preview.reading') : t('preview.understandFirst')}
         </h3>
         <p className="mt-2 text-[0.84rem] leading-relaxed text-muted">
-          {hasDocument
-            ? 'Your previous document is still saved, but there is no new draft in this session yet.'
-            : 'No document has been created yet. Answer the questions in the chat panel — choose Word, PowerPoint, or Excel first.'}
+          {hasDocument ? t('preview.previousSaved') : t('preview.noneYet')}
         </p>
         {quickOptions.length > 0 && (
           <div className="mt-5 grid gap-2 sm:grid-cols-3">
@@ -65,7 +66,7 @@ function DiscoveryCard({ quickOptions = [], loading = false, onQuickOption, hasD
           </div>
         )}
         <p className="mt-4 text-[0.7rem] text-muted">
-          Once the format is confirmed, the first draft appears here and can be edited immediately like an Office app.
+          {t('preview.discoveryBody')}
         </p>
       </div>
     </div>
@@ -73,6 +74,7 @@ function DiscoveryCard({ quickOptions = [], loading = false, onQuickOption, hasD
 }
 
 function QuestionnaireCard({ answered = 0, total = 6, loading = false, formatLabel = '', planBusy = false }) {
+  const { t } = useLang();
   const percent = Math.round((answered / Math.max(1, total)) * 100);
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">
@@ -81,23 +83,22 @@ function QuestionnaireCard({ answered = 0, total = 6, loading = false, formatLab
           {total}
         </span>
         <p className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent">
-          Step 2 · Dynamic Questions{formatLabel ? ` · ${formatLabel}` : ''}
+          {t('preview.step2')}{formatLabel ? ` · ${formatLabel}` : ''}
         </p>
         <h3 className="mt-2 font-display text-[1.45rem] leading-tight">
           {planBusy
-            ? 'The AI is planning the best structure for you…'
+            ? t('preview.planning')
             : loading
-              ? 'Preparing 6 dynamic questions…'
-              : `Answer ${total} dynamic questions, then the final document is assembled 100% complete.`}
+              ? t('preview.preparingQuestions')
+              : t('preview.answerAll', { total })}
         </h3>
         <p className="mt-2 text-[0.84rem] leading-relaxed text-muted">
-          There is no skip button: every question must be answered so the result has no red fields or empty
-          sections — ready to print, send, and export.
+          {t('preview.noSkip')}
         </p>
 
         <div className="mt-5 rounded-card border border-line bg-surface2 px-4 py-3 text-left">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted">Answer progress</span>
+            <span className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-muted">{t('preview.answerProgress')}</span>
             <span className="font-display text-[0.95rem] tabular-nums text-fg">
               {answered}/{total}
             </span>
@@ -106,12 +107,13 @@ function QuestionnaireCard({ answered = 0, total = 6, loading = false, formatLab
             <span className="block h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${Math.max(4, percent)}%` }} />
           </div>
           <p className="mt-2 text-[0.68rem] leading-relaxed text-muted">
-            Fill it in on the left panel. Once {total}/{total} are answered, click <strong className="font-semibold text-fg">Generate Final Document ✨</strong>.
+            {t('preview.fillLeft', { total })}{' '}
+            <strong className="font-semibold text-fg">{t('preview.generateBold')}</strong>.
           </p>
         </div>
 
         <p className="mt-4 text-[0.7rem] leading-relaxed text-muted">
-          The final result appears immediately in the Live Preview and can be edited manually just like Microsoft Office.
+          {t('preview.finalAppears')}
         </p>
       </div>
     </div>
@@ -120,25 +122,26 @@ function QuestionnaireCard({ answered = 0, total = 6, loading = false, formatLab
 
 /** Tahap 1: 3 kartu pilihan format wajib ada di panel kiri. */
 function FormatStageCard({ planBusy = false }) {
+  const { t } = useLang();
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">
       <div className="w-full max-w-lg rounded-card border border-line bg-surface p-6 text-center shadow-card">
         <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-blush/70 text-lg font-bold text-teal">
           3
         </span>
-        <p className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent">Step 1 · Choose Format</p>
+        <p className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent">{t('preview.step1')}</p>
         <h3 className="mt-2 font-display text-[1.45rem] leading-tight">
-          {planBusy ? 'The AI is planning the best structure for you…' : 'Choose Word, PowerPoint, or Excel on the left panel.'}
+          {planBusy ? t('preview.planning') : t('preview.chooseLeft')}
         </h3>
         <p className="mt-2 text-[0.84rem] leading-relaxed text-muted">
-          The AI no longer guesses the file format. Once you choose, the AI rethinks the structure using that format's
-          template skill and then shows <strong className="font-semibold text-fg">6 dynamic questions</strong>.
+          {t('preview.formatBody')}{' '}
+          <strong className="font-semibold text-fg">{t('preview.formatBold')}</strong>.
         </p>
         <div className="mt-5 grid gap-2 sm:grid-cols-3">
           {[
-            { label: 'Word', hint: 'Letters, proposals, contracts' },
-            { label: 'PowerPoint', hint: 'Decks, pitches, modules' },
-            { label: 'Excel', hint: 'Budgets, finance, trackers' },
+            { label: 'Word', hint: t('preview.hintWord') },
+            { label: 'PowerPoint', hint: t('preview.hintPpt') },
+            { label: 'Excel', hint: t('preview.hintExcel') },
           ].map((item) => (
             <div key={item.label} className="rounded-xl border border-dashed border-linestrong/70 bg-surface2 px-3 py-3">
               <p className="text-[0.8rem] font-semibold text-fg">{item.label}</p>
@@ -179,6 +182,7 @@ export default function PreviewPanel({
   generatingAnswered = 0,
   generatingTotal = 6,
 }) {
+  const { t } = useLang();
   const effectivePhase = wizardRequired || formatStage
     ? 'discovery'
     : (phase || doc?.phase || 'discovery');
@@ -192,10 +196,10 @@ export default function PreviewPanel({
   const legacyDoc = !wizardRequired && !formatStage && !hasEditorDoc && Array.isArray(doc?.sections) && doc.sections.length > 0;
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col" aria-label="Document preview">
+    <section className="flex min-h-0 flex-1 flex-col" aria-label={t('preview.aria')}>
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-2.5">
         <span className="rounded-pill border border-line bg-surface2 px-2.5 py-1 text-[0.68rem] font-semibold text-fg">
-          {PHASE_LABEL[effectivePhase] || 'Discovery'}
+          {t(PHASE_KEYS[effectivePhase] || 'preview.phaseFallback')}
         </span>
         {generating && (
           <span className="inline-flex items-center gap-1.5 rounded-pill bg-accent px-2.5 py-1 text-[0.68rem] font-semibold text-white dark:bg-blush dark:text-teal">
@@ -237,7 +241,7 @@ export default function PreviewPanel({
                 ].join(' ')}
                 title={primary ? `Download the latest edits (${format.toUpperCase()})` : `Convert to ${format.toUpperCase()}`}
               >
-                {exporting === format ? 'Preparing…' : label}
+                {exporting === format ? t('preview.exporting') : label}
               </button>
             );
           })}

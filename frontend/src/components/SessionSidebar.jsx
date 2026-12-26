@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api.js';
+import { useLang } from '../context/LanguageContext.jsx';
 import { groupSessionsByDay, initialsOf, timeAgo } from '../lib/format.js';
 
 /**
@@ -51,16 +52,17 @@ function CloseIcon() {
 
 
 function HistoryItem({ item, active, renaming, confirming, draft, saving, handlers }) {
+  const { t } = useLang();
   const percent = Math.max(0, Math.min(100, Number(item.progress_percent) || 0));
   const complete = percent >= 100;
   const agentLabel = item.skill_id === 'document-agent'
-    ? 'AI Document Agent'
+    ? t('sidebar.agentLabel')
     : String(item.skill_id || '').replace(/-/g, ' ');
 
   if (confirming) {
     return (
       <li className="rounded-xl border border-danger/40 bg-surface2 px-2.5 py-2">
-        <p className="text-[0.74rem] font-semibold text-fg">Delete this document?</p>
+        <p className="text-[0.74rem] font-semibold text-fg">{t('sidebar.deleteTitle')}</p>
         <p className="mt-0.5 truncate text-[0.66rem] text-muted">{item.title}</p>
         <div className="mt-2 flex items-center gap-1.5">
           <button
@@ -69,14 +71,14 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
             disabled={saving}
             className="rounded-pill bg-danger px-2.5 py-1 text-[0.66rem] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
           >
-            {saving ? 'Deleting…' : 'Yes, delete'}
+            {saving ? t('sidebar.deleting') : t('sidebar.yesDelete')}
           </button>
           <button
             type="button"
             onClick={handlers.onCancelDelete}
             className="rounded-pill border border-line px-2.5 py-1 text-[0.66rem] text-muted transition hover:border-accent hover:text-accent"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
         </div>
       </li>
@@ -87,7 +89,7 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
     return (
       <li className="rounded-xl border border-accent/60 bg-surface2 px-2 py-2">
         <form onSubmit={handlers.onSaveRename}>
-          <label className="sr-only" htmlFor={`rename-${item.id}`}>Document title</label>
+          <label className="sr-only" htmlFor={`rename-${item.id}`}>{t('sidebar.documentTitle')}</label>
           <input
             id={`rename-${item.id}`}
             autoFocus
@@ -103,14 +105,14 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
               disabled={saving || !draft.trim()}
               className="rounded-pill bg-primary px-2.5 py-1 text-[0.66rem] font-semibold text-primaryfg transition hover:opacity-90 disabled:opacity-50"
             >
-              {saving ? 'Saving…' : 'Save'}
+              {saving ? t('sidebar.saving') : t('sidebar.save')}
             </button>
             <button
               type="button"
               onClick={handlers.onCancelRename}
               className="rounded-pill border border-line px-2.5 py-1 text-[0.66rem] text-muted transition hover:border-accent hover:text-accent"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </form>
@@ -148,8 +150,8 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
         <button
           type="button"
           onClick={handlers.onStartRename}
-          title={`Rename “${item.title}”`}
-          aria-label={`Rename ${item.title}`}
+          title={t('sidebar.renameTitle', { title: item.title })}
+          aria-label={t('sidebar.renameTitle', { title: item.title })}
           className="flex h-6 w-6 items-center justify-center rounded-md bg-surface/90 text-muted shadow-sm transition hover:text-accent"
         >
           <PencilIcon />
@@ -157,8 +159,8 @@ function HistoryItem({ item, active, renaming, confirming, draft, saving, handle
         <button
           type="button"
           onClick={handlers.onAskDelete}
-          title={`Delete “${item.title}”`}
-          aria-label={`Delete ${item.title}`}
+          title={t('sidebar.deleteTitleAria', { title: item.title })}
+          aria-label={t('sidebar.deleteTitleAria', { title: item.title })}
           className="flex h-6 w-6 items-center justify-center rounded-md bg-surface/90 text-muted shadow-sm transition hover:text-danger"
         >
           <TrashIcon />
@@ -186,18 +188,19 @@ function SidebarBody({
   onToggleCollapsed,
   onCloseMobile,
 }) {
+  const { t } = useLang();
   return (
     <>
       <div className="flex items-start justify-between gap-2 border-b border-line px-3 py-3">
         <div className="min-w-0">
-          <p className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-muted">History</p>
-          <p className="mt-0.5 font-display text-[0.98rem] leading-tight">My Documents</p>
+          <p className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-muted">{t('sidebar.history')}</p>
+          <p className="mt-0.5 font-display text-[0.98rem] leading-tight">{t('sidebar.myDocuments')}</p>
         </div>
         <button
           type="button"
           onClick={collapsible ? onToggleCollapsed : onCloseMobile}
-          title={collapsible ? 'Hide sidebar' : 'Close history'}
-          aria-label={collapsible ? 'Hide history sidebar' : 'Close history'}
+          title={collapsible ? t('sidebar.hideSidebar') : t('sidebar.closeHistory')}
+          aria-label={collapsible ? t('sidebar.collapse') : t('sidebar.closeHistory')}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line text-muted transition hover:border-accent hover:text-accent"
         >
           {collapsible ? <PanelIcon flip /> : <CloseIcon />}
@@ -211,7 +214,7 @@ function SidebarBody({
           className="flex w-full items-center justify-center gap-1.5 rounded-pill bg-accent px-3 py-2 text-[0.78rem] font-semibold text-white shadow-card transition hover:opacity-90"
         >
           <PlusIcon />
-          New Document
+          {t('sidebar.newDocument')}
         </button>
       </div>
 
@@ -236,16 +239,16 @@ function SidebarBody({
               onClick={onReload}
               className="mt-1.5 rounded-pill border border-line px-2.5 py-1 text-[0.64rem] text-muted transition hover:border-accent hover:text-accent"
             >
-              Try again
+              {t('sidebar.tryAgain')}
             </button>
           </div>
         )}
 
         {!loading && !error && !sessions.length && (
           <div className="mx-1 mt-2 rounded-xl border border-dashed border-line px-2.5 py-3 text-center">
-            <p className="text-[0.74rem] font-medium">No documents yet</p>
+            <p className="text-[0.74rem] font-medium">{t('sidebar.noDocs')}</p>
             <p className="mt-1 text-[0.66rem] leading-relaxed text-muted">
-              Write your first document request — the chat history &amp; drafts will appear here.
+              {t('sidebar.noDocsBody')}
             </p>
           </div>
         )}
@@ -300,6 +303,7 @@ export default function SessionSidebar({
   const [renameDraft, setRenameDraft] = useState('');
   const [confirmId, setConfirmId] = useState(null);
   const [savingId, setSavingId] = useState(null);
+  const { lang, t } = useLang();
 
   useEffect(() => {
     let alive = true;
@@ -319,7 +323,7 @@ export default function SessionSidebar({
     if (!mobileOpen) setConfirmId(null);
   }, [mobileOpen]);
 
-  const groups = useMemo(() => groupSessionsByDay(sessions), [sessions]);
+  const groups = useMemo(() => groupSessionsByDay(sessions, lang), [sessions, lang]);
 
   const handleSelect = useCallback((item) => {
     onCloseMobile?.();
@@ -405,7 +409,7 @@ export default function SessionSidebar({
       {!collapsed && (
         <aside
           className="hidden h-full w-[17.5rem] shrink-0 flex-col border-r border-line bg-surface lg:flex"
-          aria-label="Document history"
+          aria-label={t('sidebar.myDocuments')}
         >
           <SidebarBody {...sharedProps} collapsible onToggleCollapsed={onToggleCollapsed} />
         </aside>
@@ -414,13 +418,13 @@ export default function SessionSidebar({
       {collapsed && (
         <aside
           className="hidden h-full w-[3.9rem] shrink-0 flex-col items-center gap-2 border-r border-line bg-surface py-3 lg:flex"
-          aria-label="Document history (compact)"
+          aria-label={t('sidebar.myDocuments')}
         >
           <button
             type="button"
             onClick={onToggleCollapsed}
-            title="Open document history"
-            aria-label="Open document history"
+            title={t('sidebar.expand')}
+            aria-label={t('sidebar.expand')}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition hover:border-accent hover:text-accent"
           >
             <PanelIcon />
@@ -428,8 +432,8 @@ export default function SessionSidebar({
           <button
             type="button"
             onClick={onNew}
-            title="New document"
-            aria-label="New document"
+            title={t('sidebar.newDocument')}
+            aria-label={t('sidebar.newDocument')}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white transition hover:opacity-90"
           >
             <PlusIcon className="h-4 w-4" />
@@ -440,7 +444,7 @@ export default function SessionSidebar({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item)}
-                title={`${item.title} · ${timeAgo(item.updated_at)}`}
+                title={`${item.title} · ${timeAgo(item.updated_at, lang)}`}
                 aria-label={item.title}
                 className={[
                   'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[0.6rem] font-semibold transition',
@@ -457,10 +461,10 @@ export default function SessionSidebar({
       )}
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Document history">
+        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={t('sidebar.myDocuments')}>
           <button
             type="button"
-            aria-label="Close document history"
+            aria-label={t('sidebar.closeHistory')}
             onClick={onCloseMobile}
             className="absolute inset-0 h-full w-full cursor-default bg-teal/50 backdrop-blur-sm"
           />

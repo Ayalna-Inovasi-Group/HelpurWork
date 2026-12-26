@@ -3,7 +3,8 @@ import { config } from '../config.js';
 import { computeProgress } from './document.js';
 import { AGENT_ID, buildAgentChecklist } from './documentAgent.js';
 import { escapeHtml, normalizeDocumentPayload } from './documentFormats.js';
-import { AUTO_WARNING_MESSAGES, REFUSAL_MESSAGES } from './guardrails.js';
+import { AUTO_WARNING_MESSAGES, REFUSAL_MESSAGES, autoWarningFor, refusalFor } from './guardrails.js';
+import { DEFAULT_LANG } from './lang.js';
 
 /**
  * Dummy data for the **public demo database** (`backend/data/demo.sqlite`).
@@ -949,7 +950,7 @@ export function seedDemoDatabase(db) {
         log.sessionId,
         log.violationType,
         log.userPrompt,
-        REFUSAL_MESSAGES[log.violationType] || REFUSAL_MESSAGES.out_of_topic,
+        REFUSAL_MESSAGES[DEFAULT_LANG][log.violationType] || refusalFor(log.violationType, DEFAULT_LANG),
         log.layer,
         log.createdAt,
       );
@@ -960,7 +961,9 @@ export function seedDemoDatabase(db) {
         warning.id,
         warning.userId,
         warning.adminId,
-        warning.message || AUTO_WARNING_MESSAGES[warning.violationType] || AUTO_WARNING_MESSAGES.out_of_topic,
+        warning.message
+          || AUTO_WARNING_MESSAGES[DEFAULT_LANG][warning.violationType]
+          || autoWarningFor(warning.violationType, DEFAULT_LANG),
         warning.isRead,
         warning.createdAt,
       );

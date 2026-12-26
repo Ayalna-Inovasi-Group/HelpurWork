@@ -62,10 +62,16 @@ import {
 } from '../lib/guardrails.js';
 import { clampText, estimateTokens } from '../lib/text.js';
 import { log, recordAi, recordAiFailure, recordDocument } from '../lib/telemetry.js';
+import { DEFAULT_LANG, chatCopy, langFromRequest } from '../lib/lang.js';
 
 export const chatRouter = Router();
 
-const STARTER_TEXT = 'I want to create a new document.';
+const STARTER_TEXT = {
+  id: 'Saya ingin membuat dokumen baru.',
+  en: 'I want to create a new document.',
+};
+
+const starterTextFor = (lang) => STARTER_TEXT[lang] || STARTER_TEXT[DEFAULT_LANG];
 
 /** Checklist dinamis dari dokumen; fallback ke checklist lama (sesi sebelum refactor). */
 function checklistFor(document, row) {
@@ -105,9 +111,9 @@ function stagedDocument({ existing = null, topic = null, title = 'Dokumen Baru' 
  * Catat pelanggaran guardrail ke `guardrail_logs` + kirim peringatan otomatis
  * ke `user_warnings`, lalu kembalikan pesan penolakan & objek auto_warning.
  */
-async function recordViolation({ req, sessionId, violationType, userPrompt, refusalMessage, layer }) {
+async function recordViolation({ req, sessionId, violationType, userPrompt, refusalMessage, layer, lang = DEFAULT_LANG }) {
   const safePrompt = clampText(String(userPrompt || ''), 2000);
-  const refusal = refusalMessage || refusalFor(violationType);
+  const refusal = refusalMessage || refusalFor(violationType, lang);
   try {
     await addGuardrailLog({
       userId: req.user.id,
@@ -126,7 +132,7 @@ async function recordViolation({ req, sessionId, violationType, userPrompt, refu
     const created = await createWarning({
       userId: req.user.id,
       adminId: null,
-      message: autoWarningFor(violationType),
+      message: autoWarningFor(violationType, lang),
     });
     autoWarning = {
       id: created.id,
@@ -145,7 +151,7 @@ async function recordViolation({ req, sessionId, violationType, userPrompt, refu
 }
 
 /** Respons standar saat guardrail memblokir permintaan (tanpa mengubah dokumen). */
-async function blockedResponse({ req, res, runtime, row, sessionId, violationType, layer, refusalMessage }) {
+async function blockedResponse({ req, res, runtime, row, sessionId, violationType, layer, refusalMessage, lang = DEFAULT_LANG }) {
   const { refusal, autoWarning } = await recordViolation({
     req,
     sessionId,
@@ -153,6 +159,7 @@ async function blockedResponse({ req, res, runtime, row, sessionId, violationTyp
     userPrompt: runtime.lastUserText || '',
     refusalMessage,
     layer,
+    lang,
   });
   const replyMessage = refusalMessage || refusal;
   await addMessage(sessionId, 'assistant', replyMessage);
@@ -226,7 +233,7 @@ async function runGuardrailTurn({ userText }) {
  * instruksi perbaikan JSON; bila tetap gagal, error terstruktur dilempar agar
  * route membalas 502/504 (dokumen lama tetap utuh, tidak diganti data dummy).
  */
-async function runLiveTurn({ session, userText, history, onFailure }) {
+async function runLiveTurn({ session, userText, history, onFailure, lang = DEFAULT_LANG }) {
   const previous = session.document && Object.keys(session.document).length ? session.document : null;
   const previousType = normalizeDocType(previous?.doc_type)
     || normalizeDocType(session.docType)
@@ -237,6 +244,7 @@ async function runLiveTurn({ session, userText, history, onFailure }) {
       session,
       history,
       message: attempt === 1 ? userText : `${userText}\n\n${JSON_REPAIR_INSTRUCTION}`,
+      lang,
     }),
     docType: previousType,
     previous,
@@ -249,7 +257,7 @@ async function runLiveTurn({ session, userText, history, onFailure }) {
     return {
       blocked: true,
       violationType,
-      replyMessage: clampText(result.reply || refusalFor(violationType), 1200),
+      replyMessage: clampText(result.reply || refusalFor(violationType, lang), 1200),
     };
   }
 
@@ -276,8 +284,7 @@ async function runLiveTurn({ session, userText, history, onFailure }) {
     blocked: false,
     completion: result.completion,
     result: {
-      replyMessage: result.replyMessage
-        || 'The document has been updated as requested. Please review the Live Preview and export again if needed.',
+      replyMessage: result.replyMessage || chatCopy(lang).revisionDefault,
       document,
       topic: session.topic || null,
       phase,
@@ -288,17 +295,27 @@ async function runLiveTurn({ session, userText, history, onFailure }) {
   };
 }
 
-const REVISION_HINT = [
-  'I could not find a change I can apply automatically from that message.',
-  'Examples of revisions that can be processed directly: "double the budget", "add a conclusion slide", "add a risk chapter", or "change the title to ...".',
-  'You can also edit any text directly in the Live Preview like Microsoft Office, then click Export.',
-].join('\n\n');
+const REVISION_HINTS = {
+  en: [
+    'I could not find a change I can apply automatically from that message.',
+    'Examples of revisions that can be processed directly: "double the budget", "add a conclusion slide", "add a risk chapter", or "change the title to ...".',
+    'You can also edit any text directly in the Live Preview like Microsoft Office, then click Export.',
+  ].join('\n\n'),
+  id: [
+    'Saya belum menemukan perubahan yang bisa saya terapkan otomatis dari pesan itu.',
+    'Contoh revisi yang bisa diproses langsung: "gandakan anggaran", "tambahkan slide kesimpulan", "tambahkan bab risiko", atau "ubah judulnya menjadi ...".',
+    'Anda juga bisa menyunting teks langsung di Live Preview seperti di Microsoft Office, lalu klik Ekspor.',
+  ].join('\n\n'),
+};
+
+const revisionHintFor = (lang) => REVISION_HINTS[lang] || REVISION_HINTS[DEFAULT_LANG];
 
 /**
  * Revisi dokumen final TANPA LLM — HANYA untuk mode simulasi eksplisit
  * (`AI_API_KEY` kosong). Mode live tidak pernah memakai fungsi ini.
  */
-function runLocalRevision({ session, userText }) {
+function runLocalRevision({ session, userText, lang = DEFAULT_LANG }) {
+  const REVISION_HINT = revisionHintFor(lang);
   const previous = session.document && Object.keys(session.document).length ? session.document : null;
   if (!previous) {
     return { replyMessage: REVISION_HINT, document: null, phase: 'discovery', docType: null };
@@ -314,7 +331,7 @@ function runLocalRevision({ session, userText }) {
   const safe = cleanFinalCandidate(normalized, { fallback: previous });
   safe.phase = 'complete';
   return {
-    replyMessage: `${revised.summary}\n\nDokumen di Live Preview sudah diperbarui. Periksa hasilnya, lalu ekspor ulang bila sudah sesuai.`,
+    replyMessage: `${revised.summary}\n\n${chatCopy(lang).revisionUpdated}`,
     document: safe,
     phase: 'complete',
     docType: safe.doc_type,
@@ -342,6 +359,7 @@ chatRouter.post('/', requireAuth, async (req, res) => {
 
   try {
     const body = req.body || {};
+    const lang = langFromRequest(req, body);
     sessionId = String(body.session_id || body.sessionId || '').trim();
     if (!sessionId) {
       return res.status(400).json({ error: 'session_id wajib dikirim. Buat sesi lewat POST /api/sessions lebih dulu.' });
@@ -375,13 +393,13 @@ chatRouter.post('/', requireAuth, async (req, res) => {
       if (lastUser) {
         userText = lastUser.content;
       } else {
-        userText = STARTER_TEXT;
+        userText = starterTextFor(lang);
         const inserted = await addMessage(sessionId, 'user', userText);
         insertedUserMessageId = inserted.id;
         rows = [...rows, inserted];
       }
     } else {
-      userText = message || STARTER_TEXT;
+      userText = message || starterTextFor(lang);
       const inserted = await addMessage(sessionId, 'user', userText);
       insertedUserMessageId = inserted.id;
       rows = [...rows, inserted];
@@ -464,8 +482,9 @@ chatRouter.post('/', requireAuth, async (req, res) => {
         sessionId,
         violationType,
         userPrompt: userText,
-        refusalMessage: refusalFromAi || refusalFor(violationType),
+        refusalMessage: refusalFromAi || refusalFor(violationType, lang),
         layer: violationLayer,
+        lang,
       });
       const replyMessage = refusalFromAi || refusal;
       await addMessage(sessionId, 'assistant', replyMessage);
@@ -513,7 +532,7 @@ chatRouter.post('/', requireAuth, async (req, res) => {
 
       // Format sudah dipilih sebelumnya & 6 pertanyaan sudah tersusun → tampilkan lagi.
       if (storedPlan) {
-        const replyMessage = planReadyMessage(storedPlan.doc_type, { source: storedPlan.source });
+        const replyMessage = planReadyMessage(storedPlan.doc_type, { source: storedPlan.source, lang });
         await addMessage(sessionId, 'assistant', replyMessage);
         assistantReplied = true;
         insertedUserMessageId = null;
@@ -552,7 +571,7 @@ chatRouter.post('/', requireAuth, async (req, res) => {
         stagedDocument({ existing, topic: runtime.topic, title: row.title || 'Dokumen Baru' }),
         null,
       );
-      const replyMessage = chooseFormatMessage(runtime.topic || row.title || userText);
+      const replyMessage = chooseFormatMessage(runtime.topic || row.title || userText, lang);
       await addMessage(sessionId, 'assistant', replyMessage);
       assistantReplied = true;
       await updateSessionRow(sessionId, {
@@ -603,6 +622,7 @@ chatRouter.post('/', requireAuth, async (req, res) => {
           session: runtime,
           userText,
           history,
+          lang,
           onFailure: ({ attempt, failure }) => {
             recordAiFailure({
               phase: 'revise',
@@ -628,6 +648,7 @@ chatRouter.post('/', requireAuth, async (req, res) => {
             violationType: live.violationType,
             layer: 'llm',
             refusalMessage: live.replyMessage,
+            lang,
           });
         }
         result = live.result;
@@ -675,7 +696,7 @@ chatRouter.post('/', requireAuth, async (req, res) => {
         });
       }
     } else {
-      const local = runLocalRevision({ session: runtime, userText });
+      const local = runLocalRevision({ session: runtime, userText, lang });
       result = {
         replyMessage: local.replyMessage,
         document: local.document,
@@ -800,6 +821,7 @@ chatRouter.post('/plan', requireAuth, async (req, res) => {
   const started = Date.now();
   try {
     const body = req.body || {};
+    const lang = langFromRequest(req, body);
     const sessionId = String(body.session_id || body.sessionId || '').trim();
     if (!sessionId) {
       return res.status(400).json({ error: 'session_id wajib dikirim.' });
@@ -838,7 +860,8 @@ chatRouter.post('/plan', requireAuth, async (req, res) => {
         sessionId,
         violationType: prefilter.violation_type,
         layer: 'prefilter',
-        refusalMessage: refusalFor(prefilter.violation_type),
+        refusalMessage: refusalFor(prefilter.violation_type, lang),
+        lang,
       });
     }
 
@@ -846,11 +869,11 @@ chatRouter.post('/plan', requireAuth, async (req, res) => {
     let plan = {
       doc_type: docType,
       prompt,
-      questions: buildLocalQuestionPlan({ docType, prompt }),
+      questions: buildLocalQuestionPlan({ docType, prompt, lang }),
       source: 'local',
       created_at: new Date().toISOString(),
     };
-    let replyMessage = planReadyMessage(docType, { source: 'local' });
+    let replyMessage = planReadyMessage(docType, { source: 'local', lang });
     let meta = {
       mode: isLive() ? 'live' : providerInfo().mode,
       simulated: !isLive(),
@@ -872,13 +895,16 @@ chatRouter.post('/plan', requireAuth, async (req, res) => {
             session: { ...runtime, phase: 'planning', document: null, docType },
             history: existingMessages.slice(-6),
             message: [
-              `FORMAT TERPILIH: ${FORMAT_LABEL[docType]}`,
-              `PERMINTAAN AWAL USER: ${prompt}`,
-              `Susun TEPAT ${PLAN_TOTAL} pertanyaan dinamis untuk format ini.`,
+              lang === 'en' ? `CHOSEN FORMAT: ${FORMAT_LABEL[docType]}` : `FORMAT TERPILIH: ${FORMAT_LABEL[docType]}`,
+              lang === 'en' ? `USER'S INITIAL REQUEST: ${prompt}` : `PERMINTAAN AWAL USER: ${prompt}`,
+              lang === 'en'
+                ? `Compose EXACTLY ${PLAN_TOTAL} dynamic questions for this format.`
+                : `Susun TEPAT ${PLAN_TOTAL} pertanyaan dinamis untuk format ini.`,
               ...(attempt > 1 ? [JSON_REPAIR_INSTRUCTION] : []),
             ].join('\n'),
             docType,
             mode: 'plan',
+            lang,
           });
           const completion = await chatComplete({
             messages,
@@ -900,11 +926,12 @@ chatRouter.post('/plan', requireAuth, async (req, res) => {
               sessionId,
               violationType: violationFromGuardrail(guardStatus, prompt) || 'out_of_topic',
               layer: 'llm',
-              refusalMessage: clampText(parsed?.reply_message || '', 800) || refusalFor('out_of_topic'),
+              refusalMessage: clampText(parsed?.reply_message || '', 800) || refusalFor('out_of_topic', lang),
+              lang,
             });
           }
 
-          const questions = normalizePlanQuestions(parsed?.questions, docType);
+          const questions = normalizePlanQuestions(parsed?.questions, docType, lang);
           if (questions.length !== PLAN_TOTAL) {
             throw new AiProviderError(
               `Rencana AI hanya memuat ${questions.length} pertanyaan (wajib ${PLAN_TOTAL}).`,
@@ -988,7 +1015,7 @@ chatRouter.post('/plan', requireAuth, async (req, res) => {
       plan,
     );
 
-    await addMessage(sessionId, 'user', `Format dipilih: ${FORMAT_LABEL[docType]}`);
+    await addMessage(sessionId, 'user', chatCopy(lang).formatChosen(FORMAT_LABEL[docType]));
     await addMessage(sessionId, 'assistant', replyMessage);
     await updateSessionRow(sessionId, {
       checklistJson: [],
@@ -1042,6 +1069,7 @@ chatRouter.post('/generate', requireAuth, async (req, res) => {
 
   try {
     const body = req.body || {};
+    const lang = langFromRequest(req, body);
     sessionId = String(body.session_id || body.sessionId || '').trim();
     if (!sessionId) {
       return res.status(400).json({ error: 'session_id wajib dikirim.' });
@@ -1070,17 +1098,19 @@ chatRouter.post('/generate', requireAuth, async (req, res) => {
 
     // Definisi 6 pertanyaan: pakai yang tersimpan (atau dikirim balik frontend),
     // fallback ke rencana lokal format tersebut agar jawaban selalu bisa dipetakan.
-    const sentQuestions = normalizePlanQuestions(body.questions, docType);
+    const sentQuestions = normalizePlanQuestions(body.questions, docType, lang);
     const questions = sentQuestions.length === PLAN_TOTAL
       ? sentQuestions
       : (storedPlan?.doc_type === docType && storedPlan.questions.length === PLAN_TOTAL
         ? storedPlan.questions
-        : buildLocalQuestionPlan({ docType, prompt }));
+        : buildLocalQuestionPlan({ docType, prompt, lang }));
 
-    const validation = validatePlanAnswers(questions, body.answers);
+    const validation = validatePlanAnswers(questions, body.answers, lang);
     if (!validation.ok) {
       return res.status(422).json({
-        error: `Semua ${PLAN_TOTAL} pertanyaan dinamis wajib dijawab dengan lengkap.`,
+        error: lang === 'en'
+          ? `All ${PLAN_TOTAL} dynamic questions must be answered completely.`
+          : `Semua ${PLAN_TOTAL} pertanyaan dinamis wajib dijawab dengan lengkap.`,
         fields: validation.errors,
         filled: validation.filled,
         total: PLAN_TOTAL,
@@ -1103,7 +1133,8 @@ chatRouter.post('/generate', requireAuth, async (req, res) => {
         sessionId,
         violationType: prefilter.violation_type,
         layer: 'prefilter',
-        refusalMessage: refusalFor(prefilter.violation_type),
+        refusalMessage: refusalFor(prefilter.violation_type, lang),
+        lang,
       });
     }
 
@@ -1112,6 +1143,7 @@ chatRouter.post('/generate', requireAuth, async (req, res) => {
       prompt,
       questions,
       answers: validation.answers,
+      lang,
     });
     const mapped = legacyAnswersFromPlan({
       docType,
@@ -1127,13 +1159,13 @@ chatRouter.post('/generate', requireAuth, async (req, res) => {
     const inserted = await addMessage(
       sessionId,
       'user',
-      clampText(`Jawaban 6/6 terkirim:\n${summaryText}`, config.limits.messageChars),
+      clampText(chatCopy(lang).answersSubmitted(summaryText), config.limits.messageChars),
     );
     insertedUserMessageId = inserted.id;
 
     let document = deterministic.document;
     document.design = { ...(document.design || {}), accent };
-    let replyMessage = finalReplyMessage(ctx, plan, document);
+    let replyMessage = finalReplyMessage(ctx, plan, document, lang);
     let meta = {
       mode: providerInfo().mode,
       simulated: !isLive(),
@@ -1156,6 +1188,7 @@ chatRouter.post('/generate', requireAuth, async (req, res) => {
           answersText: summaryText,
           docType,
           mode: 'generate',
+          lang,
         }),
         ctx,
         plan,
@@ -1190,7 +1223,8 @@ chatRouter.post('/generate', requireAuth, async (req, res) => {
           sessionId,
           violationType: violationFromGuardrail(result.violationType, prompt) || 'out_of_topic',
           layer: 'llm',
-          refusalMessage: result.reply || refusalFor('out_of_topic'),
+          refusalMessage: result.reply || refusalFor('out_of_topic', lang),
+          lang,
         });
       }
 

@@ -1,13 +1,15 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import BrandMark from './BrandMark.jsx';
+import LanguageToggle from './LanguageToggle.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLang } from '../context/LanguageContext.jsx';
 import { peekPendingPrompt } from '../lib/promptHandoff.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TABS = [
-  { key: 'login', label: 'Sign In' },
-  { key: 'register', label: 'Sign Up' },
+  { key: 'login', labelKey: 'auth.tabs.login' },
+  { key: 'register', labelKey: 'auth.tabs.register' },
 ];
 
 function CloseIcon() {
@@ -56,6 +58,7 @@ const inputClass = (invalid) => [
 export default function AuthModal({ open = false, mode = 'login', onClose, onModeChange, onSuccess }) {
   const reduced = useReducedMotion();
   const { login, register } = useAuth();
+  const { t } = useLang();
   const [tab, setTab] = useState(mode);
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState({});
@@ -119,11 +122,11 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
 
   const validate = () => {
     const next = {};
-    if (isRegister && form.name.trim().length < 2) next.name = 'Name must be at least 2 characters.';
-    if (!form.email.trim()) next.email = 'Email is required.';
-    else if (!EMAIL_RE.test(form.email.trim())) next.email = 'The email format is not valid.';
-    if (!form.password) next.password = 'Password is required.';
-    else if (form.password.length < 6) next.password = 'Password must be at least 6 characters.';
+    if (isRegister && form.name.trim().length < 2) next.name = t('auth.errors.nameShort');
+    if (!form.email.trim()) next.email = t('auth.errors.emailRequired');
+    else if (!EMAIL_RE.test(form.email.trim())) next.email = t('auth.errors.emailInvalid');
+    if (!form.password) next.password = t('auth.errors.passwordRequired');
+    else if (form.password.length < 6) next.password = t('auth.errors.passwordShort');
     return next;
   };
 
@@ -152,17 +155,17 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
         return;
       }
       if (err.fields) setErrors((prev) => ({ ...prev, ...err.fields }));
-      setFormError(err.message || 'Request failed. Please try again shortly.');
+      setFormError(err.message || t('auth.errors.generic'));
     } finally {
       setSubmitting(false);
     }
   };
 
   const submitLabel = isRegister
-    ? (pendingPrompt ? 'Sign Up & Continue Prompt' : 'Sign Up')
-    : (pendingPrompt ? 'Sign In & Continue Prompt' : 'Sign In');
+    ? (pendingPrompt ? t('auth.buttons.registerContinue') : t('auth.buttons.register'))
+    : (pendingPrompt ? t('auth.buttons.loginContinue') : t('auth.buttons.login'));
 
-  const submittingLabel = isRegister ? 'Creating account…' : 'Checking credentials…';
+  const submittingLabel = isRegister ? t('auth.buttons.registering') : t('auth.buttons.loggingIn');
 
   return (
     <AnimatePresence>
@@ -175,7 +178,7 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
         >
           <motion.button
             type="button"
-            aria-label="Close dialog"
+            aria-label={t('auth.modal.closeDialog')}
             onClick={() => onClose?.()}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -195,39 +198,42 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
                 <BrandMark className="h-9 w-9 shrink-0 text-fg" />
                 <div className="min-w-0">
                   <p className="text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-accent">
-                    {isRegister ? 'New account' : 'Welcome back'}
+                    {isRegister ? t('auth.modal.newAccount') : t('auth.modal.welcomeBack')}
                   </p>
                   <h2 id="auth-modal-title" className="font-display text-[1.3rem] leading-tight">
-                    {isRegister ? 'Sign up for HelpurWork' : 'Sign in to the studio'}
+                    {isRegister ? t('auth.modal.registerTitle') : t('auth.modal.loginTitle')}
                   </h2>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onClose?.()}
-                aria-label="Close"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line text-muted transition hover:border-accent hover:text-accent"
-              >
-                <CloseIcon />
-              </button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <LanguageToggle size="sm" />
+                <button
+                  type="button"
+                  onClick={() => onClose?.()}
+                  aria-label={t('common.close')}
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-line text-muted transition hover:border-accent hover:text-accent"
+                >
+                  <CloseIcon />
+                </button>
+              </div>
             </div>
 
             {pendingPrompt && (
               <div className="mt-4 rounded-xl border border-blush bg-blush/30 px-3.5 py-3 dark:border-blush/30 dark:bg-blush/10">
                 <p className="inline-flex items-center gap-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-accent dark:text-blush">
                   <LockIcon />
-                  Your request is saved
+                  {t('auth.modal.savedTitle')}
                 </p>
                 <p className="mt-1.5 line-clamp-2 text-[0.78rem] leading-relaxed text-fg">“{pendingPrompt}”</p>
                 <p className="mt-1.5 text-[0.72rem] leading-relaxed text-muted">
-                  Sign in for a moment — your document request will be processed automatically.
+                  {t('auth.modal.savedBody')}
                 </p>
               </div>
             )}
 
             <div
               role="tablist"
-              aria-label="Choose sign in or sign up"
+              aria-label={t('auth.modal.tablistAria')}
               className="mt-4 grid grid-cols-2 gap-1 rounded-pill border border-line bg-surface2 p-1"
             >
               {TABS.map((item) => {
@@ -244,7 +250,7 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
                       active ? 'bg-primary text-primaryfg' : 'text-muted hover:text-fg',
                     ].join(' ')}
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                   </button>
                 );
               })}
@@ -252,18 +258,16 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
 
             {banReason !== null && (
               <div role="alert" className="mt-4 rounded-xl border border-danger/50 bg-phbg px-3.5 py-3 text-[0.78rem] leading-relaxed text-phfg">
-                <p className="font-semibold">Account blocked</p>
+                <p className="font-semibold">{t('auth.ban.title')}</p>
                 <p className="mt-1">
-                  {banReason
-                    ? <>Reason from admin: {banReason}</>
-                    : 'Contact an admin to unblock this account.'}
+                  {banReason ? t('auth.ban.reason', { reason: banReason }) : t('auth.ban.contact')}
                 </p>
               </div>
             )}
 
             <form onSubmit={submit} className="mt-5 space-y-3.5" noValidate>
               {isRegister && (
-                <Field id="auth-name" label="Full name" error={errors.name}>
+                <Field id="auth-name" label={t('auth.fields.name')} error={errors.name}>
                   <input
                     id="auth-name"
                     name="name"
@@ -273,13 +277,13 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
                     onChange={update('name')}
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? 'auth-name-error' : undefined}
-                    placeholder="The name shown in the navbar"
+                    placeholder={t('auth.fields.namePlaceholder')}
                     className={inputClass(Boolean(errors.name))}
                   />
                 </Field>
               )}
 
-              <Field id="auth-email" label="Email" error={errors.email}>
+              <Field id="auth-email" label={t('auth.fields.email')} error={errors.email}>
                 <input
                   ref={emailRef}
                   id="auth-email"
@@ -297,9 +301,9 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
 
               <Field
                 id="auth-password"
-                label="Password"
+                label={t('auth.fields.password')}
                 error={errors.password}
-                hint={isRegister ? 'At least 6 characters.' : undefined}
+                hint={isRegister ? t('auth.fields.passwordHint') : undefined}
               >
                 <div className="relative">
                   <input
@@ -312,15 +316,15 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
                     aria-invalid={Boolean(errors.password)}
                     aria-describedby={errors.password ? 'auth-password-error' : undefined}
                     placeholder="••••••••"
-                    className={`${inputClass(Boolean(errors.password))} pr-16`}
+                    className={`${inputClass(Boolean(errors.password))} pr-20`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('auth.fields.hideAria') : t('auth.fields.showAria')}
                     className="absolute inset-y-1 right-1 rounded-lg px-2.5 text-[0.68rem] font-semibold text-muted transition hover:text-accent"
                   >
-                    {showPassword ? 'Hide' : 'Show'}
+                    {showPassword ? t('auth.fields.hide') : t('auth.fields.show')}
                   </button>
                 </div>
               </Field>
@@ -342,18 +346,18 @@ export default function AuthModal({ open = false, mode = 'login', onClose, onMod
 
             {pendingPrompt && (
               <p className="mt-3 text-center text-[0.7rem] leading-relaxed text-muted">
-                After signing in, you will be taken straight to the workspace and your prompt will be processed automatically.
+                {t('auth.modal.savedAfter')}
               </p>
             )}
 
             <p className="mt-4 text-center text-[0.78rem] text-muted">
-              {isRegister ? 'Already have an account?' : 'Do not have an account yet?'}{' '}
+              {isRegister ? t('auth.footer.hasAccount') : t('auth.footer.noAccount')}{' '}
               <button
                 type="button"
                 onClick={() => switchTab(isRegister ? 'login' : 'register')}
                 className="font-semibold text-accent underline-offset-4 transition hover:underline dark:text-blush"
               >
-                {isRegister ? 'Sign in here' : 'Sign up free'}
+                {isRegister ? t('auth.footer.goLogin') : t('auth.footer.goRegister')}
               </button>
             </p>
           </motion.div>

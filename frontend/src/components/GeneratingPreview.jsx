@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLang } from '../context/LanguageContext.jsx';
 
 /**
  * GeneratingPreview — panel kanan selama dokumen final disusun.
@@ -45,30 +46,30 @@ const STAGE_TIMING = [
 const STAGE_PROGRESS_START = [0, 14, 34, 58, 82];
 const STAGE_PROGRESS_END = [14, 34, 58, 82, 95];
 
-function buildStages(format, answered, total) {
+function buildStages(format, answered, total, t) {
   const meta = FORMAT_META[format] || FORMAT_META.docx;
   const filled = Math.max(0, Number(answered) || 0);
   const safeTotal = Math.max(1, Number(total) || 6);
   return [
     {
-      title: 'Validating answers & context',
-      detail: `Confirming that ${filled}/${safeTotal} of your answers are complete and comply with the guardrails.`,
+      title: t('generating.validate'),
+      detail: t('generating.validateDetail', { filled, total: safeTotal }),
     },
     {
-      title: 'Absorbing skills & reference standards',
-      detail: `Applying the best structure for the ${meta.name} format.`,
+      title: t('generating.skills'),
+      detail: t('generating.skillsDetail', { format: meta.name }),
     },
     {
-      title: 'Designing the outline & layout',
-      detail: meta.layoutDetail,
+      title: t('generating.outline'),
+      detail: t(`generating.${format === 'pptx' ? 'pptx' : format === 'xlsx' ? 'xlsx' : 'docx'}Layout`),
     },
     {
-      title: 'Filling content, tables & calculations',
-      detail: meta.contentDetail,
+      title: t('generating.content'),
+      detail: t(`generating.${format === 'pptx' ? 'pptx' : format === 'xlsx' ? 'xlsx' : 'docx'}Content`),
     },
     {
-      title: 'Finalizing & last checks',
-      detail: 'Making sure there are no empty or red placeholders and everything is ready to export.',
+      title: t('generating.final'),
+      detail: t('generating.finalDetail'),
     },
   ];
 }
@@ -290,6 +291,7 @@ export default function GeneratingPreview({
   answered = 0,
   total = 6,
 }) {
+  const { t } = useLang();
   const safeFormat = FORMAT_META[format] ? format : 'docx';
   const meta = FORMAT_META[safeFormat];
   const [elapsed, setElapsed] = useState(0);
@@ -305,8 +307,8 @@ export default function GeneratingPreview({
   }, [done]);
 
   const stages = useMemo(
-    () => buildStages(safeFormat, answered, total),
-    [safeFormat, answered, total],
+    () => buildStages(safeFormat, answered, total, t),
+    [safeFormat, answered, total, t],
   );
 
   const activeIndex = done ? stages.length : stageIndexAt(elapsed);
@@ -317,7 +319,7 @@ export default function GeneratingPreview({
   return (
     <section
       className="canvas-dots min-h-0 flex-1 overflow-y-auto p-4 sm:p-5"
-      aria-label="Document generation process"
+      aria-label={t('generating.aria')}
       aria-live="polite"
       aria-busy={!done}
     >
@@ -327,15 +329,15 @@ export default function GeneratingPreview({
           <FormatRing format={safeFormat} done={done} />
           <div className="min-w-0">
             <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-accent">
-              {done ? 'Document Complete' : 'Generating Final Document'}
+              {done ? t('generating.complete') : t('generating.generatingTitle')}
             </p>
             <h2 className="mt-0.5 font-display text-[1.12rem] leading-tight text-fg">
-              {done ? `${meta.name} is ready to display` : `Assembling your ${meta.name} ${meta.ext}…`}
+              {done
+                ? t('generating.ready', { format: meta.name })
+                : t('generating.assembling', { format: meta.name, ext: meta.ext })}
             </h2>
             <p className="mt-1 text-[0.72rem] leading-relaxed text-muted">
-              {done
-                ? 'All steps complete — opening the Live Preview of the final document.'
-                : 'Please wait, the AI is assembling a 100% complete document with no red placeholders.'}
+              {done ? t('generating.doneBody') : t('generating.waitBody')}
             </p>
           </div>
         </div>

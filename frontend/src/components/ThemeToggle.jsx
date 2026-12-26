@@ -1,16 +1,18 @@
 import { motion } from 'framer-motion';
+import { useLang } from '../context/LanguageContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 
 export default function ThemeToggle() {
   const { theme, toggle } = useTheme();
+  const { t } = useLang();
   const isDark = theme === 'dark';
 
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-label={isDark ? 'Enable light mode' : 'Enable dark mode'}
-      title={isDark ? 'Light mode' : 'Dark mode'}
+      aria-label={isDark ? t('theme.enableLight') : t('theme.enableDark')}
+      title={isDark ? t('theme.lightMode') : t('theme.darkMode')}
       className="ml-0.5 inline-flex h-9 w-9 items-center justify-center rounded-pill border border-line bg-surface text-fg transition hover:border-accent hover:text-accent sm:ml-1 sm:h-10 sm:w-10"
     >
       <motion.span

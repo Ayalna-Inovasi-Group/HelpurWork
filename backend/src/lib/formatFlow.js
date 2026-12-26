@@ -1,6 +1,8 @@
 import { clampText } from './text.js';
 import { deriveTitleFromPrompt, validateAnswers } from './questionnaire.js';
 import { questionFocusFor } from '../ai/templateSkills.js';
+import { DEFAULT_LANG, normalizeLang } from './lang.js';
+import { docxQuestionPlanId, pptxQuestionPlanId, xlsxQuestionPlanId } from './localPlansId.js';
 
 /**
  * Alur baru 3 tahap: Prompt awal → pilih format → 6 pertanyaan dinamis → dokumen final.
@@ -95,7 +97,8 @@ function slugId(raw, index) {
  * frontend: `id`, `number`, `slot`, `title`, `question`, `hint`, `inputType`,
  * `options[]`, `allowCustom`, `customRequired`, `customLabel`, `customPlaceholder`.
  */
-export function normalizePlanQuestion(raw, index = 0, docType = 'docx') {
+export function normalizePlanQuestion(raw, index = 0, docType = 'docx', lang = DEFAULT_LANG) {
+  const active = normalizeLang(lang);
   const src = raw && typeof raw === 'object' ? raw : {};
   const options = optionList(src.options ?? src.choices);
   const declared = String(src.inputType || '').toLowerCase();
@@ -109,14 +112,16 @@ export function normalizePlanQuestion(raw, index = 0, docType = 'docx') {
     id: slugId(src.id, index),
     number: index + 1,
     slot: clean(src.slot, 30).toLowerCase().replace(/[^a-z_]/g, '') || `slot_${index + 1}`,
-    title: clean(src.title, 80) || `Question ${index + 1}`,
-    question: clean(src.question, 200) || focus?.[index] || `Detail ${index + 1} for your document`,
+    title: clean(src.title, 80) || (active === 'en' ? `Question ${index + 1}` : `Pertanyaan ${index + 1}`),
+    question: clean(src.question, 200)
+      || focus?.[index]
+      || (active === 'en' ? `Detail ${index + 1} for your document` : `Detail ${index + 1} untuk dokumen Anda`),
     hint: clean(src.hint, 240),
     inputType,
     options: inputType === 'choice' ? options : [],
     allowCustom: inputType === 'choice' ? allowCustom : false,
     customRequired,
-    customLabel: clean(src.customLabel, 100) || 'Your answer',
+    customLabel: clean(src.customLabel, 100) || (active === 'en' ? 'Your answer' : 'Jawaban Anda'),
     customPlaceholder: clean(src.customPlaceholder, 200),
     maxLength: Math.min(4000, Math.max(60, Number(src.maxLength) || 400)),
     required: true,
@@ -124,11 +129,11 @@ export function normalizePlanQuestion(raw, index = 0, docType = 'docx') {
 }
 
 /** Paksa hasil rencana AI menjadi TEPAT 6 pertanyaan valid dengan id unik. */
-export function normalizePlanQuestions(raw, docType = 'docx') {
+export function normalizePlanQuestions(raw, docType = 'docx', lang = DEFAULT_LANG) {
   const list = Array.isArray(raw) ? raw.slice(0, PLAN_TOTAL) : [];
   const used = new Set();
   return list.map((item, index) => {
-    const question = normalizePlanQuestion(item, index, docType);
+    const question = normalizePlanQuestion(item, index, docType, lang);
     let id = question.id;
     let suffix = 2;
     while (used.has(id)) {
@@ -493,15 +498,26 @@ function xlsxQuestionPlan(prompt) {
   ];
 }
 
-/** 6 pertanyaan dinamis LOKAL sesuai format terpilih. */
-export function buildLocalQuestionPlan({ docType = 'docx', prompt = '' } = {}) {
+/**
+ * 6 pertanyaan dinamis LOKAL sesuai format & bahasa aktif.
+ * `lang = 'id'` (default) → Bahasa Indonesia, `lang = 'en'` → English.
+ */
+export function buildLocalQuestionPlan({ docType = 'docx', prompt = '', lang = DEFAULT_LANG } = {}) {
   const type = ['docx', 'pptx', 'xlsx'].includes(docType) ? docType : 'docx';
-  const raw = type === 'pptx'
+  const active = normalizeLang(lang);
+  const buildEn = () => (type === 'pptx'
     ? pptxQuestionPlan(prompt)
     : type === 'xlsx'
       ? xlsxQuestionPlan(prompt)
-      : docxQuestionPlan(prompt);
-  return normalizePlanQuestions(raw, type);
+      : docxQuestionPlan(prompt));
+  const raw = active === 'en'
+    ? buildEn()
+    : (type === 'pptx'
+      ? pptxQuestionPlanId(prompt)
+      : type === 'xlsx'
+        ? xlsxQuestionPlanId(prompt)
+        : docxQuestionPlanId(prompt));
+  return normalizePlanQuestions(raw, type, active);
 }
 
 /* ------------------------------------------------------------------ *
@@ -531,8 +547,9 @@ export function isAnswerFilled(question, rawAnswer) {
   return Boolean(answer.custom);
 }
 
-/** Semua 6 pertanyaan wajib dijawab — tanpa skip. */
-export function validatePlanAnswers(questions, rawAnswers) {
+/** Semua 6 pertanyaan wajib dijawab — tanpa skip (pesan error mengikuti bahasa). */
+export function validatePlanAnswers(questions, rawAnswers, lang = DEFAULT_LANG) {
+  const requiredError = normalizeLang(lang) === 'en' ? 'This question is required.' : 'Pertanyaan ini wajib dijawab.';
   const list = Array.isArray(questions) ? questions : [];
   const source = rawAnswers && typeof rawAnswers === 'object' ? rawAnswers : {};
   const errors = {};
@@ -542,7 +559,7 @@ export function validatePlanAnswers(questions, rawAnswers) {
     const answer = normalizeAnswer(source[question.id]);
     answers[question.id] = answer;
     if (isAnswerFilled(question, answer)) filled += 1;
-    else errors[question.id] = 'This question is required.';
+    else errors[question.id] = requiredError;
   }
   return {
     ok: list.length === PLAN_TOTAL && filled === list.length,
@@ -569,16 +586,28 @@ function slotEntry(questions, answers, slot) {
 }
 
 /** Ringkasan jawaban 6/6 untuk prompt AI (blok "PAKET JAWABAN DINAMIS"). */
-export function summarizePlanAnswers({ docType = 'docx', prompt = '', questions = [], answers = {} } = {}) {
+export function summarizePlanAnswers({
+  docType = 'docx',
+  prompt = '',
+  questions = [],
+  answers = {},
+  lang = DEFAULT_LANG,
+} = {}) {
   const type = ['docx', 'pptx', 'xlsx'].includes(docType) ? docType : 'docx';
+  const active = normalizeLang(lang);
+  const emptyLabel = active === 'en' ? '(not provided)' : '(belum diisi)';
   const lines = [
-    `MANDATORY ANSWER PACK (${PLAN_TOTAL}/${PLAN_TOTAL}) — FORMAT ${FORMAT_LABEL[type]} — ALL DATA MUST BE USED:`,
+    active === 'en'
+      ? `MANDATORY ANSWER PACK (${PLAN_TOTAL}/${PLAN_TOTAL}) — FORMAT ${FORMAT_LABEL[type]} — ALL DATA MUST BE USED:`
+      : `PAKET JAWABAN WAJIB (${PLAN_TOTAL}/${PLAN_TOTAL}) — FORMAT ${FORMAT_LABEL[type]} — SEMUA DATA WAJIB DIPAKAI:`,
   ];
   questions.forEach((question) => {
     const entry = slotEntry(questions, answers, question.slot);
-    lines.push(`${question.number}. ${question.title}: ${entry.text || '(not provided)'}`);
+    lines.push(`${question.number}. ${question.title}: ${entry.text || emptyLabel}`);
   });
-  if (prompt) lines.push(`User's initial request: ${prompt}`);
+  if (prompt) {
+    lines.push(active === 'en' ? `User's initial request: ${prompt}` : `Permintaan awal user: ${prompt}`);
+  }
   return lines.join('\n');
 }
 
@@ -1043,24 +1072,37 @@ export function attachPlan(document, plan) {
  * ------------------------------------------------------------------ */
 
 /** Fase `choose_format`: AI paham perintah lalu meminta user memilih format. */
-export function chooseFormatMessage(prompt) {
+export function chooseFormatMessage(prompt, lang = DEFAULT_LANG) {
   const topic = clampText(String(prompt || '').replace(/\s+/g, ' ').trim(), 140);
+  if (normalizeLang(lang) === 'en') {
+    return [
+      `I understand your request${topic ? `: **${topic}**` : ''}. Before drafting, please choose the format that fits best —`,
+      'the format determines the layout, formulas, and effects I will prepare for your document.',
+      'Once the format is chosen, I will rethink the structure and prepare **6 dynamic questions** specific to that format.',
+    ].join('\n\n');
+  }
   return [
-    `I understand your request${topic ? `: **${topic}**` : ''}. Before drafting, please choose the format that fits best —`,
-    'the format determines the layout, formulas, and effects I will prepare for your document.',
-    'Once the format is chosen, I will rethink the structure and prepare **6 dynamic questions** specific to that format.',
+    `Saya memahami permintaan Anda${topic ? `: **${topic}**` : ''}. Sebelum menyusun, silakan pilih format yang paling sesuai —`,
+    'format menentukan tata letak, rumus, dan efek yang akan saya siapkan untuk dokumen Anda.',
+    'Setelah format dipilih, saya akan memikirkan ulang strukturnya dan menyiapkan **6 pertanyaan dinamis** khusus untuk format tersebut.',
   ].join('\n\n');
 }
 
 /** Phase `questions_ready`: the 6-question plan is ready to be answered. */
-export function planReadyMessage(docType, { source = 'local' } = {}) {
+export function planReadyMessage(docType, { source = 'local', lang = DEFAULT_LANG } = {}) {
   const label = FORMAT_LABEL[docType] || FORMAT_LABEL.docx;
-  const lines = [
-    `Format **${label}** selected. I have planned the best structure following the HelpurWork template quality standards${source === 'ai' ? ' and your request' : ''}.`,
-    `Please answer the **${PLAN_TOTAL} dynamic questions** in the questionnaire panel — all are required so the final document is 100% complete with no red placeholders.`,
-    'Once 6/6 are answered, click **Generate Final Document ✨** and the document appears in the Live Preview, ready to edit and export.',
-  ];
-  return lines.join('\n\n');
+  if (normalizeLang(lang) === 'en') {
+    return [
+      `Format **${label}** selected. I have planned the best structure following the HelpurWork template quality standards${source === 'ai' ? ' and your request' : ''}.`,
+      `Please answer the **${PLAN_TOTAL} dynamic questions** in the questionnaire panel — all are required so the final document is 100% complete with no red placeholders.`,
+      'Once 6/6 are answered, click **Generate Final Document ✨** and the document appears in the Live Preview, ready to edit and export.',
+    ].join('\n\n');
+  }
+  return [
+    `Format **${label}** dipilih. Saya sudah merencanakan struktur terbaik mengikuti standar kualitas template HelpurWork${source === 'ai' ? ' dan permintaan Anda' : ''}.`,
+    `Silakan jawab **${PLAN_TOTAL} pertanyaan dinamis** pada panel kuesioner — semuanya wajib agar dokumen final 100% lengkap tanpa placeholder merah.`,
+    'Setelah 6/6 terjawab, klik **Buat Dokumen Final ✨** dan dokumen langsung muncul di Live Preview, siap diedit dan diekspor.',
+  ].join('\n\n');
 }
 
 /** Ringkasan singkat rencana untuk log/telemetri. */

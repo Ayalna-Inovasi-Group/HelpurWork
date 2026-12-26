@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import BrandMark from '../components/BrandMark.jsx';
+import LanguageToggle from '../components/LanguageToggle.jsx';
 import { AuthLoading } from '../components/RequireAuth.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLang } from '../context/LanguageContext.jsx';
 import { consumeBanNotice } from '../lib/api.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -36,6 +38,7 @@ const inputClass = (invalid) => [
 export default function Auth({ mode = 'login' }) {
   const isRegister = mode === 'register';
   const { user, loading, login, register } = useAuth();
+  const { t } = useLang();
   const navigate = useNavigate();
   const location = useLocation();
   const requestedFrom = location.state?.from;
@@ -75,11 +78,11 @@ export default function Auth({ mode = 'login' }) {
 
   const validate = () => {
     const next = {};
-    if (isRegister && form.name.trim().length < 2) next.name = 'Name must be at least 2 characters.';
-    if (!form.email.trim()) next.email = 'Email is required.';
-    else if (!EMAIL_RE.test(form.email.trim())) next.email = 'The email format is not valid.';
-    if (!form.password) next.password = 'Password is required.';
-    else if (form.password.length < 6) next.password = 'Password must be at least 6 characters.';
+    if (isRegister && form.name.trim().length < 2) next.name = t('auth.errors.nameShort');
+    if (!form.email.trim()) next.email = t('auth.errors.emailRequired');
+    else if (!EMAIL_RE.test(form.email.trim())) next.email = t('auth.errors.emailInvalid');
+    if (!form.password) next.password = t('auth.errors.passwordRequired');
+    else if (form.password.length < 6) next.password = t('auth.errors.passwordShort');
     return next;
   };
 
@@ -115,8 +118,8 @@ export default function Auth({ mode = 'login' }) {
     }
   };
 
-  if (loading) return <AuthLoading label="Preparing the sign-in page…" />;
-  if (user) return <AuthLoading label="Redirecting to workspace…" />;
+  if (loading) return <AuthLoading label={t('auth.page.loadingPrepare')} />;
+  if (user) return <AuthLoading label={t('auth.page.loadingRedirect')} />;
 
 
   return (
@@ -126,41 +129,40 @@ export default function Auth({ mode = 'login' }) {
       <div className="pointer-events-none absolute right-16 top-16 hidden h-12 w-12 rounded-full bg-rust/80 sm:block" aria-hidden="true" />
 
       <div className="relative w-full max-w-[26.5rem]">
-        <div className="flex items-center gap-2.5">
-          <BrandMark className="h-10 w-10 text-fg" />
-          <span className="flex flex-col leading-none">
-            <span className="font-display text-[1.1rem] leading-none">HelpurWork</span>
-            <span className="mt-1 text-[0.58rem] uppercase tracking-[0.22em] text-muted">Document Studio</span>
-          </span>
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <BrandMark className="h-10 w-10 text-fg" />
+            <span className="flex flex-col leading-none">
+              <span className="font-display text-[1.1rem] leading-none">HelpurWork</span>
+              <span className="mt-1 text-[0.58rem] uppercase tracking-[0.22em] text-muted">{t('common.tagline')}</span>
+            </span>
+          </div>
+          <LanguageToggle size="sm" />
         </div>
 
         <div className="mt-5 rounded-card border border-line bg-surface p-6 shadow-card sm:p-7">
           <p className="text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-accent">
-            {isRegister ? 'New account' : 'Welcome back'}
+            {isRegister ? t('auth.modal.newAccount') : t('auth.modal.welcomeBack')}
           </p>
           <h1 className="mt-2 text-[1.85rem] leading-tight">
-            {isRegister ? 'Create a HelpurWork account' : 'Sign in to the studio'}
+            {isRegister ? t('auth.page.titleRegister') : t('auth.page.titleLogin')}
           </h1>
           <p className="mt-2 text-[0.82rem] leading-relaxed text-muted">
-            {isRegister
-              ? 'Your chat history, checklist, and document drafts are stored securely per account.'
-              : 'Sign in to continue drafts, open your document history, and export proposals.'}
+            {isRegister ? t('auth.page.leadRegister') : t('auth.page.leadLogin')}
           </p>
 
           {banNotice !== null && (
             <div role="alert" className="mt-4 rounded-xl border border-danger/50 bg-phbg px-3.5 py-3 text-[0.78rem] leading-relaxed text-phfg">
-              <p className="font-semibold">Account blocked</p>
+              <p className="font-semibold">{t('auth.ban.title')}</p>
               <p className="mt-1">
-                {banNotice
-                  ? <>Reason from admin: {banNotice}</>
-                  : 'Contact an admin to unblock this account.'}
+                {banNotice ? t('auth.ban.reason', { reason: banNotice }) : t('auth.ban.contact')}
               </p>
             </div>
           )}
 
           <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
             {isRegister && (
-              <Field id="name" label="Full name" error={errors.name}>
+              <Field id="name" label={t('auth.fields.name')} error={errors.name}>
                 <input
                   id="name"
                   name="name"
@@ -170,13 +172,13 @@ export default function Auth({ mode = 'login' }) {
                   onChange={update('name')}
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? 'name-error' : undefined}
-                  placeholder="The name shown in the navbar"
+                  placeholder={t('auth.fields.namePlaceholder')}
                   className={inputClass(Boolean(errors.name))}
                 />
               </Field>
             )}
 
-            <Field id="email" label="Email" error={errors.email}>
+            <Field id="email" label={t('auth.fields.email')} error={errors.email}>
               <input
                 id="email"
                 name="email"
@@ -193,9 +195,9 @@ export default function Auth({ mode = 'login' }) {
 
             <Field
               id="password"
-              label="Password"
+              label={t('auth.fields.password')}
               error={errors.password}
-              hint={isRegister ? 'At least 6 characters.' : undefined}
+              hint={isRegister ? t('auth.fields.passwordHint') : undefined}
             >
               <div className="relative">
                 <input
@@ -208,14 +210,15 @@ export default function Auth({ mode = 'login' }) {
                   aria-invalid={Boolean(errors.password)}
                   aria-describedby={errors.password ? 'password-error' : undefined}
                   placeholder="••••••••"
-                  className={`${inputClass(Boolean(errors.password))} pr-16`}
+                  className={`${inputClass(Boolean(errors.password))} pr-20`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? t('auth.fields.hideAria') : t('auth.fields.showAria')}
                   className="absolute inset-y-1 right-1 rounded-lg px-2.5 text-[0.68rem] font-semibold text-muted transition hover:text-accent"
                 >
-                  {showPassword ? 'Hide' : 'Show'}
+                  {showPassword ? t('auth.fields.hide') : t('auth.fields.show')}
                 </button>
               </div>
             </Field>
@@ -232,19 +235,19 @@ export default function Auth({ mode = 'login' }) {
               className="w-full rounded-pill bg-primary px-5 py-2.5 text-[0.84rem] font-semibold text-primaryfg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting
-                ? (isRegister ? 'Creating account…' : 'Checking credentials…')
-                : (isRegister ? 'Sign up & start drafting' : 'Sign in to workspace')}
+                ? (isRegister ? t('auth.buttons.registering') : t('auth.buttons.loggingIn'))
+                : (isRegister ? t('auth.page.submitRegister') : t('auth.page.submitLogin'))}
             </button>
           </form>
 
           <p className="mt-5 text-center text-[0.8rem] text-muted">
-            {isRegister ? 'Already have an account?' : 'Do not have an account yet?'}{' '}
+            {isRegister ? t('auth.footer.hasAccount') : t('auth.footer.noAccount')}{' '}
             <Link
               to={isRegister ? '/login' : '/register'}
               state={location.state}
               className="font-semibold text-accent underline-offset-4 transition hover:underline"
             >
-              {isRegister ? 'Sign in here' : 'Sign up free'}
+              {isRegister ? t('auth.footer.goLogin') : t('auth.footer.goRegister')}
             </Link>
           </p>
         </div>

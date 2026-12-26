@@ -1,8 +1,12 @@
+import { readStoredLang, translate } from '../i18n/translate.js';
+
 export const PLACEHOLDER_PATTERN = /\[ISI_MANUAL:[^\]]*\]/g;
 
-export function formatNumber(value, digits = 0) {
+const localeFor = (lang) => (lang === 'id' ? 'id-ID' : 'en-US');
+
+export function formatNumber(value, digits = 0, lang = readStoredLang()) {
   if (value == null || Number.isNaN(Number(value))) return '—';
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(Number(value));
+  return new Intl.NumberFormat(localeFor(lang), { maximumFractionDigits: digits }).format(Number(value));
 }
 
 export function formatBytes(bytes) {
@@ -28,24 +32,24 @@ export function formatUptime(seconds) {
   return `${secs}s`;
 }
 
-export function timeAgo(isoOrMs) {
+export function timeAgo(isoOrMs, lang = readStoredLang()) {
   if (!isoOrMs) return '—';
   const then = typeof isoOrMs === 'number' ? isoOrMs : new Date(isoOrMs).getTime();
   const diff = Math.max(0, Date.now() - then);
   const secs = Math.round(diff / 1000);
-  if (secs < 5) return 'just now';
-  if (secs < 60) return `${secs}s ago`;
+  if (secs < 5) return translate(lang, 'time.justNow');
+  if (secs < 60) return translate(lang, 'time.secondsAgo', { n: secs });
   const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return translate(lang, 'time.minutesAgo', { n: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.round(hours / 24)}d ago`;
+  if (hours < 24) return translate(lang, 'time.hoursAgo', { n: hours });
+  return translate(lang, 'time.daysAgo', { n: Math.round(hours / 24) });
 }
 
-export function clockTime(iso) {
+export function clockTime(iso, lang = readStoredLang()) {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return new Date(iso).toLocaleTimeString(localeFor(lang), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   } catch {
     return '—';
   }
@@ -98,13 +102,13 @@ function startOfLocalDay(value) {
  * Kelompokkan riwayat dokumen untuk sidebar: Hari Ini, Kemarin, Lebih Lama.
  * Urutan item di dalam grup mengikuti urutan dari server (terbaru di atas).
  */
-export function groupSessionsByDay(sessions = []) {
+export function groupSessionsByDay(sessions = [], lang = readStoredLang()) {
   const today = startOfLocalDay(new Date());
   const yesterday = today - 86400000;
   const groups = [
-    { key: 'today', label: 'Today', items: [] },
-    { key: 'yesterday', label: 'Yesterday', items: [] },
-    { key: 'older', label: 'Older', items: [] },
+    { key: 'today', label: translate(lang, 'session.today'), items: [] },
+    { key: 'yesterday', label: translate(lang, 'session.yesterday'), items: [] },
+    { key: 'older', label: translate(lang, 'session.older'), items: [] },
   ];
 
   for (const item of sessions) {

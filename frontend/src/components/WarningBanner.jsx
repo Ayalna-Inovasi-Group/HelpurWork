@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLang } from '../context/LanguageContext.jsx';
 import { timeAgo } from '../lib/format.js';
 
 function AlertIcon() {
@@ -18,6 +19,7 @@ function AlertIcon() {
  */
 export default function WarningBanner() {
   const { user } = useAuth();
+  const { t, lang } = useLang();
   const [warnings, setWarnings] = useState([]);
   const [busy, setBusy] = useState(false);
 
@@ -72,17 +74,17 @@ export default function WarningBanner() {
           <AlertIcon />
           <div className="min-w-0">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em]">
-              {current.admin_name ? 'Warning from admin' : 'Automatic system warning'}
+              {current.admin_name ? t('warning.fromAdmin') : t('warning.auto')}
               {warnings.length > 1 && (
                 <span className="ml-2 rounded-pill border border-accent/40 px-1.5 py-0.5 text-[0.56rem] tracking-[0.1em] text-accent">
-                  +{warnings.length - 1} more
+                  {t('warning.more', { count: warnings.length - 1 })}
                 </span>
               )}
             </p>
             <p className="mt-1 whitespace-pre-wrap text-[0.84rem] leading-relaxed text-fg">{current.message}</p>
             <p className="mt-1 text-[0.66rem] text-muted">
-              {current.admin_name ? `${current.admin_name} · ` : 'System · '}
-              {timeAgo(current.created_at)}
+              {current.admin_name ? `${current.admin_name} · ` : `${t('warning.system')} · `}
+              {timeAgo(current.created_at, lang)}
             </p>
           </div>
         </div>
@@ -92,7 +94,7 @@ export default function WarningBanner() {
           disabled={busy}
           className="shrink-0 self-start rounded-pill bg-accent px-3.5 py-1.5 text-[0.72rem] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
         >
-          {busy ? 'Saving…' : 'Understood'}
+          {busy ? t('common.saving') : t('warning.understood')}
         </button>
       </div>
     </div>

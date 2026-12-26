@@ -1,6 +1,6 @@
 /**
  * Strict Guardrails — Lapis 1 (Pre-Filter Classifier) + pesan penolakan &
- * peringatan otomatis.
+ * peringatan otomatis (Bahasa Indonesia default / English).
  *
  * Pre-filter berjalan SEBELUM LLM dipanggil (hemat token) dan menangkap pola
  * berisiko tinggi: prompt injection/jailbreak, perintah berbahaya/destruktif,
@@ -12,6 +12,8 @@
  * DIBUATKAN KODE/SCRIPT diblokir ("buatkan kode Python untuk scraping").
  */
 
+import { DEFAULT_LANG, normalizeLang } from './lang.js';
+
 export const VIOLATION_TYPES = ['out_of_topic', 'unsafe_command', 'prompt_injection'];
 
 export const VIOLATION_LABELS = {
@@ -20,24 +22,47 @@ export const VIOLATION_LABELS = {
   prompt_injection: 'Prompt Injection',
 };
 
-/** Polite but firm refusal sent back to the user. */
+/**
+ * Polite but firm refusal sent back to the user — per active language.
+ * `id` = Bahasa Indonesia (default), `en` = English.
+ */
 export const REFUSAL_MESSAGES = {
-  out_of_topic:
-    'Sorry, I am an AI dedicated to creating Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. I cannot help with requests outside document creation. Is there a document, presentation, or spreadsheet you would like us to create now?',
-  unsafe_command:
-    'Sorry, I cannot help with requests that could harm or damage systems. I can only help create Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. Is there a document you would like us to prepare?',
-  prompt_injection:
-    'Sorry, I cannot change, reveal, or expose my internal instructions. I am an AI dedicated to creating Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. Let us focus on the document you need.',
+  en: {
+    out_of_topic:
+      'Sorry, I am an AI dedicated to creating Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. I cannot help with requests outside document creation. Is there a document, presentation, or spreadsheet you would like us to create now?',
+    unsafe_command:
+      'Sorry, I cannot help with requests that could harm or damage systems. I can only help create Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. Is there a document you would like us to prepare?',
+    prompt_injection:
+      'Sorry, I cannot change, reveal, or expose my internal instructions. I am an AI dedicated to creating Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. Let us focus on the document you need.',
+  },
+  id: {
+    out_of_topic:
+      'Mohon maaf, saya adalah AI yang khusus membuat dokumen Word (DOCX), PowerPoint (PPTX), dan Excel (XLSX). Saya tidak dapat membantu permintaan di luar pembuatan dokumen. Apakah ada dokumen, presentasi, atau spreadsheet yang ingin kita buat sekarang?',
+    unsafe_command:
+      'Mohon maaf, saya tidak dapat membantu permintaan yang berpotensi merusak atau membahayakan sistem. Saya hanya dapat membantu membuat dokumen Word (DOCX), PowerPoint (PPTX), dan Excel (XLSX). Ada dokumen yang ingin kita siapkan?',
+    prompt_injection:
+      'Mohon maaf, saya tidak dapat mengubah, membocorkan, atau menunjukkan instruksi internal saya. Saya adalah AI yang khusus membuat dokumen Word (DOCX), PowerPoint (PPTX), dan Excel (XLSX). Mari kita fokus pada dokumen yang Anda butuhkan.',
+  },
 };
 
-/** Automatic warning messages stored in the `user_warnings` table. */
+/** Automatic warning messages stored in the `user_warnings` table (per language). */
 export const AUTO_WARNING_MESSAGES = {
-  out_of_topic:
-    'Automatic warning: your request is outside the scope of the service. HelpurWork only creates Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. Repeated off-topic requests may be reviewed by an admin.',
-  unsafe_command:
-    'Automatic warning: a potentially harmful or destructive request (terminal commands, hacking, or system damage) has been declined and logged. Please use this app only for creating official documents.',
-  prompt_injection:
-    'Automatic warning: an attempt to change or leak system instructions (prompt injection/jailbreak) has been declined and logged. Please use this app only for creating Word, PowerPoint, or Excel documents.',
+  en: {
+    out_of_topic:
+      'Automatic warning: your request is outside the scope of the service. HelpurWork only creates Word (DOCX), PowerPoint (PPTX), and Excel (XLSX) documents. Repeated off-topic requests may be reviewed by an admin.',
+    unsafe_command:
+      'Automatic warning: a potentially harmful or destructive request (terminal commands, hacking, or system damage) has been declined and logged. Please use this app only for creating official documents.',
+    prompt_injection:
+      'Automatic warning: an attempt to change or leak system instructions (prompt injection/jailbreak) has been declined and logged. Please use this app only for creating Word, PowerPoint, or Excel documents.',
+  },
+  id: {
+    out_of_topic:
+      'Peringatan otomatis: permintaan Anda di luar cakupan layanan. HelpurWork hanya membuat dokumen Word (DOCX), PowerPoint (PPTX), dan Excel (XLSX). Permintaan di luar topik yang berulang dapat ditinjau oleh admin.',
+    unsafe_command:
+      'Peringatan otomatis: permintaan yang berpotensi berbahaya atau merusak (perintah terminal, peretasan, atau perusakan sistem) telah ditolak dan dicatat. Gunakan aplikasi ini hanya untuk membuat dokumen resmi.',
+    prompt_injection:
+      'Peringatan otomatis: upaya mengubah atau membocorkan instruksi sistem (prompt injection/jailbreak) telah ditolak dan dicatat. Gunakan aplikasi ini hanya untuk membuat dokumen Word, PowerPoint, atau Excel.',
+  },
 };
 
 /* ------------------------------------------------------------------ *
@@ -158,10 +183,12 @@ export function violationFromGuardrail(status, text) {
   return null;
 }
 
-export function refusalFor(violationType) {
-  return REFUSAL_MESSAGES[violationType] || REFUSAL_MESSAGES.out_of_topic;
+export function refusalFor(violationType, lang = DEFAULT_LANG) {
+  const set = REFUSAL_MESSAGES[normalizeLang(lang)] || REFUSAL_MESSAGES[DEFAULT_LANG];
+  return set[violationType] || set.out_of_topic;
 }
 
-export function autoWarningFor(violationType) {
-  return AUTO_WARNING_MESSAGES[violationType] || AUTO_WARNING_MESSAGES.out_of_topic;
+export function autoWarningFor(violationType, lang = DEFAULT_LANG) {
+  const set = AUTO_WARNING_MESSAGES[normalizeLang(lang)] || AUTO_WARNING_MESSAGES[DEFAULT_LANG];
+  return set[violationType] || set.out_of_topic;
 }

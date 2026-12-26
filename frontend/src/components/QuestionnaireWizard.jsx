@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
+import { useLang } from '../context/LanguageContext.jsx';
 
 /**
  * QuestionnaireWizard — 6 pertanyaan DINAMIS hasil rencana AI (bukan statis).
@@ -50,13 +51,14 @@ function CheckIcon() {
 
 /** Input kustom sesuai `inputType` pertanyaan. */
 function CustomField({ question, value, onChange, disabled = false }) {
+  const { t } = useLang();
   const shared = 'w-full rounded-xl border border-line bg-surface px-3 py-2 text-[0.82rem] leading-relaxed text-fg outline-none transition focus:border-accent placeholder:text-muted/60 disabled:cursor-not-allowed disabled:bg-surface2 disabled:text-muted disabled:opacity-70';
   const label = (
     <span className="text-[0.7rem] font-medium text-muted">
-      {question.customLabel || 'Your answer'}
+      {question.customLabel || t('wizard.yourAnswer')}
       {question.customRequired
         ? <span className="text-accent"> *</span>
-        : <span className="text-muted/70"> (optional)</span>}
+        : <span className="text-muted/70"> {t('wizard.optional')}</span>}
     </span>
   );
   const maxLength = question.maxLength || 400;
@@ -106,6 +108,7 @@ export default function QuestionnaireWizard({
   onSwitchFormat,
 }) {
   const [index, setIndex] = useState(0);
+  const { t } = useLang();
 
   const total = questions.length || 6;
   const safeIndex = Math.min(index, Math.max(0, questions.length - 1));
@@ -150,7 +153,7 @@ export default function QuestionnaireWizard({
   return (
     <section
       className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card"
-      aria-label="Six dynamic questions before the document is generated"
+      aria-label={t('wizard.aria')}
       aria-busy={submitting}
     >
       {/* Header + progress bar tipis */}
@@ -158,10 +161,10 @@ export default function QuestionnaireWizard({
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-accent">
-              Dynamic Questions{formatLabel ? ` · ${formatLabel}` : ''}
+              {t('wizard.dynamic')}{formatLabel ? ` · ${formatLabel}` : ''}
             </p>
             <h2 className="mt-0.5 truncate font-display text-[1.02rem] leading-tight">
-              Question {safeIndex + 1} of {total}
+              {t('wizard.questionOf', { current: safeIndex + 1, total })}
             </h2>
             {onSwitchFormat && (
               <button
@@ -170,7 +173,7 @@ export default function QuestionnaireWizard({
                 disabled={submitting}
                 className="mt-1 text-[0.66rem] font-medium text-muted underline decoration-dotted underline-offset-2 transition hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none"
               >
-                Switch format…
+                {t('wizard.switchFormat')}
               </button>
             )}
           </div>
@@ -203,7 +206,7 @@ export default function QuestionnaireWizard({
                 onClick={() => (ok || step <= safeIndex ? setIndex(step) : null)}
                 disabled={submitting || (!ok && step > safeIndex)}
                 title={`${item.number}. ${item.title}`}
-                aria-label={`Question ${item.number}`}
+                aria-label={t('wizard.questionAria', { n: item.number })}
                 className={[
                   'flex h-6 w-6 items-center justify-center rounded-full text-[0.62rem] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none',
                   active
@@ -236,7 +239,7 @@ export default function QuestionnaireWizard({
               <path d="M10 3.2a6.8 6.8 0 1 0 6.8 6.8" />
             </svg>
           </motion.span>
-          <span>Generating the document — input is temporarily locked to keep the result consistent.</span>
+          <span>{t('wizard.locked')}</span>
         </div>
       )}
 
@@ -315,7 +318,7 @@ export default function QuestionnaireWizard({
 
             {question.inputType === 'choice' && question.allowCustom && !question.customRequired && (
               <p className="mt-2 text-[0.66rem] leading-relaxed text-muted">
-                Feel free to add your own details in the field above if the quick options do not cover your needs.
+                {t('wizard.customHint')}
               </p>
             )}
           </motion.div>
@@ -332,8 +335,8 @@ export default function QuestionnaireWizard({
             <p>{error}</p>
             {failed && (
               <p className="mt-1 text-[0.7rem] text-phfg/90">
-                Your answers 1–{total} are still saved in this form. Fix anything if needed, then click
-                <span className="font-semibold"> Retry Generation</span> — no fake document will be stored.
+                {t('wizard.failedHint', { total })}{' '}
+                <span className="font-semibold">{t('wizard.failedRetry')}</span> {t('wizard.failedHint2')}
               </p>
             )}
           </div>
@@ -341,10 +344,10 @@ export default function QuestionnaireWizard({
         {!currentDone && (
           <p className="mb-2 text-[0.68rem] leading-relaxed text-muted">
             {question.inputType === 'choice' && !selectedOption
-              ? 'Select one of the quick answer options above to enable the next button.'
+              ? t('wizard.selectHint')
               : question.customRequired
-                ? `Complete the "${question.customLabel || 'your answer'}" field to enable the next button.`
-                : 'This question must be answered to enable the next button.'}
+                ? t('wizard.completeFieldHint', { label: question.customLabel || t('wizard.yourAnswer') })
+                : t('wizard.answerHint')}
           </p>
         )}
         <div className="flex items-center justify-between gap-2">
@@ -354,7 +357,7 @@ export default function QuestionnaireWizard({
             disabled={safeIndex === 0 || submitting}
             className="rounded-pill border border-line bg-surface px-3.5 py-2 text-[0.76rem] font-medium text-fg transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:pointer-events-none"
           >
-            ← Previous
+            {t('wizard.prev')}
           </button>
           <button
             type="button"
@@ -367,7 +370,13 @@ export default function QuestionnaireWizard({
                 : 'bg-primary text-primaryfg hover:opacity-90',
             ].join(' ')}
           >
-            {submitting ? 'Generating document…' : (failed && isLast) ? 'Retry Generation 🔁' : isLast ? 'Generate Final Document ✨' : 'Next →'}
+            {submitting
+              ? t('wizard.generating')
+              : (failed && isLast)
+                ? t('wizard.retry')
+                : isLast
+                  ? t('wizard.generate')
+                  : t('wizard.next')}
           </button>
         </div>
       </div>

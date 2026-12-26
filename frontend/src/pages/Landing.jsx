@@ -2,50 +2,12 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useLang } from '../context/LanguageContext.jsx';
 import { setPendingPrompt } from '../lib/promptHandoff.js';
 
 /* ------------------------------------------------------------------ *
- * Data halaman
+ * Data halaman — teks diambil dari kamus i18n (`landing.*`)
  * ------------------------------------------------------------------ */
-
-const INSPIRATIONS = [
-  {
-    format: 'DOCX',
-    label: 'Word · .docx',
-    dot: '#063737',
-    prompt: 'Create a website development service proposal',
-  },
-  {
-    format: 'PPTX',
-    label: 'PowerPoint · .pptx',
-    dot: '#A25524',
-    prompt: 'Create an 8-slide tech startup pitch deck',
-  },
-  {
-    format: 'XLSX',
-    label: 'Excel · .xlsx',
-    dot: '#808000',
-    prompt: 'Create a house construction budget with live formulas',
-  },
-];
-
-const STEPS = [
-  {
-    no: '01',
-    title: 'Describe What You Need',
-    body: 'The AI understands your intent from a single sentence and asks which format fits best: Word, PowerPoint, or Excel.',
-  },
-  {
-    no: '02',
-    title: 'Automatic Draft & Follow-Up Questions',
-    body: 'The document is designed from scratch — not a rigid template. Any data you have not provided yet is flagged in red so nothing is fabricated.',
-  },
-  {
-    no: '03',
-    title: 'Edit Inline & Export',
-    body: 'Edit text, fonts, colors, slides, and even formulas right in the browser, then download as .docx, .pptx, or .xlsx.',
-  },
-];
 
 /* ------------------------------------------------------------------ *
  * Ikon kecil (inline SVG)
@@ -95,28 +57,7 @@ function ShieldIcon() {
   );
 }
 
-const FEATURES = [
-  {
-    icon: <SparkIcon />,
-    title: 'Pure AI Generation',
-    body: 'No rigid templates. The AI designs the structure, content, and style of each document around your needs.',
-  },
-  {
-    icon: <PenIcon />,
-    title: 'Full Inline Rich Editor',
-    body: 'Edit text, slides, styles, and even live formulas like you would in Word, PowerPoint, or Excel.',
-  },
-  {
-    icon: <ClockIcon />,
-    title: 'Auto-Save & Document History',
-    body: 'Every change is saved automatically and organized in /workspace, ready to continue anytime.',
-  },
-  {
-    icon: <ShieldIcon />,
-    title: 'Document-Focused Guardrails',
-    body: 'Only serves DOCX, PPTX, and XLSX. Off-topic requests are politely declined and logged.',
-  },
-];
+const FEATURE_ICONS = [<SparkIcon />, <PenIcon />, <ClockIcon />, <ShieldIcon />];
 
 /* ------------------------------------------------------------------ *
  * Helper animasi & judul section
@@ -155,6 +96,7 @@ function SectionHead({ eyebrow, title, body }) {
  * ------------------------------------------------------------------ */
 
 function DocxMock() {
+  const { t } = useLang();
   return (
     <div
       className="rounded-xl bg-white p-3.5 text-[#063737] shadow-card"
@@ -165,12 +107,12 @@ function DocxMock() {
           Proposal
         </span>
         <span className="text-[0.55rem] font-semibold uppercase tracking-[0.12em] text-[#4A5D5D]">
-          Page 1 / 4
+          {t('landing.mock.page')}
         </span>
       </div>
 
       <p className="mt-3 font-display text-[0.98rem] leading-snug">
-        Website Development Service Proposal
+        {t('landing.mock.docxTitle')}
       </p>
       <div className="mt-2 space-y-1.5" aria-hidden="true">
         <span className="block h-1.5 w-full rounded-full bg-[#063737]/10" />
@@ -180,11 +122,11 @@ function DocxMock() {
 
       <div className="mt-3 rounded-r-lg border-l-4 border-[#A25524] bg-[#F7F5F2] px-3 py-2">
         <p className="text-[0.56rem] font-bold uppercase tracking-[0.12em] text-[#A25524]">
-          Executive summary
+          {t('landing.mock.summary')}
         </p>
         <p className="mt-1 text-[0.62rem] leading-relaxed text-[#4A5D5D]">
-          Scope: design, development, and training. Client:{' '}
-          <span className="font-semibold text-[#063737]">PT Sinar Abadi</span> · Kendari, 26 December 2026
+          {t('landing.mock.summaryBody')}{' '}
+          <span className="font-semibold text-[#063737]">PT Sinar Abadi</span> · {t('landing.mock.summaryFoot')}
         </p>
       </div>
 
@@ -192,24 +134,24 @@ function DocxMock() {
         <thead>
           <tr>
             <th className="border border-[#E8C9CF] bg-[#063737] px-1.5 py-1 text-left font-semibold text-white">
-              Phase
+              {t('landing.mock.phase')}
             </th>
             <th className="border border-[#E8C9CF] bg-[#063737] px-1.5 py-1 text-right font-semibold text-white">
-              Cost
+              {t('landing.mock.cost')}
             </th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td className="border border-[#E8C9CF] px-1.5 py-1">Discovery &amp; design</td>
+            <td className="border border-[#E8C9CF] px-1.5 py-1">{t('landing.mock.phase1')}</td>
             <td className="border border-[#E8C9CF] px-1.5 py-1 text-right">Rp 6,500,000</td>
           </tr>
           <tr className="bg-[#FBF9F6]">
-            <td className="border border-[#E8C9CF] px-1.5 py-1">Build &amp; QA</td>
+            <td className="border border-[#E8C9CF] px-1.5 py-1">{t('landing.mock.phase2')}</td>
             <td className="border border-[#E8C9CF] px-1.5 py-1 text-right">Rp 9,750,000</td>
           </tr>
           <tr>
-            <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 font-bold">Total budget</td>
+            <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 font-bold">{t('landing.mock.total')}</td>
             <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 text-right font-bold">Rp 16,250,000</td>
           </tr>
         </tbody>
@@ -219,6 +161,8 @@ function DocxMock() {
 }
 
 function PptxMock() {
+  const { t, raw } = useLang();
+  const bullets = raw('landing.mock.pptxBullets') || [];
   return (
     <div className="flex flex-col gap-2">
       <div className="relative aspect-video overflow-hidden rounded-xl bg-[#063737] p-3.5 text-[#F7F5F2] shadow-card">
@@ -230,10 +174,10 @@ function PptxMock() {
           Pitch Deck · 2026
         </p>
         <p className="mt-1.5 max-w-[85%] font-display text-[0.95rem] leading-snug">
-          Tech Startup: Problem, Solution, Market
+          {t('landing.mock.pptxTitle')}
         </p>
         <div className="mt-3 space-y-1.5">
-          {['Problem & market opportunity', 'Product solution & demo', 'Business model & projections'].map((line) => (
+          {bullets.map((line) => (
             <p key={line} className="flex items-center gap-1.5 text-[0.58rem] text-[#F7F5F2]/80">
               <span className="h-1 w-1 shrink-0 rounded-full bg-[#E8C9CF]" />
               {line}
@@ -245,37 +189,35 @@ function PptxMock() {
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-pill border border-line bg-surface2 px-3 py-1.5">
         <span className="inline-flex items-center gap-2 text-[0.6rem] font-semibold text-muted">
           <span className="live-dot text-ok" aria-hidden="true" />
-          Slide Transitions &amp; Animations Active
+          {t('landing.mock.pptxStatus')}
         </span>
-        <span className="text-[0.56rem] font-semibold text-muted">8 slides</span>
+        <span className="text-[0.56rem] font-semibold text-muted">{t('landing.mock.pptxSlides')}</span>
       </div>
     </div>
   );
 }
 
 function XlsxMock() {
-  const rows = [
-    ['Foundation & concrete', '12 m³', '1.2M', '14.4M'],
-    ['Roof frame', '18 m²', '850K', '15.3M'],
-    ['Finishing', '1 lot', '22.5M', '22.5M'],
-  ];
+  const { t, raw } = useLang();
+  const rows = raw('landing.mock.xlsxRows') || [];
+  const heads = raw('landing.mock.xlsxHeads') || [];
 
   return (
     <div className="rounded-xl bg-white p-3 text-[#063737] shadow-card">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[0.56rem] font-bold uppercase tracking-[0.1em] text-[#4A5D5D]">
           <span className="h-2 w-2 rounded-sm bg-[#808000]" />
-          Project_Budget.xlsx
+          {t('landing.mock.xlsxFile')}
         </span>
         <span className="rounded-pill bg-[#EDF0D6] px-2 py-0.5 text-[0.5rem] font-bold uppercase tracking-[0.08em] text-[#5C5C00]">
-          Live formulas
+          {t('landing.mock.xlsxBadge')}
         </span>
       </div>
 
       <table className="mt-2.5 w-full border-collapse text-[0.56rem]">
         <thead>
           <tr>
-            {['Description', 'Vol', 'Price', 'Total'].map((head, index) => (
+            {heads.map((head, index) => (
               <th
                 key={head}
                 className={`border border-[#E8C9CF] bg-[#063737] px-1.5 py-1 font-semibold text-white ${
@@ -289,7 +231,7 @@ function XlsxMock() {
         </thead>
         <tbody>
           {rows.map((row, rowIndex) => (
-            <tr key={row[0]} className={rowIndex % 2 ? 'bg-[#FBF9F6]' : ''}>
+            <tr key={`${row[0]}-${rowIndex}`} className={rowIndex % 2 ? 'bg-[#FBF9F6]' : ''}>
               {row.map((cell, cellIndex) => (
                 <td
                   key={`${row[0]}-${cellIndex}`}
@@ -303,7 +245,7 @@ function XlsxMock() {
             </tr>
           ))}
           <tr>
-            <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 font-bold">TOTAL</td>
+            <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 font-bold">{t('landing.mock.xlsxTotal')}</td>
             <td className="border border-[#E8C9CF] bg-[#F7F5F2] px-1.5 py-1 text-center" colSpan={2}>
               <span className="font-mono text-[0.52rem] text-[#A25524]">=SUM(D2:D4)</span>
             </td>
@@ -325,30 +267,9 @@ function XlsxMock() {
 }
 
 const SHOWCASE = [
-  {
-    key: 'docx',
-    label: 'Word · .docx',
-    dot: '#063737',
-    status: 'Ready to export',
-    caption: 'Professional documents with headings, callout boxes, tidy tables, and red markers for data that is still missing.',
-    mock: <DocxMock />,
-  },
-  {
-    key: 'pptx',
-    label: 'PowerPoint · .pptx',
-    dot: '#A25524',
-    status: '16:9 · 8 slides',
-    caption: 'Elegant slides complete with transitions and slideshow animations that are exported into the .pptx file.',
-    mock: <PptxMock />,
-  },
-  {
-    key: 'xlsx',
-    label: 'Excel · .xlsx',
-    dot: '#808000',
-    status: 'Live formulas',
-    caption: 'Budgets or financial reports with =SUM formulas, zebra striping, and task status badges.',
-    mock: <XlsxMock />,
-  },
+  { key: 'docx', label: 'Word · .docx', dot: '#063737', mock: <DocxMock /> },
+  { key: 'pptx', label: 'PowerPoint · .pptx', dot: '#A25524', mock: <PptxMock /> },
+  { key: 'xlsx', label: 'Excel · .xlsx', dot: '#808000', mock: <XlsxMock /> },
 ];
 
 /* ------------------------------------------------------------------ *
@@ -357,11 +278,16 @@ const SHOWCASE = [
 
 export default function Landing({ onOpenAuth }) {
   const { user } = useAuth();
+  const { t, raw } = useLang();
   const navigate = useNavigate();
   const [prompt, setPrompt] = useState('');
   const [pulsingChip, setPulsingChip] = useState(null);
   const composerRef = useRef(null);
   const textareaRef = useRef(null);
+  const inspirations = raw('landing.inspirations') || [];
+  const steps = raw('landing.steps') || [];
+  const features = raw('landing.features') || [];
+  const showcaseMeta = raw('landing.showcaseMeta') || {};
 
   // Textarea tumbuh mengikuti isi (maks. 280px).
   useEffect(() => {
@@ -433,13 +359,13 @@ export default function Landing({ onOpenAuth }) {
         <div className="relative mx-auto w-full max-w-4xl px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-16">
           <span className="inline-flex items-center gap-2 rounded-pill border border-line bg-surface px-3.5 py-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-muted shadow-card">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            AI Document Agent • DOCX • PPTX • XLSX
+            {t('landing.hero.badge')}
           </span>
 
           <h1 className="mt-5 font-display text-[2.15rem] leading-[1.08] sm:text-[2.9rem] lg:text-[3.2rem]">
-            Create Documents, Presentations, and Spreadsheets{' '}
+            {t('landing.hero.titleBefore')}{' '}
             <span className="relative inline-block text-accent dark:text-blush">
-              From a Single Sentence.
+              {t('landing.hero.titleHighlight')}
               <svg
                 className="absolute -bottom-1.5 left-0 h-2.5 w-full text-blush dark:text-blush/50"
                 viewBox="0 0 200 10"
@@ -453,14 +379,15 @@ export default function Landing({ onOpenAuth }) {
           </h1>
 
           <p className="mt-6 max-w-2xl text-[0.95rem] leading-relaxed text-muted sm:text-[1.02rem]">
-            Describe what you need in one sentence. The AI checks guardrails first, then you simply{' '}
-            <strong className="font-semibold text-fg">choose a format</strong> (Word, PowerPoint, or Excel) —
-            after that the AI plans the structure and asks{' '}
-            <strong className="font-semibold text-fg">6 dynamic questions</strong>. Once everything is answered,
-            the document is assembled <strong className="font-semibold text-fg">100% complete</strong> (no red
-            fields and no empty sections), editable like Microsoft Office, and exportable to{' '}
+            {t('landing.hero.lead1')}{' '}
+            <strong className="font-semibold text-fg">{t('landing.hero.leadChoose')}</strong>{' '}
+            {t('landing.hero.lead2')}{' '}
+            <strong className="font-semibold text-fg">{t('landing.hero.leadQuestions')}</strong>
+            {t('landing.hero.lead3')}{' '}
+            <strong className="font-semibold text-fg">{t('landing.hero.leadComplete')}</strong>{' '}
+            {t('landing.hero.lead4')}{' '}
             <strong className="font-semibold text-fg">.docx</strong>,{' '}
-            <strong className="font-semibold text-fg">.pptx</strong>, or{' '}
+            <strong className="font-semibold text-fg">.pptx</strong>, {t('landing.hero.or')}{' '}
             <strong className="font-semibold text-fg">.xlsx</strong>.
           </p>
 
@@ -471,7 +398,7 @@ export default function Landing({ onOpenAuth }) {
           >
             <div ref={composerRef}>
               <label htmlFor="landing-prompt" className="sr-only">
-                Document request
+                {t('landing.composer.label')}
               </label>
               <textarea
                 ref={textareaRef}
@@ -481,20 +408,20 @@ export default function Landing({ onOpenAuth }) {
                 onKeyDown={handleKeyDown}
                 rows={3}
                 maxLength={4000}
-                placeholder="What document should we create today? For example: Create an event funding proposal, a business presentation deck, or a project budget..."
+                placeholder={t('landing.composer.placeholder')}
                 className="max-h-[280px] w-full resize-none bg-transparent px-2.5 py-2.5 text-[0.98rem] leading-relaxed outline-none placeholder:text-muted/70"
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-line/70 px-2 pb-1 pt-2.5 sm:px-2.5">
               <span className="text-[0.7rem] leading-snug text-muted">
-                Supports Word (.docx), PowerPoint (.pptx), Excel (.xlsx)
+                {t('landing.composer.hint')}
               </span>
               <button
                 type="submit"
                 disabled={!prompt.trim()}
                 className="inline-flex items-center gap-2 rounded-pill bg-primary px-4 py-2 text-[0.82rem] font-semibold text-primaryfg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Create Document
+                {t('landing.composer.button')}
                 <ArrowIcon className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -503,9 +430,9 @@ export default function Landing({ onOpenAuth }) {
           {/* ---------------------- Chip inspirasi ---------------------- */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-muted">
-              Inspiration
+              {t('landing.composer.inspiration')}
             </span>
-            {INSPIRATIONS.map((item) => (
+            {inspirations.map((item) => (
               <button
                 key={item.format}
                 type="button"
@@ -531,11 +458,11 @@ export default function Landing({ onOpenAuth }) {
             <kbd className="rounded border border-line bg-surface2 px-1.5 py-0.5 text-[0.64rem] font-semibold text-fg">
               Enter
             </kbd>{' '}
-            to send ·{' '}
+            {t('landing.composer.enter')}{' '}
             <kbd className="rounded border border-line bg-surface2 px-1.5 py-0.5 text-[0.64rem] font-semibold text-fg">
               Shift + Enter
             </kbd>{' '}
-            for a new line
+            {t('landing.composer.shiftEnter')}
           </p>
         </div>
       </section>
@@ -544,30 +471,33 @@ export default function Landing({ onOpenAuth }) {
       <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
           <SectionHead
-            eyebrow="Real results"
-            title="One prompt, three document formats ready to send."
-            body="The previews below show what you get inside the workspace — edit them like an Office app and export without any extra software."
+            eyebrow={t('landing.showcase.eyebrow')}
+            title={t('landing.showcase.title')}
+            body={t('landing.showcase.body')}
           />
         </Reveal>
 
         <div className="mt-9 grid gap-4 lg:grid-cols-3 lg:gap-5">
-          {SHOWCASE.map((item, index) => (
-            <Reveal key={item.key} delay={index * 0.07} className="h-full">
-              <article className="flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-3.5 shadow-card transition hover:-translate-y-0.5 hover:border-accent sm:p-4">
-                <div className="flex items-center justify-between gap-2 px-0.5">
-                  <span className="inline-flex items-center gap-2 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-muted">
-                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.dot }} />
-                    {item.label}
-                  </span>
-                  <span className="rounded-pill border border-line bg-surface2 px-2 py-0.5 text-[0.58rem] font-semibold text-muted">
-                    {item.status}
-                  </span>
-                </div>
-                <div className="canvas-dots flex-1 overflow-hidden rounded-xl p-2.5">{item.mock}</div>
-                <p className="px-0.5 text-[0.74rem] leading-relaxed text-muted">{item.caption}</p>
-              </article>
-            </Reveal>
-          ))}
+          {SHOWCASE.map((item, index) => {
+            const meta = showcaseMeta[item.key] || {};
+            return (
+              <Reveal key={item.key} delay={index * 0.07} className="h-full">
+                <article className="flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-3.5 shadow-card transition hover:-translate-y-0.5 hover:border-accent sm:p-4">
+                  <div className="flex items-center justify-between gap-2 px-0.5">
+                    <span className="inline-flex items-center gap-2 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-muted">
+                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.dot }} />
+                      {item.label}
+                    </span>
+                    <span className="rounded-pill border border-line bg-surface2 px-2 py-0.5 text-[0.58rem] font-semibold text-muted">
+                      {meta.status}
+                    </span>
+                  </div>
+                  <div className="canvas-dots flex-1 overflow-hidden rounded-xl p-2.5">{item.mock}</div>
+                  <p className="px-0.5 text-[0.74rem] leading-relaxed text-muted">{meta.caption}</p>
+                </article>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
@@ -576,14 +506,14 @@ export default function Landing({ onOpenAuth }) {
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <Reveal>
             <SectionHead
-              eyebrow="How it works"
-              title="Three steps from idea to final document."
-              body="You stay in control — the AI only speeds up the tedious parts."
+              eyebrow={t('landing.stepsSection.eyebrow')}
+              title={t('landing.stepsSection.title')}
+              body={t('landing.stepsSection.body')}
             />
           </Reveal>
 
           <div className="mt-9 grid gap-4 md:grid-cols-3 lg:gap-5">
-            {STEPS.map((step, index) => (
+            {steps.map((step, index) => (
               <Reveal key={step.no} delay={index * 0.07} className="h-full">
                 <article className="relative h-full overflow-hidden rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
                   <span
@@ -593,7 +523,7 @@ export default function Landing({ onOpenAuth }) {
                     {step.no}
                   </span>
                   <p className="relative text-[0.62rem] font-semibold uppercase tracking-[0.22em] text-accent dark:text-blush">
-                    Step {step.no}
+                    {t('landing.stepsSection.stepLabel', { no: step.no })}
                   </p>
                   <h3 className="relative mt-3 text-[1.1rem] leading-snug">{step.title}</h3>
                   <p className="relative mt-2 text-[0.84rem] leading-relaxed text-muted">{step.body}</p>
@@ -608,18 +538,18 @@ export default function Landing({ onOpenAuth }) {
       <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
           <SectionHead
-            eyebrow="Why HelpurWork"
-            title="Built for documents that actually get finished."
-            body="More than a text generator — you can edit every detail until it is ready to send to a client, lecturer, or manager."
+            eyebrow={t('landing.featuresSection.eyebrow')}
+            title={t('landing.featuresSection.title')}
+            body={t('landing.featuresSection.body')}
           />
         </Reveal>
 
         <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-          {FEATURES.map((feature, index) => (
+          {features.map((feature, index) => (
             <Reveal key={feature.title} delay={index * 0.06} className="h-full">
               <article className="flex h-full flex-col gap-3 rounded-card border border-line bg-surface p-5 shadow-card">
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-blush/70 text-teal dark:bg-blush/15 dark:text-blush">
-                  {feature.icon}
+                  {FEATURE_ICONS[index] || null}
                 </span>
                 <h3 className="text-[1rem] leading-snug">{feature.title}</h3>
                 <p className="text-[0.8rem] leading-relaxed text-muted">{feature.body}</p>
@@ -639,14 +569,13 @@ export default function Landing({ onOpenAuth }) {
             <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="max-w-xl">
                 <p className="text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-[#E8C9CF]">
-                  Ready to start?
+                  {t('landing.cta.eyebrow')}
                 </p>
                 <h2 className="mt-2.5 text-[1.65rem] leading-tight sm:text-[2rem]">
-                  One sentence, one document ready to send.
+                  {t('landing.cta.title')}
                 </h2>
                 <p className="mt-3 text-[0.86rem] leading-relaxed text-[#E8C9CF]">
-                  Write your first prompt above — if you do not have an account yet, simply sign in or register and
-                  your prompt will be processed automatically.
+                  {t('landing.cta.body')}
                 </p>
               </div>
 
@@ -656,7 +585,7 @@ export default function Landing({ onOpenAuth }) {
                     to="/workspace"
                     className="inline-flex items-center gap-2 rounded-pill bg-[#E8C9CF] px-5 py-2.5 text-[0.84rem] font-semibold text-[#063737] transition hover:bg-white"
                   >
-                    Open Workspace
+                    {t('landing.cta.workspace')}
                     <ArrowIcon className="h-3.5 w-3.5" />
                   </Link>
                 ) : (
@@ -666,7 +595,7 @@ export default function Landing({ onOpenAuth }) {
                       onClick={focusComposer}
                       className="inline-flex items-center gap-2 rounded-pill bg-[#E8C9CF] px-5 py-2.5 text-[0.84rem] font-semibold text-[#063737] transition hover:bg-white"
                     >
-                      Write a Prompt Now
+                      {t('landing.cta.writeNow')}
                       <ArrowIcon className="h-3.5 w-3.5" />
                     </button>
                     <button
@@ -674,7 +603,7 @@ export default function Landing({ onOpenAuth }) {
                       onClick={() => (onOpenAuth ? onOpenAuth('register') : navigate('/register'))}
                       className="rounded-pill border border-[#E8C9CF]/50 px-5 py-2.5 text-[0.84rem] font-medium text-[#F7F5F2] transition hover:border-[#E8C9CF] hover:bg-[#E8C9CF] hover:text-[#063737]"
                     >
-                      Sign Up Free
+                      {t('landing.cta.signUp')}
                     </button>
                   </>
                 )}

@@ -8,6 +8,7 @@ import Navbar from './components/Navbar.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
 import WarningBanner from './components/WarningBanner.jsx';
 import { useAuth } from './context/AuthContext.jsx';
+import { useLang } from './context/LanguageContext.jsx';
 import { clearPendingPrompt } from './lib/promptHandoff.js';
 import Admin from './pages/Admin.jsx';
 import Auth from './pages/Auth.jsx';
@@ -16,16 +17,17 @@ import Stats from './pages/Stats.jsx';
 import Workspace from './pages/Workspace.jsx';
 
 function NotFound() {
+  const { t } = useLang();
   return (
     <section className="mx-auto flex max-w-2xl flex-col items-start gap-4 px-6 py-24">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">404</p>
-      <h1 className="text-4xl">This page is not on our shelf.</h1>
-      <p className="text-muted">The link may be mistyped, or the document has been moved.</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">{t('notFound.code')}</p>
+      <h1 className="text-4xl">{t('notFound.title')}</h1>
+      <p className="text-muted">{t('notFound.body')}</p>
       <Link
         to="/workspace"
         className="mt-2 rounded-pill bg-primary px-5 py-2.5 text-sm font-medium text-primaryfg transition hover:opacity-90"
       >
-        Back to workspace
+        {t('notFound.cta')}
       </Link>
     </section>
   );

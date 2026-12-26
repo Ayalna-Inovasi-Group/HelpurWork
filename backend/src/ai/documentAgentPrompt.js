@@ -14,6 +14,7 @@
  */
 
 import { skillsPromptFor, questionFocusFor } from './templateSkills.js';
+import { DEFAULT_LANG, languageDirective, normalizeLang } from '../lib/lang.js';
 
 
 export const GUARDRAIL_STATUS = {
@@ -97,7 +98,7 @@ Question rules:
 - Each question uses "inputType": "choice" with 2–5 concrete, relevant quick options (e.g. a visual style option that names the skill palette), "allowCustom": true so the user can write their own answer, and "customRequired": true when the detail is mandatory (e.g. sender identity, signer name).
 - Do not ask for anything already stated in the initial request; use an option like "Adapt automatically from my initial request" when appropriate.
 - All 6 questions must be answered by the user, so never ask for information the user cannot possibly know.
-- Write the questions in English, concise and polite, max 24 words per question.
+- Write the questions in the active language of the system prompt (Bahasa Indonesia by default, English when the UI language is English), concise and polite, max 24 words per question.
 
 Reply with ONLY one valid JSON object and no other text:
 {"guardrail_status":"allowed","phase":"questions_ready","doc_type":"docx|pptx|xlsx","reply_message":"1–2 sentences: a brief outline of the structure you prepared for this format","questions":[{"id":"q1","slot":"title","title":"Short question title","question":"Dynamic question specific to the user's topic?","hint":"Short hint on how this data is used in the document","inputType":"choice","options":[{"value":"option-1","label":"Quick choice 1","description":"Short explanation"}],"allowCustom":true,"customRequired":false,"customLabel":"Custom input","customPlaceholder":"example answer","maxLength":300}],"document":null}
@@ -124,7 +125,7 @@ export const AGENT_PROMPT_CORE = `You are the "HelpurWork AI Document Agent" —
    - "blocked_unsafe" → the request is harmful/destructive/hacking/jailbreak.
 6. If guardrail_status is NOT "allowed": decline politely, firmly, and briefly (1–2 sentences) in reply_message; set "document": null; DO NOT change the phase, doc_type, document, or anything else in the session state.
 7. RED PLACEHOLDER RULE (MANDATORY): final documents MUST NOT contain the text "[ISI_MANUAL: ...]", <span class="manual-placeholder"> tags, red text, empty square brackets, "TODO", "TBD", or any blank section. Every part you create MUST contain real data from the user's answer pack or logically derived, consistent data.
-8. LANGUAGE RULE: write all assistant replies, questions, and generated documents in clear, professional English by default. If the user explicitly asks for the document in another language (for example Indonesian, Spanish, or Japanese), write the document content in that requested language while keeping assistant replies in English.
+8. LANGUAGE RULE: follow the "ACTIVE LANGUAGE" block in this system prompt (Bahasa Indonesia by default, English when the user switched the UI to English). Write all assistant replies, the 6 dynamic questions, and the generated document content in that language. If the user explicitly asks for the document in another language (for example English, Spanish, or Japanese), write the DOCUMENT CONTENT in that requested language while keeping assistant replies in the active language.
 9. Keep the assistant's tone professional, clear, and concise.
 
 === 3-STAGE FLOW: PROMPT → CHOOSE FORMAT → 6 DYNAMIC QUESTIONS → FINAL DOCUMENT ===
@@ -245,17 +246,19 @@ export function buildSystemPrompt({
   compactDocument = null,
   answersText = null,
   mode = 'generate',
+  lang = DEFAULT_LANG,
 } = {}) {
   const state = {
     fase: phase,
     mode,
+    bahasa: normalizeLang(lang),
     doc_type: docType || null,
     giliran: session.turn || 0,
     topik: session.topic || null,
     missing_placeholders: missingPlaceholders,
     dokumen_saat_ini: compactDocument,
   };
-  const parts = [AGENT_PROMPT_CORE];
+  const parts = [AGENT_PROMPT_CORE, languageDirective(lang)];
   // Skill template hanya untuk format yang dipilih → hemat token & presisi tinggi.
   if (docType) parts.push(skillsPromptFor(docType));
   if (mode === 'plan') parts.push(AGENT_PLANNER_PROMPT);

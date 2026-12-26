@@ -1,6 +1,15 @@
 const BASE = import.meta.env.VITE_API_BASE || '/api';
 const TOKEN_KEY = 'helpurwork-token';
 
+/** Bahasa aktif UI (`id` default | `en`) — dibaca dari localStorage. */
+export function activeLang() {
+  try {
+    return localStorage.getItem('helpurwork_lang') === 'en' ? 'en' : 'id';
+  } catch {
+    return 'id';
+  }
+}
+
 /** Error API dengan status HTTP + pesan per-field (bila dikirim backend). */
 export class ApiError extends Error {
   constructor(message, status = 0, fields = null, meta = {}) {
@@ -87,6 +96,7 @@ async function request(path, options = {}) {
     method,
     headers: {
       'Content-Type': 'application/json',
+      'X-HelpUrWork-Lang': activeLang(),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(headers || {}),
     },
@@ -120,6 +130,7 @@ async function exportDocument(format, payload) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'X-HelpUrWork-Lang': activeLang(),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify(payload),
@@ -152,10 +163,10 @@ export const api = {
   login: (payload) => request('/auth/login', { method: 'POST', body: payload, auth: false }),
   me: () => request('/auth/me'),
 
-  /* Chat AI Document Agent */
-  chat: (payload) => request('/chat', { method: 'POST', body: payload }),
-  chatPlan: (payload) => request('/chat/plan', { method: 'POST', body: payload }),
-  chatGenerate: (payload) => request('/chat/generate', { method: 'POST', body: payload }),
+  /* Chat AI Document Agent — `lang` aktif selalu ikut dikirim ke backend */
+  chat: (payload) => request('/chat', { method: 'POST', body: { ...payload, lang: payload?.lang || activeLang() } }),
+  chatPlan: (payload) => request('/chat/plan', { method: 'POST', body: { ...payload, lang: payload?.lang || activeLang() } }),
+  chatGenerate: (payload) => request('/chat/generate', { method: 'POST', body: { ...payload, lang: payload?.lang || activeLang() } }),
 
   /* Riwayat dokumen / sesi */
   sessions: {

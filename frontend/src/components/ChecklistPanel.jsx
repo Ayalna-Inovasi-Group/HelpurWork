@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { useLang } from '../context/LanguageContext.jsx';
 
 function StatusIcon({ status }) {
   if (status === 'done') {
@@ -62,6 +63,7 @@ function ChevronIcon({ open = false }) {
  * supaya area percakapan AI Document Agent mendapat tinggi maksimal.
  */
 export default function ChecklistPanel({ checklist = [], progress = {}, loading = false }) {
+  const { t } = useLang();
   const [expanded, setExpanded] = useState(false);
   const percent = progress.resolvedPercent ?? 0;
   const done = progress.done ?? 0;
@@ -77,12 +79,12 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
   return (
     <section
       className="shrink-0 rounded-card border border-line bg-surface px-3 py-2 shadow-card"
-      aria-label="Document completeness progress"
+      aria-label={t('checklist.progressAria')}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <p className="truncate text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-muted">
-            Draft Completeness
+            {t('checklist.label')}
           </p>
           {isFinal ? (
             <motion.span
@@ -91,7 +93,7 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
               className="whitespace-nowrap font-display text-[0.78rem] leading-none"
               style={{ color: 'var(--ok)' }}
             >
-              100% Final • Ready to Export
+              {t('checklist.final')}
             </motion.span>
           ) : (
             <motion.span
@@ -103,7 +105,7 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
               {percent}%
             </motion.span>
           )}
-          {loading && <span className="text-[0.6rem] text-muted">updating…</span>}
+          {loading && <span className="text-[0.6rem] text-muted">{t('checklist.updating')}</span>}
         </div>
 
         <button
@@ -113,7 +115,7 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
           aria-controls="checklist-detail"
           className="inline-flex shrink-0 items-center gap-1 rounded-pill border border-line bg-surface2 px-2 py-0.5 text-[0.62rem] font-semibold text-muted transition hover:border-accent hover:text-accent"
         >
-          {expanded ? 'Close' : 'Details'}
+          {expanded ? t('common.close') : t('checklist.details')}
           <ChevronIcon open={expanded} />
         </button>
       </div>
@@ -121,7 +123,7 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
       <div
         className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-line/70"
         role="progressbar"
-        aria-label="Draft completeness"
+        aria-label={t('checklist.label')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={isFinal ? 100 : percent}
@@ -147,24 +149,26 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
       {isFinal ? (
         <p className="mt-1.5 flex items-center gap-1.5 text-[0.62rem] leading-none" style={{ color: 'var(--ok)' }}>
           <span aria-hidden="true">●</span>
-          <span className="font-semibold">100% Final • Ready to Export</span>
-          <span className="text-muted">— {total} sections fully filled, no red placeholders</span>
+          <span className="font-semibold">{t('checklist.final')}</span>
+          <span className="text-muted">{t('checklist.sectionsFilled', { total })}</span>
         </p>
       ) : (
         <p className="mt-1.5 flex items-center gap-1 text-[0.62rem] leading-none text-muted">
           <span className="tabular-nums">
-            <span className="font-semibold text-ok">{done}</span> filled
+            <span className="font-semibold text-ok">{done}</span> {t('checklist.filled')}
           </span>
           <span aria-hidden="true" className="text-muted/50">•</span>
           <span className="tabular-nums">
-            <span className="font-semibold text-phfg">{manualRed}</span> manual
+            <span className="font-semibold text-phfg">{manualRed}</span> {t('checklist.manual')}
           </span>
           <span aria-hidden="true" className="text-muted/50">•</span>
           <span className="tabular-nums">
-            <span className="font-semibold text-fg">{pending}</span> pending
+            <span className="font-semibold text-fg">{pending}</span> {t('checklist.pending')}
           </span>
           {total > 0 && (
-            <span className="ml-auto text-[0.58rem] tabular-nums text-muted/80">{total} slots</span>
+            <span className="ml-auto text-[0.58rem] tabular-nums text-muted/80">
+              {t('checklist.slots', { total })}
+            </span>
           )}
         </p>
       )}
@@ -185,12 +189,12 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
                       {item.label}
                     </p>
                     {item.status === 'manual_red' && (
-                      <p className="text-[0.68rem] text-phfg">red placeholder — replace it manually before sending</p>
+                      <p className="text-[0.68rem] text-phfg">{t('checklist.redNote')}</p>
                     )}
                   </div>
                   {item.required && item.status === 'pending' && (
                     <span className="mt-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-accent">
-                      required
+                      {t('checklist.required')}
                     </span>
                   )}
                 </motion.li>
@@ -198,7 +202,7 @@ export default function ChecklistPanel({ checklist = [], progress = {}, loading 
             </ul>
           ) : (
             <p className="px-1 py-1 text-[0.74rem] text-muted">
-              {loading ? 'Loading slots…' : 'No slots have been loaded yet.'}
+              {loading ? t('checklist.loadingSlots') : t('checklist.emptySlots')}
             </p>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useLang } from '../context/LanguageContext.jsx';
 
 /**
  * FormatChooser — TAHAP 1 alur baru.
@@ -39,20 +40,22 @@ export default function FormatChooser({
   busyFormat = null,
   error = null,
 }) {
-  const busyLabel = choices.find((item) => item.value === busyFormat)?.title || 'document';
+  const { t, raw } = useLang();
+  const matchedBusy = choices.find((item) => item.value === busyFormat);
+  const busyLabel = raw(`formats.${busyFormat}.title`) || matchedBusy?.title || t('formats.document');
 
   return (
     <section
       className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card"
-      aria-label="Choose a document format"
+      aria-label={t('formatChooser.aria')}
     >
       <div className="border-b border-line px-4 pb-3 pt-3.5">
-        <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-accent">Step 1 · Choose Format</p>
-        <h2 className="mt-0.5 font-display text-[1.05rem] leading-tight">Which format fits best?</h2>
+        <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-accent">{t('formatChooser.step')}</p>
+        <h2 className="mt-0.5 font-display text-[1.05rem] leading-tight">{t('formatChooser.title')}</h2>
         <p className="mt-1 text-[0.74rem] leading-relaxed text-muted">
           {prompt
-            ? <>Your request: <span className="font-medium text-fg">“{prompt.slice(0, 120)}”</span></>
-            : 'Pick one format — the AI then plans the structure and 6 questions tailored to that format.'}
+            ? <>{t('formatChooser.yourRequest')} <span className="font-medium text-fg">“{prompt.slice(0, 120)}”</span></>
+            : t('formatChooser.hint')}
         </p>
       </div>
 
@@ -80,7 +83,7 @@ export default function FormatChooser({
               </svg>
             </motion.span>
             <p className="min-w-0 text-[0.76rem] leading-relaxed text-fg">
-              The AI is planning the best <span className="font-semibold">{busyLabel}</span> structure for you — composing 6 dynamic questions…
+              {t('formatChooser.planning', { format: busyLabel })}
             </p>
           </motion.div>
         )}
@@ -88,6 +91,10 @@ export default function FormatChooser({
         <div className="space-y-2.5">
           {choices.map((choice, index) => {
             const active = busy && busyFormat === choice.value;
+            const copy = raw(`formats.${choice.value}`) || {};
+            const label = copy.label || choice.label;
+            const description = copy.description || choice.description;
+            const highlights = Array.isArray(copy.highlights) ? copy.highlights : choice.highlights;
             return (
               <motion.button
                 key={choice.value}
@@ -114,13 +121,13 @@ export default function FormatChooser({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline gap-2">
-                    <span className="font-display text-[0.98rem] leading-tight text-fg">{choice.label}</span>
+                    <span className="font-display text-[0.98rem] leading-tight text-fg">{label}</span>
                     <span className="h-1.5 w-1.5 rounded-full" style={{ background: choice.accent }} aria-hidden="true" />
                   </span>
-                  <span className="mt-0.5 block text-[0.74rem] leading-relaxed text-muted">{choice.description}</span>
-                  {Array.isArray(choice.highlights) && choice.highlights.length > 0 && (
+                  <span className="mt-0.5 block text-[0.74rem] leading-relaxed text-muted">{description}</span>
+                  {Array.isArray(highlights) && highlights.length > 0 && (
                     <span className="mt-1.5 flex flex-wrap gap-1">
-                      {choice.highlights.map((item) => (
+                      {highlights.map((item) => (
                         <span
                           key={item}
                           className="rounded-pill border border-line bg-surface px-2 py-0.5 text-[0.62rem] font-medium text-muted"
@@ -139,9 +146,9 @@ export default function FormatChooser({
 
       <div className="border-t border-line px-4 pb-4 pt-3">
         <p className="text-[0.68rem] leading-relaxed text-muted">
-          The format must be chosen by you — the AI never guesses it. Once chosen, you answer
-          <span className="font-semibold text-fg"> 6 dynamic questions </span>
-          so the final result is 100% complete with no red placeholders.
+          {t('formatChooser.footerBefore')}
+          <span className="font-semibold text-fg"> {t('formatChooser.footerHighlight')} </span>
+          {t('formatChooser.footerAfter')}
         </p>
       </div>
     </section>

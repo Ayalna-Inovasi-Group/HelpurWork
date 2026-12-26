@@ -25,7 +25,7 @@ const sqlitePath = path.resolve(process.env.SQLITE_PATH || path.join(backendRoot
 export const config = {
   port: Number(process.env.PORT || 8787),
   host: process.env.HOST || '0.0.0.0',
-  corsOrigin: process.env.CORS_ORIGIN || '*',
+  corsOrigin: process.env.CORS_ORIGIN || process.env.FRONTEND_ORIGIN || '*',
   dataDir: path.resolve(process.env.DATA_DIR || path.join(backendRoot, 'data')),
   frontendDist: path.join(projectRoot, 'frontend', 'dist'),
   // Database SQL: `mysql` (mysql2/promise, environment live) atau `sqlite`

@@ -23,6 +23,7 @@ export function buildMessages({
   answersText = null,
   docType = null,
   mode = 'generate',
+  lang = 'id',
 }) {
   const document = session.document && Object.keys(session.document).length ? session.document : null;
   const resolvedType = docType || session.docType || document?.doc_type || null;
@@ -35,6 +36,7 @@ export function buildMessages({
     compactDocument: compactDocumentForPrompt(document),
     answersText,
     mode,
+    lang,
   });
 
   const messages = [{ role: 'system', content: system }];

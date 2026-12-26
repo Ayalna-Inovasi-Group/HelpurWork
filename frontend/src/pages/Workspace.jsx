@@ -7,6 +7,7 @@ import PreviewPanel from '../components/PreviewPanel.jsx';
 import QuestionnaireWizard from '../components/QuestionnaireWizard.jsx';
 import SessionSidebar from '../components/SessionSidebar.jsx';
 import { api } from '../lib/api.js';
+import { useLang } from '../context/LanguageContext.jsx';
 import { collectPlaceholders, persistLocal, readLocal } from '../lib/format.js';
 import { consumePendingPrompt, sessionTitleFromPrompt } from '../lib/promptHandoff.js';
 
@@ -74,6 +75,7 @@ function HistoryIcon() {
 }
 
 function AgentLanding({ onSubmit, busy = false, draft = '', onDraftChange, resuming = false }) {
+  const { t } = useLang();
   const submit = (event) => {
     event.preventDefault();
     const value = draft.trim();
@@ -83,20 +85,17 @@ function AgentLanding({ onSubmit, busy = false, draft = '', onDraftChange, resum
 
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col px-4 py-10 sm:px-6 lg:py-16">
-      <p className="text-[0.64rem] font-semibold uppercase tracking-[0.24em] text-accent">AI Document Agent</p>
+      <p className="text-[0.64rem] font-semibold uppercase tracking-[0.24em] text-accent">{t('workspace.agent')}</p>
       <h1 className="mt-2 text-[2.1rem] leading-tight sm:text-[2.5rem]">
-        What document should we create <span className="text-accent">today?</span>
+        {t('workspace.welcomeTitle')} <span className="text-accent">{t('workspace.welcomeToday')}</span>
       </h1>
       <p className="mt-3 max-w-2xl text-[0.92rem] leading-relaxed text-muted">
-        Describe what you need in one sentence. After the guardrails review your request, you
-        <strong className="font-semibold text-fg"> choose the format yourself</strong> — Word, PowerPoint, or Excel — then the AI
-        plans the structure and asks <strong className="font-semibold text-fg">6 dynamic questions</strong> so the final
-        document is 100% complete with no red fields.
+        {t('workspace.welcomeLead')}
       </p>
 
       {resuming && (
         <p className="mt-5 rounded-card border border-line bg-blush/30 px-4 py-3 text-[0.8rem] leading-relaxed text-fg dark:bg-blush/10">
-          Resuming the request from the landing page — a new session is being prepared and the prompt is sent to the AI immediately.
+          {t('workspace.resumingBody')}
         </p>
       )}
 
@@ -106,18 +105,18 @@ function AgentLanding({ onSubmit, busy = false, draft = '', onDraftChange, resum
           onChange={(event) => onDraftChange?.(event.target.value)}
           rows={3}
           maxLength={4000}
-          placeholder="Example: Create a website development proposal for an SME client"
-          aria-label="Document request"
+          placeholder={t('workspace.placeholder')}
+          aria-label={t('workspace.inputAria')}
           className="w-full resize-none bg-transparent px-3 py-2.5 text-[0.94rem] leading-relaxed outline-none placeholder:text-muted/70"
         />
         <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1.5">
-          <span className="text-[0.72rem] text-muted">Choose a format → answer 6 dynamic questions → a 100% complete final document.</span>
+          <span className="text-[0.72rem] text-muted">{t('workspace.hintLine')}</span>
           <button
             type="submit"
             disabled={busy || !draft.trim()}
             className="inline-flex items-center gap-2 rounded-pill bg-primary px-4 py-2 text-[0.8rem] font-medium text-primaryfg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {busy ? (resuming ? 'Resuming…' : 'Preparing…') : 'Start drafting'}
+            {busy ? (resuming ? t('workspace.resuming') : t('workspace.preparing')) : t('workspace.start')}
             <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4 10h11M10.5 5.5L15 10l-4.5 4.5" />
             </svg>
@@ -158,6 +157,7 @@ export default function Workspace() {
   const { sessionId: routeSessionId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useLang();
   const initialPrompt = location.state?.initialPrompt || '';
 
   const [messages, setMessages] = useState([]);
@@ -459,14 +459,14 @@ export default function Workspace() {
       setGenerateFailed(false);
       setTab('preview');
       if (res.meta?.notice) setNotice(res.meta.notice);
-      else setNotice('The 100% complete final document is ready to review, edit, and export.');
+      else setNotice(t('workspace.finalReady'));
     } catch (err) {
       // ANTI SILENT FALLBACK: backend membalas 502/504 dengan pesan jujur.
       // Kunci input dilepas (finally), jawaban 1–6 TETAP tersimpan, dan wizard
       // menampilkan tombol "Coba Generate Ulang".
       setGenerateFailed(true);
       setTab('chat');
-      const base = err.message || 'Failed to assemble the final document.';
+      const base = err.message || t('workspace.failedBase');
       const safe = err.status === 502 || err.status === 504
         ? `${base} Your answers 1–6 are still saved.`
         : base;
@@ -691,14 +691,14 @@ export default function Workspace() {
                 className="min-w-0 flex-1 truncate text-center text-[0.7rem] font-medium text-muted"
                 title={title || undefined}
               >
-                {title || (sessionLoading ? 'Loading document…' : '')}
+                {title || (sessionLoading ? t('workspace.loadingDoc') : '')}
               </span>
               {isSimulated && (
                 <span
                   className="shrink-0 whitespace-nowrap rounded-pill border border-accent/60 bg-accent/10 px-2 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-accent"
-                  title="AI_API_KEY is not set in backend/.env — documents are assembled by the local simulation engine, not live AI."
+                  title={t('workspace.simulationTitle')}
                 >
-                  Simulation Mode
+                  {t('workspace.simulationBadge')}
                 </span>
               )}
               <button
@@ -768,7 +768,7 @@ export default function Workspace() {
                         disabled={loading}
                         className="shrink-0 whitespace-nowrap rounded-pill border border-accent px-3 py-1.5 text-[0.7rem] font-semibold text-accent transition hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                       >
-                        {loading ? 'Trying…' : 'Retry with AI'}
+                        {loading ? t('workspace.trying') : t('workspace.retry')}
                       </button>
                     </div>
                   )}
