@@ -124,6 +124,10 @@ Verifikasi isi database demo kapan pun:
 cd backend && node src/scripts/checkDemoDatabase.js
 ```
 
+> ℹ️ `backend/data/demo.sqlite` ikut ter-commit, jadi berkas ini **berubah** bila Anda memakai aplikasi
+> (mendaftar akun, membuat dokumen, dsb.). Sebelum membuat Pull Request, kembalikan ke kondisi bersih dengan
+> `npm run db:seed:demo` agar diff hanya berisi perubahan kode Anda.
+
 ---
 
 ## Akun Demo
