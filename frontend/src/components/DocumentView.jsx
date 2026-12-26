@@ -147,7 +147,7 @@ export default function DocumentView({ document: doc, mode = 'A4' }) {
       <header className={isSlide ? 'mb-6' : 'mb-9'}>
         <div className="mb-3.5 h-1.5 w-14 rounded-full" style={{ background: accent }} />
         <h1 className={`font-display leading-[1.12] text-teal ${isSlide ? 'text-[2rem]' : 'text-[1.9rem]'}`}>
-          <RichText text={doc?.title || 'Dokumen'} />
+          <RichText text={doc?.title || 'Document'} />
         </h1>
         {doc?.subtitle && (
           <p className={`mt-2 ${isSlide ? 'text-[0.95rem]' : 'text-[0.98rem]'}`} style={{ color: MUTED }}>
